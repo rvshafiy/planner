@@ -244,6 +244,9 @@ textarea{resize:vertical;min-height:92px}
 .jday{margin-bottom:14px}.jdh{display:flex;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--faint);margin-bottom:6px}
 .jent{padding:6px 0 10px}.jtext{white-space:pre-wrap;line-height:1.55;font-size:14.5px;margin-top:2px;overflow-wrap:anywhere}
 .kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:720px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ev.coach{background:color-mix(in srgb,#11a9ed 16%,transparent);border-left:3px solid #11a9ed;font-weight:600}
+.ev.coach.completed{opacity:.7}.ev.coach.skipped{opacity:.5;text-decoration:line-through;font-weight:500}.ev.coach.tbd{font-weight:500;border-left-style:dashed;opacity:.75}
+.ev.coach.next{box-shadow:0 0 0 1.5px #11a9ed}.cnext{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#11a9ed;text-decoration:none}
 .vchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.vchip{border:1px solid var(--faint);background:transparent;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
 .vchip.on{background:var(--accent);color:#fff;border-color:transparent}.vchip.ghost{font-weight:500;color:var(--muted)}.vchip.ghost.on{background:rgba(var(--card),.12);color:var(--text)}
 .cved{border:1px solid var(--faint);border-radius:14px;padding:12px;margin-bottom:12px;background:rgba(var(--card),.04)}.cvlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
@@ -493,6 +496,7 @@ function applyData(d){
   if(d.calendar && d.calendar.data){ CAL = d.calendar.data; cacheSet("calendar", CAL); }
   if(d.workout && d.workout.data){ RW = d.workout.data; RW_SRC = d.workout.source === "app" ? "app" : "import"; RW_AT = d.workout.at; cacheSet("workout", d.workout); }
   if(d.brief && d.brief.data){ BRIEF = d.brief; cacheSet("brief", d.brief); }
+  if(d.coach && d.coach.data){ COACH = d.coach; cacheSet("coach", d.coach); }
   indexCal(); rwIndex();
 }
 function showToast(msg){ let t=document.getElementById("toast"); if(!t){ t=document.createElement("div"); t.id="toast"; document.body.appendChild(t); }
@@ -894,11 +898,18 @@ const CV_SEED = [["All",null],
 const calViews = () => S.settings.calViews || CV_SEED.map(([name,cals],i)=>({id:"v"+i, name, cals}));
 function ensureViews(){ if(!S.settings.calViews) S.settings.calViews = JSON.parse(JSON.stringify(calViews())); return S.settings.calViews; }
 const curCalView = () => { const vs=calViews(); return vs.find(v=>v.id===S.settings.calView) || vs[0]; };
-const inCalView = (key, v=curCalView()) => !v.cals || v.cals.includes(key);
+const inCalView = (key, v=curCalView()) => !v.cals || v.cals.includes(key) || (key==="@coach" && !v.cals.includes("@nocoach") && v.cals.includes("@workout") && !v.coachSet);
 const calKey = id => calName(id).trim();
+// Garmin Coach workouts (from Garmin Connect's training-plan page). A run logged on Garmin that day counts as done.
+function coachOn(d){ const c=COACH&&COACH.data; if(!c||!Array.isArray(c.workouts)) return [];
+  const ran=((G&&G.activities)||[]).some(a=>a.date===d && /RUN/i.test(String(a.type||"")));
+  return c.workouts.filter(w=>w.date===d && w.title).map(w=>({...w, status: ran && w.status!=="skipped" ? "completed" : w.status||"upcoming"})); }
+function coachEvHtml(w){ const p=(COACH.data.plan||{}), st=w.status, lab={completed:"\u2713 ",skipped:"",next:"",upcoming:"",tbd:""}[st]??"";
+  const tip=`${p.name||"Garmin Coach"}${p.week&&p.weeks?` \u00b7 week ${p.week} of ${p.weeks}`:""} \u00b7 ${({completed:"done",skipped:"skipped",next:"next workout",upcoming:"upcoming",tbd:"Garmin picks this workout closer to the day"})[st]||st}`;
+  return `<div class="ev coach ${st}" title="${esc(tip)}">${lab}\ud83c\udfc3 ${esc(st==="tbd"?"Coach run (to be set)":w.title)}${st==="next"?`<span class="cnext">next</span>`:st==="skipped"?`<span class="cnext">skipped</span>`:""}</div>`; }
 function allCalKeys(){ const n=(CAL&&CAL.calendars)||{}, seen=new Set(), out=[];
   for(const id in n){ const k=String(n[id]).trim(); if(k==="Reminders"||seen.has(k)) continue; seen.add(k); out.push({k, id, name:k}); }
-  return [...out, {k:"@planner", name:"Added in the planner", color:"var(--accent)"}, {k:"@workout", name:"RVSHworkout sessions", color:"var(--good)"}]; }
+  return [...out, {k:"@planner", name:"Added in the planner", color:"var(--accent)"}, {k:"@workout", name:"RVSHworkout sessions", color:"var(--good)"}, {k:"@coach", name:"Garmin Coach plan", color:"#11a9ed"}]; }
 function cvEditor(){
   const v=curCalView(), counts={}; ((CAL&&CAL.events)||[]).forEach(e=>{ const k=calKey(e.cal); counts[k]=(counts[k]||0)+1; });
   const kept=(CAL&&CAL.kept)||{};
@@ -914,7 +925,7 @@ card("week","s8","Week",()=>{
   const cols=Array.from({length:7},(_,i)=>{
     const d=ymd(addDays(start,i)), ev=inCalView("@planner")?S.events.filter(e=>e.date===d).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")):[];
     return `<div class="day ${d===t?"today":""}"><div class="dh"><span>${DN[i]}</span><b>${fromYmd(d).getDate()}</b></div>
-      ${calFor(d).filter(e=>inCalView(calKey(e.cal))).map(calEvHtml).join("")}${rwOn(d).filter(o=>!o.plan.rest&&inCalView("@workout")).map(o=>`<div class="ev rw ${rwDone(o)?"done":""}" title="${esc(o.p.name)}">${rwDone(o)?"\u2713 ":"\ud83c\udfcb "}${esc(o.title)}</div>`).join("")}${ev.map(e=>`<div class="ev ${e.done?"done":""}" data-a="evToggle" data-id="${e.id}">${e.time?`<span class="tm">${fmtTime(e.time)}</span>`:""}${esc(e.text)}<button class="x" data-a="evDel" data-id="${e.id}">\u2715</button></div>`).join("")}</div>`;
+      ${calFor(d).filter(e=>inCalView(calKey(e.cal))).map(calEvHtml).join("")}${inCalView("@coach")?coachOn(d).map(coachEvHtml).join(""):""}${rwOn(d).filter(o=>!o.plan.rest&&inCalView("@workout")).map(o=>`<div class="ev rw ${rwDone(o)?"done":""}" title="${esc(o.p.name)}">${rwDone(o)?"\u2713 ":"\ud83c\udfcb "}${esc(o.title)}</div>`).join("")}${ev.map(e=>`<div class="ev ${e.done?"done":""}" data-a="evToggle" data-id="${e.id}">${e.time?`<span class="tm">${fmtTime(e.time)}</span>`:""}${esc(e.text)}<button class="x" data-a="evDel" data-id="${e.id}">\u2715</button></div>`).join("")}</div>`;
   }).join("");
   return `<div class="row" style="margin-bottom:12px"><input type="text" id="weekAdd" data-enter="weekAdd" placeholder='Try "Dentist Tue 4pm" or "Gym tomorrow 7am", then press Enter'>
     <label class="row small" style="gap:6px;white-space:nowrap;cursor:pointer" title="Also send it to Fantastical"><input type="checkbox" data-c="toFx" ${S.settings.toFantastical?"checked":""}> Fantastical</label></div>
@@ -1792,11 +1803,13 @@ function tabsRight(){ return VIEW==="health" ? `<div class="seg">${H_RANGES.map(
 
 // 0. Morning brief: written each morning by a Claude task from your sleep, readiness, training and food, sent through the Inbox.
 let BRIEF = cacheGet("brief");
+let COACH = cacheGet("coach");   // Garmin Coach plan read from Garmin Connect by the daily "planner-coach" task: {plan, workouts:[{date,title,status}]}
 const BRIEF_ICON = {recovery:"\ud83d\udc9a", training:"\ud83c\udfc3", nutrition:"\ud83c\udf7d\ufe0f", sleep:"\ud83c\udf19", day:"\ud83d\udcc5", focus:"\ud83c\udfaf"};
 card("brief","s12","Morning brief",()=>{
   const b=BRIEF && BRIEF.data, t=today();
   const rw=rwOn(t).filter(x=>!x.plan.rest), runs=((G&&G.activities)||[]).filter(a=>a.date===t&&/RUN/i.test(String(a.type||""))), due=billsBetween(t, ymd(addDays(new Date(),1)));
-  const chips=[...rw.map(x=>`\ud83c\udfcb\ufe0f ${esc(x.title)}${rwDone(x)?" \u2713":""}`), ...runs.map(a=>`\ud83c\udfc3 ${esc(a.name)} ${a.distanceKm} km \u2713`), ...due.map(x=>`\ud83d\udcb3 ${esc(x.name)} ${money(x.amt)}`)];
+  const cw=coachOn(t).filter(w=>w.status!=="tbd"&&w.status!=="skipped");
+  const chips=[...cw.map(w=>`\ud83c\udfc3 Coach: ${esc(w.title)}${w.status==="completed"?" \u2713":""}`), ...rw.map(x=>`\ud83c\udfcb\ufe0f ${esc(x.title)}${rwDone(x)?" \u2713":""}`), ...runs.map(a=>`\ud83c\udfc3 ${esc(a.name)} ${a.distanceKm} km \u2713`), ...due.map(x=>`\ud83d\udcb3 ${esc(x.name)} ${money(x.amt)}`)];
   if(!b) return `<div class="small muted">Your first brief arrives tomorrow morning. It reads your sleep, readiness, training load and food, and tells you in plain words how to play the day.</div>${chips.length?`<div class="bchips">${chips.map(c=>`<span>${c}</span>`).join("")}</div>`:""}`;
   const old = b.date !== t;
   return `${old?`<div class="tiny muted" style="margin-bottom:4px">From ${fmtDate(b.date)}; today's arrives in the morning.</div>`:""}<div class="bhead">${esc(b.headline||"")}</div>
@@ -2276,7 +2289,7 @@ const CHANGE = {
   calColor(el){ S.settings.calColors={...(S.settings.calColors||{}), [el.dataset.k]:el.value}; commit(); },
   cvName(el){ const v=ensureViews().find(x=>x.id===curCalView().id); if(v){ v.name=el.value.trim()||v.name; commit(); } },
   cvAll(el){ const v=ensureViews().find(x=>x.id===curCalView().id); if(!v) return; v.cals = el.checked ? null : allCalKeys().map(c=>c.k); commit(); },
-  cvTog(el){ const v=ensureViews().find(x=>x.id===curCalView().id); if(!v||!v.cals) return; const k=el.dataset.k; v.cals = el.checked ? [...new Set([...v.cals,k])] : v.cals.filter(x=>x!==k); commit(); },
+  cvTog(el){ const v=ensureViews().find(x=>x.id===curCalView().id); if(!v||!v.cals) return; const k=el.dataset.k; if(k==="@coach") v.coachSet=true; v.cals = el.checked ? [...new Set([...v.cals,k])] : v.cals.filter(x=>x!==k); commit(); },
   calShow(el){ const h=new Set(S.settings.hiddenCals||[]); if(el.checked) h.delete(el.dataset.k); else h.add(el.dataset.k); S.settings.hiddenCals=[...h]; commit(); },
   radius(el){ S.settings.radius=+el.value; commit(); },
 };
