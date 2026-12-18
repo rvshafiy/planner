@@ -253,11 +253,12 @@ function defaults(){
     v:1,
     profile:{name:"", goalYear: t.getMonth()===11 ? t.getFullYear()+1 : t.getFullYear()},
     settings:{theme:"auto",accent:"",radius:18,waterGoal:8,glassMl:250,sleepGoal:8,stepGoal:8000,
-      kcalGoal:2200,proteinGoal:140,carbsGoal:220,fatGoal:70,pagesGoal:20},
+      kcalGoal:2200,proteinGoal:140,carbsGoal:220,fatGoal:70,pagesGoal:20,quranGoal:4},
     events:[], todos:[], habits:[], daily:{}, quits:[], goals:[],
     wheel:Object.fromEntries(AREAS.map(a=>[a,5])),
     book:{title:"",total:0},
     comp:[],
+    quran:{page:0, khatams:0},
   };
 }
 let S;
@@ -525,6 +526,7 @@ function dayScore(d){
   const ev=S.events.filter(e=>e.date===d); if(ev.length) parts.push(ev.filter(e=>e.done).length/ev.length);
   if(dd.water) parts.push(Math.min(1,dd.water/S.settings.waterGoal));
   if(dd.pages) parts.push(Math.min(1,dd.pages/S.settings.pagesGoal));
+  if(dd.qp) parts.push(Math.min(1,dd.qp/(S.settings.quranGoal||4)));
   if(dd.mood) parts.push((dd.mood-1)/4);
   const gs=garminSteps(d); if(gs) parts.push(Math.min(1,gs.steps/gs.goal)); else if(dd.moved) parts.push(1);
   const td=S.todos.filter(t=>t.doneDate===d).length; if(td) parts.push(Math.min(1,td/3));
@@ -746,6 +748,41 @@ card("read","s4","Reading",()=>{
     <div class="row" style="margin-top:8px"><input type="number" min="0" value="${p||""}" data-c="pagesSet" placeholder="pages"><span class="tiny muted">set today's total</span></div>`;
 });
 
+// 9b. Quran recitation (Madani mushaf, 604 pages). S.quran.page = last page finished.
+const SURAHS = [["Al-Fatihah",7,1,1],["Al-Baqarah",286,2,49],["Ali 'Imran",200,50,76],["An-Nisa",176,77,106],["Al-Ma'idah",120,106,127],["Al-An'am",165,128,150],["Al-A'raf",206,151,176],["Al-Anfal",75,177,186],["At-Tawbah",129,187,207],["Yunus",109,208,221],["Hud",123,221,235],["Yusuf",111,235,248],["Ar-Ra'd",43,249,255],["Ibrahim",52,255,261],["Al-Hijr",99,262,267],["An-Nahl",128,267,281],["Al-Isra",111,282,293],["Al-Kahf",110,293,304],["Maryam",98,305,312],["Taha",135,312,321],["Al-Anbya",112,322,331],["Al-Hajj",78,332,341],["Al-Mu'minun",118,342,349],["An-Nur",64,350,359],["Al-Furqan",77,359,366],["Ash-Shu'ara",227,367,376],["An-Naml",93,377,385],["Al-Qasas",88,385,396],["Al-'Ankabut",69,396,404],["Ar-Rum",60,404,410],["Luqman",34,411,414],["As-Sajdah",30,415,417],["Al-Ahzab",73,418,427],["Saba",54,428,434],["Fatir",45,434,440],["Ya-Sin",83,440,445],["As-Saffat",182,446,452],["Sad",88,453,458],["Az-Zumar",75,458,467],["Ghafir",85,467,476],["Fussilat",54,477,482],["Ash-Shuraa",53,483,489],["Az-Zukhruf",89,489,495],["Ad-Dukhan",59,496,498],["Al-Jathiyah",37,499,502],["Al-Ahqaf",35,502,506],["Muhammad",38,507,510],["Al-Fath",29,511,515],["Al-Hujurat",18,515,517],["Qaf",45,518,520],["Adh-Dhariyat",60,520,523],["At-Tur",49,523,525],["An-Najm",62,526,528],["Al-Qamar",55,528,531],["Ar-Rahman",78,531,534],["Al-Waqi'ah",96,534,537],["Al-Hadid",29,537,541],["Al-Mujadila",22,542,545],["Al-Hashr",24,545,548],["Al-Mumtahanah",13,549,551],["As-Saf",14,551,552],["Al-Jumu'ah",11,553,554],["Al-Munafiqun",11,554,555],["At-Taghabun",18,556,557],["At-Talaq",12,558,559],["At-Tahrim",12,560,561],["Al-Mulk",30,562,564],["Al-Qalam",52,564,566],["Al-Haqqah",52,566,568],["Al-Ma'arij",44,568,570],["Nuh",28,570,571],["Al-Jinn",28,572,573],["Al-Muzzammil",20,574,575],["Al-Muddaththir",56,575,577],["Al-Qiyamah",40,577,578],["Al-Insan",31,578,580],["Al-Mursalat",50,580,581],["An-Naba",40,582,583],["An-Nazi'at",46,583,584],["'Abasa",42,585,585],["At-Takwir",29,586,586],["Al-Infitar",19,587,587],["Al-Mutaffifin",36,587,589],["Al-Inshiqaq",25,589,589],["Al-Buruj",22,590,590],["At-Tariq",17,591,591],["Al-A'la",19,591,592],["Al-Ghashiyah",26,592,592],["Al-Fajr",30,593,594],["Al-Balad",20,594,594],["Ash-Shams",15,595,595],["Al-Layl",21,595,596],["Ad-Duhaa",11,596,596],["Ash-Sharh",8,596,596],["At-Tin",8,597,597],["Al-'Alaq",19,597,597],["Al-Qadr",5,598,598],["Al-Bayyinah",8,598,599],["Az-Zalzalah",8,599,599],["Al-'Adiyat",11,599,600],["Al-Qari'ah",11,600,600],["At-Takathur",8,600,600],["Al-'Asr",3,601,601],["Al-Humazah",9,601,601],["Al-Fil",5,601,601],["Quraysh",4,602,602],["Al-Ma'un",7,602,602],["Al-Kawthar",3,602,602],["Al-Kafirun",6,603,603],["An-Nasr",3,603,603],["Al-Masad",5,603,603],["Al-Ikhlas",4,604,604],["Al-Falaq",5,604,604],["An-Nas",6,604,604]];   // [name, ayahs, first page, last page], from quran.com
+const QPAGES = 604;
+const surahOn = pg => { const h=S.quran&&S.quran.surah; if(h!=null&&SURAHS[h]&&SURAHS[h][2]<=pg&&SURAHS[h][3]>=pg) return h; const i=SURAHS.findIndex(x=>x[3]>=pg); return i<0?113:i; };   // the surah at the top of the page, unless you picked one on it
+const juzOn = pg => pg<22 ? 1 : Math.min(30, Math.floor((pg-2)/20)+1);
+card("quran","s4","Quran",()=>{
+  const q=S.quran||(S.quran={page:0,khatams:0}), t=today(), dd=S.daily[t]||{}, goal=S.settings.quranGoal||4, qp=dd.qp||0;
+  const next=Math.min(QPAGES, q.page+1), si=surahOn(next), sur=SURAHS[si];
+  const days=lastNDays(7), max=Math.max(goal,...days.map(d=>(S.daily[d]||{}).qp||0));
+  let streak=0; for(let i=0;i<400;i++){ const d=ymd(addDays(new Date(),-i)); if((S.daily[d]||{}).qp) streak++; else if(i>0) break; }
+  const win=lastNDays(14), firstI=win.findIndex(d=>(S.daily[d]||{}).qp), logged=win.filter(d=>(S.daily[d]||{}).qp).length;
+  const recent=logged>=3 ? win.reduce((a,d)=>a+((S.daily[d]||{}).qp||0),0)/Math.max(7,14-firstI) : 0;   // pages a day, once there are 3 days logged
+  const left=QPAGES-q.page, eta=recent>0 ? fmtDate(ymd(addDays(new Date(),Math.ceil(left/recent))),{day:"numeric",month:"short",year:"numeric"}) : null;
+  const pct=Math.round(q.page/QPAGES*100);
+  return `${q.lastKhatam===t?`<div class="pill" style="margin-bottom:8px">Khatam completed today. Alhamdulillah \ud83e\udd32</div>`:""}
+    <div class="tiny muted">${q.page||q.khatams?"NEXT":"START AT"}</div>
+    <div class="row between" style="align-items:flex-end"><div><div class="big" style="font-size:26px">${esc(sur[0])}</div>
+      <div class="small muted">Surah ${si+1} \u00b7 Juz ${juzOn(next)} \u00b7 page ${next} of ${QPAGES}</div></div>
+      <div class="tiny muted" style="text-align:right">${q.khatams?`${q.khatams} khatam${q.khatams>1?"s":""}<br>`:""}${pct}%</div></div>
+    <div class="bar" style="margin-top:8px" title="${q.page} of ${QPAGES} pages"><i style="width:${q.page/QPAGES*100}%"></i></div>
+    <div class="tiny muted" style="margin-top:4px">${eta?`At your recent pace you finish around ${eta}.`:"Log a few days to see when you'll finish."}</div>
+    <div class="row between" style="margin-top:12px"><div><div class="big">${qp}<small class="muted" style="font-size:14px;font-weight:500"> / ${goal} pages today</small></div>
+      <div class="tiny muted">${streak?`\ud83d\udd4c ${streak} day streak`:"Start your streak today"}</div></div>
+      <div class="row">${[1,2,5].map(n=>`<button class="btn sm" data-a="quranAdd" data-n="${n}">+${n}</button>`).join("")}</div></div>
+    <div class="row" style="gap:6px;align-items:flex-end;height:44px;margin-top:12px">${days.map(d=>{const v=(S.daily[d]||{}).qp||0;
+      return `<div style="flex:1;text-align:center" title="${fmtDate(d)} \u00b7 ${v} page${v===1?"":"s"}"><div style="height:${Math.max(3,v/max*30)}px;border-radius:4px;background:${v?"var(--accent)":"var(--faint)"}"></div><div class="tiny muted">${DN[wd(fromYmd(d))][0]}</div></div>`;}).join("")}</div>
+    <details class="opt" style="margin-top:10px"><summary>Change where I am</summary>
+      <div class="tiny muted" style="margin:6px 0">Pick the surah you're starting next, or type the last page you finished.</div>
+      <select data-c="quranSurah" style="width:100%">${SURAHS.map((x,i)=>`<option value="${i}" ${i===si?"selected":""}>${i+1}. ${esc(x[0])} (p. ${x[2]})</option>`).join("")}</select>
+      <div class="row" style="margin-top:6px"><input type="number" min="0" max="${QPAGES}" value="${q.page}" data-c="quranPage"><span class="tiny muted">last page finished</span></div>
+      <div class="row" style="margin-top:6px"><input type="number" min="0" value="${q.khatams||0}" data-c="quranKhatams"><span class="tiny muted">khatams completed</span></div>
+      <div class="row" style="margin-top:6px"><input type="number" min="0" value="${qp||""}" data-c="quranToday" placeholder="pages"><span class="tiny muted">set today's total</span></div>
+    </details>`;
+});
+
 // 10. Check-in
 card("check","s4","Check-in",()=>{
   const t=today(), dd=S.daily[t]||{}, g=gd(t);
@@ -916,7 +953,7 @@ card("trends","s12","Trends",()=>{
 },()=>`<div class="seg">${TR_RANGES.map(([k])=>`<button class="${(S.settings.trendRange||"90D")===k?"on":""}" data-a="trRange" data-r="${k}">${k}</button>`).join("")}</div>`);
 
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["today","goals","dump","check","list","week","habits","garmin","body","food","workout","trends","comp","read","quit","wheel","year"];
+const DEFAULT_ORDER = ["today","goals","dump","check","list","week","habits","garmin","body","food","workout","trends","comp","read","quran","quit","wheel","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
@@ -979,7 +1016,7 @@ function renderMe(){
   <label>Goals year</label><input type="number" value="${S.profile.goalYear}" data-c="goalYear"></div>
   <h3>Daily targets</h3>
   <div class="fgrid">${f("waterGoal","Water (glasses)")}${f("glassMl","Glass size (ml)",50)}${f("sleepGoal","Sleep (hours)",.5)}
-  ${f("stepGoal","Steps (if Garmin has no goal)",500)}${G&&G.targets?`<label>Nutrition targets</label><span class="small muted">from athletedata</span>`:`${f("kcalGoal","Calories",50)}${f("proteinGoal","Protein (g)",5)}${f("carbsGoal","Carbs (g)",5)}${f("fatGoal","Fat (g)",5)}`}${f("pagesGoal","Pages read")}</div>
+  ${f("stepGoal","Steps (if Garmin has no goal)",500)}${G&&G.targets?`<label>Nutrition targets</label><span class="small muted">from athletedata</span>`:`${f("kcalGoal","Calories",50)}${f("proteinGoal","Protein (g)",5)}${f("carbsGoal","Carbs (g)",5)}${f("fatGoal","Fat (g)",5)}`}${f("pagesGoal","Pages read")}${f("quranGoal","Quran pages")}</div>
   <h3>Look</h3>
   <div class="row">${[["auto","Match my Mac"],["dark","Dark"],["light","Light"]].map(([k,l])=>`<button class="btn ${st.theme===k?"pri":""}" data-a="theme" data-k="${k}">${l}</button>`).join("")}</div>
   <div class="fgrid" style="margin-top:12px">
@@ -1020,7 +1057,17 @@ function renderMe(){
 /* ================================================================ actions */
 const find = (arr,id) => arr.find(x=>x.id===id);
 const commit = () => { save(); render(); if(document.getElementById("meDlg").open) renderMe(); };
+// Moves your place in the Quran by n pages and counts them for today; wraps round after a khatam.
+function quranMove(n){
+  const q=S.quran||(S.quran={page:0,khatams:0}), t=today(), dd=dayOf(t);
+  dd.qp=Math.max(0,(dd.qp||0)+n);
+  q.page+=n; delete q.surah;
+  while(q.page>=QPAGES){ q.page-=QPAGES; q.khatams=(q.khatams||0)+1; q.lastKhatam=t; }
+  if(q.page<0 && q.khatams && q.lastKhatam===t){ q.page+=QPAGES; q.khatams--; delete q.lastKhatam; }   // undo a khatam counted by mistake today
+  if(q.page<0) q.page=0;
+}
 const A = {
+  quranAdd(el){ quranMove(+el.dataset.n); commit(); },
   trRange(el){ S.settings.trendRange=el.dataset.r; commit(); },
   compAdd(){
     const g = id => num(document.getElementById(id).value), date = document.getElementById("compDate").value || today();
@@ -1122,6 +1169,10 @@ const ENTER = {
 const CHANGE = {
   sleepH(el){ const dd=dayOf(today()); dd.sleepH=num(el.value)??undefined; commit(); },
   nut(el){ const dd=dayOf(today()); dd[el.dataset.k]=num(el.value)??undefined; commit(); },
+  quranSurah(el){ const i=+el.value; S.quran.page=Math.max(0,SURAHS[i][2]-1); S.quran.surah=i; commit(); },
+  quranPage(el){ const v=num(el.value); if(v!=null){ S.quran.page=clamp(Math.round(v),0,QPAGES); delete S.quran.surah; commit(); } },
+  quranKhatams(el){ const v=num(el.value); if(v!=null&&v>=0){ S.quran.khatams=Math.round(v); commit(); } },
+  quranToday(el){ const v=num(el.value)??0; quranMove(Math.max(0,Math.round(v))-((S.daily[today()]||{}).qp||0)); commit(); },
   bookTitle(el){ S.book.title=el.value.trim(); save(); },
   pagesSet(el){ const dd=dayOf(today()); dd.pages=num(el.value)||0; commit(); },
   wheel(el){ S.wheel[el.dataset.k]=+el.value; commit(); },
