@@ -106,6 +106,9 @@ textarea{resize:vertical;min-height:92px}
 .empty{color:var(--muted);font-size:12.5px;padding:6px 4px}
 .bar{height:7px;border-radius:99px;background:var(--faint);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.bar.rng{position:relative}.bar.rng>i{position:relative;z-index:1}
+.bar .band{position:absolute;top:0;bottom:0;right:0;background:color-mix(in srgb,var(--good) 30%,transparent);border-left:2px solid var(--good)}
+.bar.in>i{background:var(--good)}.bar.over>i{background:var(--warn)}
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--faint);font-size:11.5px}
 .hint{font-size:12px;color:var(--muted);min-height:18px;margin-top:6px}
 /* week */
@@ -725,20 +728,29 @@ card("body","s3","Water \u00b7 sleep \u00b7 move",()=>{
 });
 
 // 8. Nutrition
-const nGoal = k => (G && G.targets && G.targets[k] != null) ? Math.round(G.targets[k]) : S.settings[k+"Goal"];
+// A goal can be a range (athletedata keeps the upper bound as <k>Max): then the goal is its middle.
+const nRange = k => (G && G.targets && G.targets[k] != null && G.targets[k+"Max"] != null) ? [Math.round(G.targets[k]), Math.round(G.targets[k+"Max"])] : null;
+const nGoal = k => { const r=nRange(k); return r ? Math.round((r[0]+r[1])/2) : (G && G.targets && G.targets[k] != null) ? Math.round(G.targets[k]) : S.settings[k+"Goal"]; };
+const nGoalText = k => { const r=nRange(k); return r ? `${r[0]}\u2013${r[1]}` : String(nGoal(k)); };
+// Progress bar for a nutrient: with a range, the bar runs to the top of the range and the range is shaded.
+function nutBar(k, v){
+  const r=nRange(k), top=r?r[1]:nGoal(k), p=v!=null&&top?clamp(v/top,0,1):0;
+  const cls = r ? `rng ${v!=null&&v>r[1]?"over":v!=null&&v>=r[0]?"in":""}` : "";
+  return `<div class="bar ${cls}">${r?`<span class="band" style="left:${r[0]/r[1]*100}%"></span>`:""}<i style="width:${p*100}%"></i></div>`;
+}
 function nutritionHtml(){
   const t=today(), dd=S.daily[t]||{}, g=gd(t), st=S.settings;
   const y=gd(ymd(addDays(new Date(),-1)));
   if(g.food && g.food.kcal!=null){
-    const f=g.food, bar=(k,label,goal,unit)=>{ const v=f[k]; const p=v!=null&&goal?clamp(v/goal,0,1):0;
-      return `<div class="nut" style="grid-template-columns:72px 1fr"><span class="small">${label}</span><div><div class="bar"><i style="width:${p*100}%"></i></div><div class="tiny muted" style="margin-top:3px">${v!=null?Math.round(v).toLocaleString():"\u2013"} / ${goal} ${unit}</div></div></div>`; };
+    const f=g.food, bar=(k,label,goal,unit)=>{ const v=f[k];
+      return `<div class="nut" style="grid-template-columns:72px 1fr"><span class="small">${label}</span><div>${nutBar(k,v)}<div class="tiny muted" style="margin-top:3px">${v!=null?Math.round(v).toLocaleString():"\u2013"} / ${nGoalText(k)} ${unit}</div></div></div>`; };
     return `${bar("kcal","Calories",nGoal("kcal"),"kcal")}${bar("protein","Protein",nGoal("protein"),"g")}${bar("carbs","Carbs",nGoal("carbs"),"g")}${bar("fat","Fat",nGoal("fat"),"g")}
       ${(g.meals||[]).map(m=>`<details class="meal"><summary><span>${esc(m.name)}</span><span class="muted">${m.kcal?`${m.kcal.toLocaleString()} kcal`:"\u2013"}</span></summary>${(m.items||[]).map(i=>`<div class="small" style="padding:2px 0">${esc(i)}</div>`).join("")||`<div class="tiny muted">No items.</div>`}</details>`).join("")}
       ${y.food&&y.food.kcal!=null&&y.kcalTotal!=null?`<div class="sect row between small"><span class="muted">Yesterday</span><span>ate <b>${Math.round(y.food.kcal).toLocaleString()}</b> \u00b7 burned <b>${y.kcalTotal.toLocaleString()}</b> kcal</span></div>`:""}
-      <div class="tiny muted" style="margin-top:6px">Eaten so far today, from MyFitnessPal (as of the last sync). ${G&&G.targets&&G.targets.kcal!=null?`Calorie goal ${Math.round(G.targets.kcal).toLocaleString()} from MyFitnessPal; macro goals are in Me.`:"Goals are in Me."}</div>`;
+      <div class="tiny muted" style="margin-top:6px">Eaten so far today, from MyFitnessPal (as of the last sync). ${G&&G.targets&&G.targets.kcal!=null?`Goals: ${Math.round(G.targets.kcal).toLocaleString()} kcal${nRange("protein")||nRange("carbs")?"; the shaded part of a bar is your target range":""}.`:"Goals are in Me."}</div>`;
   }
-  const row=(k,label,goal,unit)=>{ const v=dd[k]; const p=v!=null&&goal?clamp(v/goal,0,1):0;
-    return `<div class="nut"><span class="small">${label}</span><div><div class="bar"><i style="width:${p*100}%"></i></div><div class="tiny muted" style="margin-top:3px">${v!=null?v:0} / ${goal} ${unit}</div></div>
+  const row=(k,label,goal,unit)=>{ const v=dd[k];
+    return `<div class="nut"><span class="small">${label}</span><div>${nutBar(k,v)}<div class="tiny muted" style="margin-top:3px">${v!=null?v:0} / ${nGoalText(k)} ${unit}</div></div>
       <input type="number" min="0" value="${v??""}" data-c="nut" data-k="${k}" placeholder="${unit}"></div>`; };
   const burned=g.kcalTotal, eaten=dd.kcal;
   return `${row("kcal","Calories",nGoal("kcal"),"kcal")}${row("protein","Protein",nGoal("protein"),"g")}${row("carbs","Carbs",nGoal("carbs"),"g")}${row("fat","Fat",nGoal("fat"),"g")}
@@ -975,13 +987,14 @@ function tchart(pts, o={}){
   const W=300, H=100, pt=7, pb=5;
   const have = pts.filter(p=>p.v!=null);
   if(!have.length) return `<div class="tiny muted" style="padding:12px 0">No data in this range yet.</div>`;
-  const vs = have.map(p=>p.v).concat(o.goal!=null?[o.goal]:[]);
+  const vs = have.map(p=>p.v).concat(o.goal!=null?[o.goal]:[]).concat(o.band?o.band:[]);
   let lo = o.zero ? 0 : Math.min(...vs), hi = Math.max(...vs);
   if(hi===lo){ hi+=1; if(!o.zero) lo-=1; }
   const pd=(hi-lo)*0.1; hi+=pd; if(!o.zero) lo-=pd; if(o.max!=null) hi=Math.min(hi,o.max);
   const X = x => x*W, Y = v => pt + (1-(v-lo)/(hi-lo))*(H-pt-pb);
   const f = o.fmt || (v=>Math.round(v)), col = o.color || "var(--accent)", ns = `vector-effect="non-scaling-stroke"`;
-  let g = [hi,(hi+lo)/2,lo].map(v=>`<line x1="0" x2="${W}" y1="${Y(v).toFixed(2)}" y2="${Y(v).toFixed(2)}" stroke="currentColor" stroke-opacity=".12" ${ns}/>`).join("");
+  let g = o.band ? `<rect x="0" width="${W}" y="${Y(o.band[1]).toFixed(2)}" height="${Math.max(0,Y(o.band[0])-Y(o.band[1])).toFixed(2)}" fill="var(--good)" fill-opacity=".14"><title>Target ${f(o.band[0])}\u2013${f(o.band[1])}</title></rect>` : "";
+  g += [hi,(hi+lo)/2,lo].map(v=>`<line x1="0" x2="${W}" y1="${Y(v).toFixed(2)}" y2="${Y(v).toFixed(2)}" stroke="currentColor" stroke-opacity=".12" ${ns}/>`).join("");
   const labels = [hi,(hi+lo)/2,lo].map(v=>`<span class="ax" style="top:${Y(v).toFixed(2)}%">${f(v)}</span>`).join("");
   if(o.kind==="bar"){
     const bw = W/pts.length*0.66;
@@ -1036,7 +1049,7 @@ card("trends","s12","Trends",()=>{
       <div class="tr-m"><div class="row between small"><span>Sleep score</span><span>avg <b>${scAvg==null?"\u2013":Math.round(scAvg)}</b></span></div>${tchart(lab(sc,v=>Math.round(v)),{kind:"line",h:64,color:"#b58cff"})}</div></div>
     <div class="tr-p"><div class="row between"><b>Nutrition</b><span class="tiny muted">${span} \u00b7 ${logged} of ${n} days logged</span></div>
       <div class="tr-m"><div class="row between small"><span>Calories</span><span>avg <b>${kAvg==null?"\u2013":Math.round(kAvg).toLocaleString()}</b> kcal</span></div>${tchart(lab(kc,v=>Math.round(v).toLocaleString()+" kcal"),{kind:"bar",zero:true,goal:nGoal("kcal"),color:"var(--accent)"})}</div>
-      <div class="tr-m"><div class="row between small"><span>Protein</span><span>avg <b>${pAvg==null?"\u2013":Math.round(pAvg)}</b> g</span></div>${tchart(lab(pr,v=>Math.round(v)+" g"),{kind:"line",h:64,goal:nGoal("protein"),color:"var(--good)"})}</div></div>
+      <div class="tr-m"><div class="row between small"><span>Protein</span><span>avg <b>${pAvg==null?"\u2013":Math.round(pAvg)}</b> g</span></div>${tchart(lab(pr,v=>Math.round(v)+" g"),{kind:"line",h:64,goal:nRange("protein")?null:nGoal("protein"),band:nRange("protein"),color:"var(--good)"})}</div></div>
   </div><div class="tiny muted" style="margin-top:8px">Averages count only days with data. ${weekly?"Each bar is a week.":"Each bar is a day."} Hover a bar or dot for its value.</div>`;
 },()=>`<div class="seg">${TR_RANGES.map(([k])=>`<button class="${(S.settings.trendRange||"90D")===k?"on":""}" data-a="trRange" data-r="${k}">${k}</button>`).join("")}</div>`);
 
@@ -1104,7 +1117,7 @@ function renderMe(){
   <label>Goals year</label><input type="number" value="${S.profile.goalYear}" data-c="goalYear"></div>
   <h3>Daily targets</h3>
   <div class="fgrid">${f("waterGoal","Water (glasses)")}${f("glassMl","Glass size (ml)",50)}${f("sleepGoal","Sleep (hours)",.5)}
-  ${f("stepGoal","Steps (if Garmin has no goal)",500)}${[["kcal","Calories",50],["protein","Protein (g)",5],["carbs","Carbs (g)",5],["fat","Fat (g)",5]].map(([k,l,stp])=>G&&G.targets&&G.targets[k]!=null?`<label>${l}</label><span class="small muted">${Math.round(G.targets[k]).toLocaleString()} \u00b7 your MyFitnessPal goal</span>`:f(k+"Goal",l,stp)).join("")}${f("pagesGoal","Pages read")}${f("quranGoal","Quran pages")}</div>
+  ${f("stepGoal","Steps (if Garmin has no goal)",500)}${[["kcal","Calories",50],["protein","Protein (g)",5],["carbs","Carbs (g)",5],["fat","Fat (g)",5]].map(([k,l,stp])=>G&&G.targets&&G.targets[k]!=null?`<label>${l}</label><span class="small muted">${nGoalText(k)} \u00b7 from athletedata</span>`:f(k+"Goal",l,stp)).join("")}${f("pagesGoal","Pages read")}${f("quranGoal","Quran pages")}</div>
   <h3>Look</h3>
   <div class="row">${[["auto","Match my Mac"],["dark","Dark"],["light","Light"]].map(([k,l])=>`<button class="btn ${st.theme===k?"pri":""}" data-a="theme" data-k="${k}">${l}</button>`).join("")}</div>
   <div class="fgrid" style="margin-top:12px">
