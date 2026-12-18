@@ -1822,40 +1822,44 @@ function masLayout(root){
   const cards=[...root.children].filter(c=>c.classList.contains("card")); if(!cards.length) return;
   const lanes = Math.max(1, Math.floor((root.clientWidth + MAS_GAP) / (MAS_MIN + MAS_GAP)));
   root.style.gridTemplateColumns = `repeat(${lanes},minmax(0,1fr))`;
-  cards.forEach(c=>{ c.classList.remove("fill"); c._span = masSpan(c, lanes); c.style.gridColumn = `span ${c._span}`; c.style.gridRow = ""; });
-  const H = cards.map(c=>Math.ceil((c.offsetHeight + MAS_GAP) / MAS_UNIT));
-  const lh = Array(lanes).fill(0), queue = cards.map((c,i)=>i), place = [];
-  const put = (i, lane, top) => { const k=cards[i]._span; for(let j=lane;j<lane+k;j++) lh[j]=top+H[i]; place[i]={lane, top}; };
-  let pulls = 0;
-  while(queue.length){
-    const i = queue[0], k = cards[i]._span;
-    if(k===1){ const lane = lh.indexOf(Math.min(...lh)); put(i, lane, lh[lane]); queue.shift(); continue; }
-    let best=null;
-    for(let s0=0;s0<=lanes-k;s0++){ const seg=lh.slice(s0,s0+k), top=Math.max(...seg), waste=seg.reduce((a,v)=>a+top-v,0);
-      if(!best || top<best.top || (top===best.top && waste<best.waste)) best={s0, top, waste}; }
-    const lag = lh.slice(best.s0, best.s0+k).map(v=>best.top-v), worst = Math.max(...lag);
-    const small = worst*MAS_UNIT > 90 && pulls < 40 ? queue.slice(1, 8).find(j=>cards[j]._span===1 && H[j] <= worst + 30) : undefined;
-    if(small!==undefined){ const lane = best.s0 + lag.indexOf(worst); put(small, lane, lh[lane]); queue.splice(queue.indexOf(small),1); pulls++; continue; }
-    put(i, best.s0, best.top); queue.shift();
+  const base = cards.map(c=>masSpan(c, lanes)), wide = {};          // wide[i] = lanes a card was widened to on an earlier pass
+  let plan = null;
+  for(let pass=0; pass<6; pass++){
+    const span = cards.map((c,i)=>wide[i]||base[i]);
+    cards.forEach((c,i)=>{ c.classList.remove("fill"); c.style.gridColumn = `span ${span[i]}`; c.style.gridRow = ""; });
+    const H = cards.map(c=>Math.ceil((c.offsetHeight + MAS_GAP) / MAS_UNIT));
+    const lh = Array(lanes).fill(0), queue = cards.map((c,i)=>i), place = [];
+    const put = (i, lane, top) => { for(let j=lane;j<lane+span[i];j++) lh[j]=top+H[i]; place[i]={lane, top, k:span[i]}; };
+    let pulls = 0;
+    while(queue.length){
+      const i = queue[0], k = span[i];
+      if(k===1){ const lane = lh.indexOf(Math.min(...lh)); put(i, lane, lh[lane]); queue.shift(); continue; }
+      let best=null;
+      for(let s0=0;s0<=lanes-k;s0++){ const seg=lh.slice(s0,s0+k), top=Math.max(...seg), waste=seg.reduce((a,v)=>a+top-v,0);
+        if(!best || top<best.top || (top===best.top && waste<best.waste)) best={s0, top, waste}; }
+      const lag = lh.slice(best.s0, best.s0+k).map(v=>best.top-v), worst = Math.max(...lag);
+      const small = worst*MAS_UNIT > 90 && pulls < 40 ? queue.slice(1, 8).find(j=>span[j]===1 && H[j] <= worst + 30) : undefined;
+      if(small!==undefined){ const lane = best.s0 + lag.indexOf(worst); put(small, lane, lh[lane]); queue.splice(queue.indexOf(small),1); pulls++; continue; }
+      put(i, best.s0, best.top); queue.shift();
+    }
+    // stretch each card down to the next card in its lanes (or the bottom)
+    const end = Math.max(...lh);
+    cards.forEach((c,i)=>{ const p=place[i], bot=p.top+H[i]; let to=end;
+      cards.forEach((d,j)=>{ if(j===i) return; const q=place[j]; if(q.top<bot) return; if(q.lane < p.lane+p.k && q.lane+q.k > p.lane) to=Math.min(to, q.top); });
+      p.rows = Math.max(H[i], to-p.top); p.h = H[i]; });
+    plan = {place};
+    // a lane beside a card that stays empty for the card's whole height: widen that card and plan again
+    const busy = (lane, top, bot, skip) => place.some((q,j)=>j!==skip && lane>=q.lane && lane<q.lane+q.k && q.top<bot && q.top+q.rows>top);
+    let changed = false;
+    cards.forEach((c,i)=>{ const p=place[i], bot=p.top+p.rows; let L=p.lane, k=p.k;
+      while(L+k<lanes && !busy(L+k, p.top, bot, i)) k++;
+      while(L>0 && !busy(L-1, p.top, bot, i)){ L--; k++; }
+      if(k>p.k){ wide[i]=k; changed=true; } });
+    if(!changed) break;
   }
-  // Stretch each card down to the next card in its lanes (or the bottom), so every column ends flush
-  const end = Math.max(...lh);
-  cards.forEach((c,i)=>{ const p=place[i], bot=p.top+H[i]; let to=end;
-    cards.forEach((d,j)=>{ if(j===i) return; const q=place[j]; if(q.top<bot) return;
-      if(q.lane < p.lane+c._span && q.lane+d._span > p.lane) to=Math.min(to, q.top); });
-    p.rows = Math.max(H[i], to-p.top); p.k = c._span;
-    c._lane=p.lane; c.style.gridColumn = `${p.lane+1} / span ${c._span}`; c.style.gridRow = `${p.top+1} / span ${p.rows}`;
-    if(to-p.top > H[i]) c.classList.add("fill"); });
-  // Widen a card into a neighbouring lane that stays empty for the card's whole height
-  const busy = (lane, top, bot, skip) => cards.some((d,j)=>{ if(j===skip) return false; const q=place[j]; return lane>=q.lane && lane<q.lane+q.k && q.top<bot && q.top+q.rows>top; });
-  cards.forEach((c,i)=>{ const p=place[i], bot=p.top+p.rows; let L=p.lane, k=p.k;
-    while(L+k<lanes && !busy(L+k, p.top, bot, i)) k++;
-    while(L>0 && !busy(L-1, p.top, bot, i)){ L--; k++; }
-    if(k===p.k) return;
-    c.classList.remove("fill"); c.style.gridColumn = `${L+1} / span ${k}`;
-    const h = Math.ceil((c.offsetHeight + MAS_GAP) / MAS_UNIT);
-    if(h <= p.rows){ p.lane=L; p.k=k; c._lane=L; if(h < p.rows) c.classList.add("fill"); }
-    else { c.style.gridColumn = `${p.lane+1} / span ${p.k}`; if(H[i] < p.rows) c.classList.add("fill"); } });
+  cards.forEach((c,i)=>{ const p=plan.place[i]; c._lane=p.lane;
+    c.style.gridColumn = `${p.lane+1} / span ${p.k}`; c.style.gridRow = `${p.top+1} / span ${p.rows}`;
+    c.classList.toggle("fill", p.rows > p.h); });
 }
 function masonry(root){
   root.classList.add("mas"); masRoot = root;
