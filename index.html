@@ -733,7 +733,7 @@ function nutritionHtml(){
     return `${bar("kcal","Calories",nGoal("kcal"),"kcal")}${bar("protein","Protein",nGoal("protein"),"g")}${bar("carbs","Carbs",nGoal("carbs"),"g")}${bar("fat","Fat",nGoal("fat"),"g")}
       ${(g.meals||[]).map(m=>`<details class="meal"><summary><span>${esc(m.name)}</span><span class="muted">${m.kcal?`${m.kcal.toLocaleString()} kcal`:"\u2013"}</span></summary>${(m.items||[]).map(i=>`<div class="small" style="padding:2px 0">${esc(i)}</div>`).join("")||`<div class="tiny muted">No items.</div>`}</details>`).join("")}
       ${y.food&&y.food.kcal!=null&&y.kcalTotal!=null?`<div class="sect row between small"><span class="muted">Yesterday</span><span>ate <b>${Math.round(y.food.kcal).toLocaleString()}</b> \u00b7 burned <b>${y.kcalTotal.toLocaleString()}</b> kcal</span></div>`:""}
-      <div class="tiny muted" style="margin-top:6px">Eaten so far today, from MyFitnessPal (as of the last sync). ${G&&G.targets?"Targets from athletedata.":"Targets are in Me."}</div>`;
+      <div class="tiny muted" style="margin-top:6px">Eaten so far today, from MyFitnessPal (as of the last sync). ${G&&G.targets&&G.targets.kcal!=null?`Calorie goal ${Math.round(G.targets.kcal).toLocaleString()} from MyFitnessPal; macro goals are in Me.`:"Goals are in Me."}</div>`;
   }
   const row=(k,label,goal,unit)=>{ const v=dd[k]; const p=v!=null&&goal?clamp(v/goal,0,1):0;
     return `<div class="nut"><span class="small">${label}</span><div><div class="bar"><i style="width:${p*100}%"></i></div><div class="tiny muted" style="margin-top:3px">${v!=null?v:0} / ${goal} ${unit}</div></div>
@@ -775,6 +775,22 @@ function salahStats(n){   // share of prayers ticked over the last n days
   days.forEach(d=>{ done+=salahCount(d); due+=salahDue(d,st); });
   return {done, due, pct: due ? Math.round(done/due*100) : null};
 }
+// A line to keep going: your progress, then a reminder that changes each day.
+const QADA_WORDS = [
+  ["The most beloved deeds to Allah are the most consistent, even if small.","Bukhari & Muslim"],
+  ["Whoever forgets a prayer, let him pray it when he remembers it.","Muslim"],
+  ["Indeed, good deeds take away bad deeds.","Quran 11:114"],
+  ["Allah does not burden a soul beyond what it can bear.","Quran 2:286"],
+  ["So remember Me, and I will remember you.","Quran 2:152"],
+  ["Seek help through patience and prayer.","Quran 2:45"],
+  ["Do not despair of the mercy of Allah.","Quran 39:53"],
+];
+function qadaLine(total, todayN){
+  const w = QADA_WORDS[Math.floor(fromYmd(today()).getTime()/864e5) % QADA_WORDS.length];
+  const lead = todayN ? `<b>${todayN}</b> made up today, <b>${total.toLocaleString()}</b> in all. Keep going.`
+    : total ? `<b>${total.toLocaleString()}</b> made up so far. One more today?` : `Every prayer you make up counts. Start with one today.`;
+  return `${lead}<div class="tiny muted" style="margin-top:4px">\u201c${esc(w[0])}\u201d \u00b7 ${esc(w[1])}</div>`;
+}
 card("salah","s4","Salah",()=>{
   const t=today(), x=(S.daily[t]||{}).salah||{}, q=S.qada||(S.qada={f:0,d:0,a:0,m:0,i:0});
   const days=lastNDays(7);
@@ -790,7 +806,7 @@ card("salah","s4","Salah",()=>{
       <div class="qada">${PRAYERS.map(([k,n])=>`<div class="qd"><div class="tiny muted">${n}</div><div class="n">${(q[k]||0).toLocaleString()}</div>
         <button class="btn sm add" data-a="qadaAdd" data-k="${k}" title="Log one ${n} made up">+1</button>
         <button class="sub" data-a="qadaSub" data-k="${k}" title="Take one off if you tapped by mistake">undo</button></div>`).join("")}</div>
-      <div class="tiny muted" style="margin-top:6px">Each tap logs one missed prayer you've made up. This is kept apart from today's prayers.</div></div>`;
+      <div class="small" style="margin-top:8px">${qadaLine(qt,qToday)}</div></div>`;
 },()=>{ const c=salahCount(today()); return `<span class="small muted">${c}/5 today</span>`; });
 
 // 9b. Quran recitation (Madani mushaf, 604 pages). S.quran.page = last page finished.
@@ -816,7 +832,7 @@ card("quran","s4","Quran",()=>{
     <div class="tiny muted" style="margin-top:4px">${eta?`At your recent pace you finish around ${eta}.`:"Log a few days to see when you'll finish."}</div>
     <div class="row between" style="margin-top:12px"><div><div class="big">${qp}<small class="muted" style="font-size:14px;font-weight:500"> / ${goal} pages today</small></div>
       <div class="tiny muted">${streak?`\ud83d\udd4c ${streak} day streak`:"Start your streak today"}</div></div>
-      <div class="row">${[1,2,5].map(n=>`<button class="btn sm" data-a="quranAdd" data-n="${n}">+${n}</button>`).join("")}</div></div>
+      <div class="row" style="gap:6px"><input type="number" min="0" max="604" inputmode="numeric" id="quranIn" data-enter="quranLog" placeholder="pages" style="width:80px"><button class="btn sm pri" data-a="quranLog">Log</button></div></div>
     <div class="row" style="gap:6px;align-items:flex-end;height:44px;margin-top:12px">${days.map(d=>{const v=(S.daily[d]||{}).qp||0;
       return `<div style="flex:1;text-align:center" title="${fmtDate(d)} \u00b7 ${v} page${v===1?"":"s"}"><div style="height:${Math.max(3,v/max*30)}px;border-radius:4px;background:${v?"var(--accent)":"var(--faint)"}"></div><div class="tiny muted">${DN[wd(fromYmd(d))][0]}</div></div>`;}).join("")}</div>
     <details class="opt" style="margin-top:10px"><summary>Change where I am</summary>
@@ -1076,7 +1092,7 @@ function renderMe(){
   <label>Goals year</label><input type="number" value="${S.profile.goalYear}" data-c="goalYear"></div>
   <h3>Daily targets</h3>
   <div class="fgrid">${f("waterGoal","Water (glasses)")}${f("glassMl","Glass size (ml)",50)}${f("sleepGoal","Sleep (hours)",.5)}
-  ${f("stepGoal","Steps (if Garmin has no goal)",500)}${G&&G.targets?`<label>Nutrition targets</label><span class="small muted">from athletedata</span>`:`${f("kcalGoal","Calories",50)}${f("proteinGoal","Protein (g)",5)}${f("carbsGoal","Carbs (g)",5)}${f("fatGoal","Fat (g)",5)}`}${f("pagesGoal","Pages read")}${f("quranGoal","Quran pages")}</div>
+  ${f("stepGoal","Steps (if Garmin has no goal)",500)}${[["kcal","Calories",50],["protein","Protein (g)",5],["carbs","Carbs (g)",5],["fat","Fat (g)",5]].map(([k,l,stp])=>G&&G.targets&&G.targets[k]!=null?`<label>${l}</label><span class="small muted">${Math.round(G.targets[k]).toLocaleString()} \u00b7 your MyFitnessPal goal</span>`:f(k+"Goal",l,stp)).join("")}${f("pagesGoal","Pages read")}${f("quranGoal","Quran pages")}</div>
   <h3>Look</h3>
   <div class="row">${[["auto","Match my Mac"],["dark","Dark"],["light","Light"]].map(([k,l])=>`<button class="btn ${st.theme===k?"pri":""}" data-a="theme" data-k="${k}">${l}</button>`).join("")}</div>
   <div class="fgrid" style="margin-top:12px">
@@ -1134,6 +1150,7 @@ const A = {
   qadaSub(el){ const k=el.dataset.k, q=S.qada||(S.qada={f:0,d:0,a:0,m:0,i:0}); if(!(q[k]>0)) return;
     q[k]--; const dd=S.daily[today()]; if(dd&&dd.qada&&dd.qada[k]){ dd.qada[k]--; if(!dd.qada[k]) delete dd.qada[k]; } commit(); },
   quranAdd(el){ quranMove(+el.dataset.n); commit(); },
+  quranLog(){ const el=document.getElementById("quranIn"), v=num(el&&el.value); if(!v || v<0) return; quranMove(Math.round(v)); commit(); },
   trRange(el){ S.settings.trendRange=el.dataset.r; commit(); },
   compAdd(){
     const g = id => num(document.getElementById(id).value), date = document.getElementById("compDate").value || today();
@@ -1219,6 +1236,7 @@ const A = {
   reset(){ if(confirm("Erase everything in this planner? This can't be undone unless you saved a backup.")){ S=defaults(); commit(); } },
 };
 const ENTER = {
+  quranLog(){ A.quranLog(); },
   weekAdd(el){ const r=parseEntry(el.value); if(!el.value.trim()) return;
     const date=r.date||ymd(addDays(monday(new Date()),weekOffset*7+ (weekOffset?0:wd(new Date()))));
     S.events.push({id:uid(),date,time:r.time,text:r.text,done:false});
