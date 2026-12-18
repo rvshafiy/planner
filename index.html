@@ -30,7 +30,7 @@ body{
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.wrap{max-width:1320px;margin:0 auto;padding:22px 22px 60px}
+.wrap{max-width:none;margin:0 auto;padding:22px clamp(22px,2vw,40px) 60px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 4px 20px;flex-wrap:wrap}
 header h1{margin:0;font:400 40px/1 "Bebas Neue",-apple-system,sans-serif;letter-spacing:.03em}
 .brand{display:flex;align-items:center;gap:14px}
@@ -1214,8 +1214,8 @@ const legend = items => `<div class="lgd">${items.map(([c,t])=>`<span><i style="
 function axisOf(vals, o={}){
   const v=vals.filter(x=>x!=null&&isFinite(x)); if(o.min!=null) v.push(o.min); if(o.max!=null) v.push(o.max);
   if(!v.length) return {min:0,max:1,fmt:o.fmt};
-  let lo=o.zero?Math.min(0,...v):Math.min(...v), hi=Math.max(...v); if(hi===lo){ hi+=1; if(!o.zero) lo-=1; }
-  const pd=(hi-lo)*(o.pad??0.08); if(!o.zero || lo<0) lo-=pd; hi+=pd; if(o.min!=null) lo=Math.max(lo,o.min); if(o.max!=null) hi=Math.min(hi,o.max);
+  let lo=o.zero?Math.min(0,...v):Math.min(...v), hi=o.zero?Math.max(0,...v):Math.max(...v); if(hi===lo){ hi+=1; if(!o.zero) lo-=1; }
+  const pd=(hi-lo)*(o.pad??0.08); if(!o.zero || lo<0) lo-=pd; if(!o.zero || hi>0) hi+=pd; if(o.min!=null) lo=Math.max(lo,o.min); if(o.max!=null) hi=Math.min(hi,o.max);
   return {min:lo, max:hi, fmt:o.fmt||(x=>fmt0(x))};
 }
 /* xc: one chart, many series. Series types:
