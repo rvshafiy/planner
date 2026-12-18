@@ -76,6 +76,14 @@ header .sub{color:var(--muted);margin-top:2px}
 .tr-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:1300px){.tr-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.tr-grid.four{grid-template-columns:1fr}}
+.fin-bal{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fin-bal input[type=number]{width:min(100%,210px);font-size:20px;font-weight:700}
+.fin-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.fin-kv .tile{padding:8px 9px}.fin-kv .tile .val{font-size:clamp(14px,1.5vw,18px);white-space:nowrap}
+@media (max-width:720px){.fin-kv .tile .val{font-size:14px}}
+.bill{display:grid;grid-template-columns:52px 10px 1fr auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--faint);font-size:13px}
+.bill:last-child{border-bottom:0}.bill .dot{width:8px;height:8px;border-radius:50%}
+.bill .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card.s3{grid-column:span 3}.card.s6{grid-column:span 6}.card.s8{grid-column:span 8}.card.s12{grid-column:span 12}
 @media (max-width:1100px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.card,.card.s3,.card.s4{grid-column:span 3}.card.s6,.card.s8,.card.s12{grid-column:span 6}}
 @media (max-width:720px){.grid{grid-template-columns:1fr}.card,.card.s3,.card.s4,.card.s6,.card.s8,.card.s12{grid-column:auto}}
@@ -278,6 +286,7 @@ function defaults(){
     comp:[],
     quran:{page:0, khatams:0},
     qada:{f:0,d:0,a:0,m:0,i:0},
+    finance:{balance:null, at:null, payday:12},
   };
 }
 let S;
@@ -868,6 +877,50 @@ card("quran","s4","Quran",()=>{
     </details>`;
 });
 
+// 9c. Finance: your bank balance (typed in), what's due before payday, and what's left.
+// Costs are Fantastical events with a dollar amount in the title, e.g. "Spotify: $11.29" or "[$218; GIRO] Great TotalCare".
+const money = n => "$" + Number(n).toLocaleString("en-SG",{minimumFractionDigits:2, maximumFractionDigits:2});
+const amountIn = title => { const m=String(title).match(/\$\s?([\d,]+(?:\.\d{1,2})?)/); return m ? parseFloat(m[1].replace(/,/g,"")) : null; };
+const billName = title => String(title).replace(/\[[^\]]*\$[^\]]*\]/g,"").replace(/[:\-\u2013]?\s*\$\s?[\d,]+(?:\.\d{1,2})?/g,"").replace(/\s{2,}/g," ").replace(/[\s:;,\-\u2013]+$/,"").trim() || "Payment";
+function nextPayday(){
+  const pd=(S.finance&&S.finance.payday)||12, n=new Date(), d=new Date(n.getFullYear(), n.getMonth(), pd);
+  if(n.getDate() >= pd) d.setMonth(d.getMonth()+1);
+  return ymd(d);
+}
+function billsBetween(from, until){   // [from, until)
+  if(!CAL || !CAL.events) return [];
+  const seen=new Set(), out=[];
+  CAL.events.forEach(e=>{
+    const d=String(e.start||"").slice(0,10), amt=amountIn(e.title);
+    if(amt==null || d<from || d>=until || /medisave|cpf/i.test(e.title)) return;
+    const name=billName(e.title), key=d+"|"+amt+"|"+name.toLowerCase().replace(/[^a-z0-9]/g,"");
+    if(seen.has(key)) return; seen.add(key);   // the same bill entered twice in Fantastical counts once
+    out.push({date:d, amt, name, cal:e.cal, title:e.title});
+  });
+  return out.sort((a,b)=>a.date.localeCompare(b.date) || b.amt-a.amt);
+}
+let finShowAll = false;
+card("finance","s4","Finance",()=>{
+  const f=S.finance||(S.finance={balance:null,at:null,payday:12}), t=today(), pay=nextPayday();
+  const bills=billsBetween(t, pay), due=bills.reduce((a,b)=>a+b.amt,0);
+  const days=Math.round((fromYmd(pay)-fromYmd(t))/864e5), left=f.balance!=null ? f.balance-due : null;
+  const tone = left==null ? "" : left<0 ? "var(--bad)" : left<due*0.2 ? "var(--warn)" : "var(--good)";
+  const shown = finShowAll ? bills : bills.slice(0,6);
+  return `<div class="tiny muted">BANK BALANCE</div>
+    <div class="fin-bal"><input type="number" step="0.01" inputmode="decimal" data-c="finBal" value="${f.balance!=null?f.balance:""}" placeholder="0.00">
+      <span class="tiny muted">${f.at?`updated ${fmtDate(f.at,{day:"numeric",month:"short"})}`:"type it in"}</span></div>
+    <div class="fin-kv">
+      <div class="tile"><div class="lbl">Due before payday</div><div class="val">${money(due)}</div><div class="tiny muted">${bills.length} payment${bills.length===1?"":"s"}</div></div>
+      <div class="tile"><div class="lbl">Left after</div><div class="val" style="color:${tone}">${left==null?"\u2013":money(left)}</div><div class="tiny muted">&nbsp;</div></div>
+      <div class="tile"><div class="lbl">Per day</div><div class="val">${left==null||days<1?"\u2013":money(Math.max(0,left)/days)}</div><div class="tiny muted">for ${days} day${days===1?"":"s"}</div></div>
+    </div>
+    <div class="sect"><div class="row between"><b>Until payday</b><span class="tiny muted">${fmtDate(pay,{weekday:"short",day:"numeric",month:"short"})}</span></div>
+      ${bills.length?`<div style="margin-top:6px">${shown.map(b=>`<div class="bill" title="${esc(b.title)} \u00b7 ${esc(calName(b.cal))}"><span class="tiny muted">${fmtDate(b.date,{day:"numeric",month:"short"})}</span><span class="dot" style="background:${calColor(b.cal)}"></span><span class="nm">${esc(b.name)}</span><b>${money(b.amt)}</b></div>`).join("")}</div>
+        ${bills.length>6?`<button class="btn sm ghost" data-a="finAll" style="margin-top:6px">${finShowAll?"Show fewer":`Show all ${bills.length}`}</button>`:""}`
+        :`<div class="empty" style="margin-top:6px">${CAL?"Nothing due before payday.":"Waiting for your calendar."}</div>`}
+      <div class="tiny muted" style="margin-top:8px">From Fantastical events with a $ amount, today until the day before payday (the ${(f.payday||12)}th). Medisave and CPF payments are left out.</div></div>`;
+},()=>{ const d=Math.round((fromYmd(nextPayday())-fromYmd(today()))/864e5); return `<span class="small muted">payday in ${d} day${d===1?"":"s"}</span>`; });
+
 // 10. Check-in
 card("check","s4","Check-in",()=>{
   const t=today(), dd=S.daily[t]||{}, g=gd(t);
@@ -1062,7 +1115,7 @@ card("trends","s12","Trends",()=>{
 },()=>`<div class="seg">${TR_RANGES.map(([k])=>`<button class="${(S.settings.trendRange||"90D")===k?"on":""}" data-a="trRange" data-r="${k}">${k}</button>`).join("")}</div>`);
 
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["today","goals","dump","check","list","week","habits","garmin","body","food","workout","trends","salah","quran","read","quit","wheel","year"];
+const DEFAULT_ORDER = ["today","goals","dump","check","list","week","habits","finance","quit","wheel","garmin","body","food","workout","trends","salah","quran","read","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
@@ -1183,6 +1236,7 @@ const A = {
     q[k]=(q[k]||0)+1; y[k]=(y[k]||0)+1; commit(); },
   qadaSub(el){ const k=el.dataset.k, q=S.qada||(S.qada={f:0,d:0,a:0,m:0,i:0}); if(!(q[k]>0)) return;
     q[k]--; const dd=S.daily[today()]; if(dd&&dd.qada&&dd.qada[k]){ dd.qada[k]--; if(!dd.qada[k]) delete dd.qada[k]; } commit(); },
+  finAll(){ finShowAll=!finShowAll; render(); },
   quranAdd(el){ quranMove(+el.dataset.n); commit(); },
   quranLog(){ const el=document.getElementById("quranIn"), v=num(el&&el.value); if(!v || v<0) return; quranMove(Math.round(v)); commit(); },
   quranUndo(){ const dd=S.daily[today()]; if(!dd||!dd.qp) return; const n=(dd.qlog&&dd.qlog.length) ? dd.qlog.pop() : dd.qp;
@@ -1305,6 +1359,7 @@ const CHANGE = {
   quranPage(el){ const v=num(el.value); if(v!=null){ S.quran.page=clamp(Math.round(v),0,QPAGES); delete S.quran.surah; commit(); } },
   quranKhatams(el){ const v=num(el.value); if(v!=null&&v>=0){ S.quran.khatams=Math.round(v); commit(); } },
   quranToday(el){ const v=num(el.value)??0; quranMove(Math.max(0,Math.round(v))-((S.daily[today()]||{}).qp||0)); commit(); },
+  finBal(el){ const v=num(el.value); S.finance=Object.assign({payday:12}, S.finance||{}, {balance: v==null?null:Math.round(v*100)/100, at: v==null?null:today()}); commit(); },
   bookTitle(el){ S.book.title=el.value.trim(); save(); },
   pagesSet(el){ const dd=dayOf(today()), v=Math.max(0,Math.round(num(el.value)||0)), d=v-(dd.pages||0); if(!d) return; dd.pages=v; (dd.plog||(dd.plog=[])).push(d); commit(); },
   wheel(el){ S.wheel[el.dataset.k]=+el.value; commit(); },
