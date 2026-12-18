@@ -49,6 +49,20 @@ header .sub{color:var(--muted);margin-top:2px}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;grid-auto-flow:dense}
 .card{grid-column:span 4;background:var(--cardbg);border:1px solid var(--faint);
   border-radius:var(--radius);padding:18px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.10);min-width:0}
+.kv3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kv3 .val{font-size:22px}
+.complog{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr auto;gap:6px;align-items:end;margin-top:8px}
+.complog label{display:flex;flex-direction:column;gap:3px;min-width:0}.complog input{width:100%;min-width:0}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--faint)}
+.seg button{border:0;background:none;color:inherit;font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer;opacity:.7}
+.seg button.on{background:var(--accent);color:#fff;opacity:1}
+.tr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tr-p{border:1px solid var(--faint);border-radius:14px;padding:12px;min-width:0}
+.tr-m{margin-top:10px}
+.tc{position:relative;margin-top:6px;padding-left:36px}.tc svg{display:block;width:100%;height:100%;overflow:visible}
+.tc .axl{position:absolute;left:0;top:0;bottom:0;width:32px}.tc .ax{position:absolute;right:0;transform:translateY(-50%);font-size:10px;opacity:.55;line-height:1}
+@media (max-width:1100px){.tr-grid{grid-template-columns:1fr}}
+@media (max-width:720px){.complog{grid-template-columns:1fr 1fr}.complog .btn{grid-column:span 2}}
 .card.s3{grid-column:span 3}.card.s6{grid-column:span 6}.card.s8{grid-column:span 8}.card.s12{grid-column:span 12}
 @media (max-width:1100px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.card,.card.s3,.card.s4{grid-column:span 3}.card.s6,.card.s8,.card.s12{grid-column:span 6}}
 @media (max-width:720px){.grid{grid-template-columns:1fr}.card,.card.s3,.card.s4,.card.s6,.card.s8,.card.s12{grid-column:auto}}
@@ -243,6 +257,7 @@ function defaults(){
     events:[], todos:[], habits:[], daily:{}, quits:[], goals:[],
     wheel:Object.fromEntries(AREAS.map(a=>[a,5])),
     book:{title:"",total:0},
+    comp:[],
   };
 }
 let S;
@@ -796,8 +811,112 @@ card("year","s12","Your year in days",()=>{
   return `<div class="yr">${cells.join("")}</div><div class="tiny muted" style="margin-top:8px">Each square is a day. It glows brighter the more you did: habits, plans, water, reading, movement and mood. ${new Set(scored).size} days logged in ${y}. Click a day to see that week.</div>`;
 },()=>`<button class="btn sm ghost" data-a="yr" data-d="-1">\u2039</button><span class="small muted">${yearShown}</span><button class="btn sm ghost" data-a="yr" data-d="1">\u203a</button>`);
 
+// 15. Body composition (logged here, plus check-ins from the RVSHworkout app and a Garmin scale)
+function compEntries(){
+  const m = {};
+  ((RW && RW.bodyLog) || []).forEach(b=>{ const dt=swDate(b.date); if(!dt || isNaN(dt)) return; const k=ymd(dt);
+    m[k] = {date:k, w:b.weightKg??null, bf:b.bodyFat??null, sm:b.muscleKg??null, src:"RVSHworkout"}; });
+  if(G && G.days) for(const [k,v] of Object.entries(G.days)) if(v.scale) m[k] = {date:k, w:v.scale.weightKg??null, bf:v.scale.bodyFat??null, sm:v.scale.muscleKg??null, src:"Garmin scale"};
+  (S.comp||[]).forEach(e=>{ m[e.date] = Object.assign({}, e, {src:"Planner"}); });
+  return Object.values(m).sort((a,b)=>a.date.localeCompare(b.date));
+}
+const COMP = [["w","Weight","kg"],["bf","Body fat","%"],["sm","Skeletal muscle","kg"]];
+const r1 = v => v==null ? null : Math.round(v*10)/10;
+card("comp","s4","Body composition",()=>{
+  const all = compEntries();
+  const latest = k => { for(let i=all.length-1;i>=0;i--) if(all[i][k]!=null) return {e:all[i], i}; return null; };
+  const tiles = COMP.map(([k,label,unit])=>{
+    const L = latest(k); let prev = null;
+    if(L) for(let i=L.i-1;i>=0;i--) if(all[i][k]!=null){ prev=all[i]; break; }
+    const d = L && prev ? r1(L.e[k]-prev[k]) : null;
+    return `<div class="tile"><div class="lbl">${label}</div><div class="val">${L?r1(L.e[k]):"\u2013"}<small> ${unit}</small></div>
+      <div class="tiny muted">${d!=null?`${d>0?"+":""}${d} since ${fmtDate(prev.date,{month:"short",day:"numeric"})}`:L?fmtDate(L.e.date,{month:"short",day:"numeric"}):"&nbsp;"}</div></div>`; }).join("");
+  const recent = all.slice(-5).reverse().map(e=>`<li class="item"><span class="tm">${fmtDate(e.date,{month:"short",day:"numeric"})}</span>
+    <span class="t small">${e.w!=null?`${r1(e.w)} kg`:"\u2013"} \u00b7 ${e.bf!=null?`${r1(e.bf)}%`:"\u2013"} \u00b7 ${e.sm!=null?`${r1(e.sm)} kg`:"\u2013"}</span>
+    ${e.src==="Planner"?`<button class="x" data-a="compDel" data-d="${e.date}" title="Delete">\u2715</button>`:`<span class="tiny muted">${esc(e.src)}</span>`}</li>`).join("");
+  return `<div class="kv3">${tiles}</div>
+    <div class="complog">
+      <label class="tiny muted">Date<input type="date" id="compDate" value="${today()}" max="${today()}"></label>
+      <label class="tiny muted">Weight kg<input type="number" id="compW" step="0.1" min="20" max="300" inputmode="decimal"></label>
+      <label class="tiny muted">Fat %<input type="number" id="compBF" step="0.1" min="2" max="70" inputmode="decimal"></label>
+      <label class="tiny muted">Muscle kg<input type="number" id="compSM" step="0.1" min="5" max="120" inputmode="decimal"></label>
+      <button class="btn pri sm" data-a="compAdd">Log</button></div>
+    ${recent?`<div class="sect"><div class="tiny muted" style="margin-bottom:4px">RECENT</div><ul class="list">${recent}</ul></div>`:`<div class="empty" style="margin-top:8px">Nothing logged yet.</div>`}
+    <div class="tiny muted" style="margin-top:6px">Body check-ins from your RVSHworkout app show here too.</div>`;
+});
+
+// 16. Trends: body composition, sleep, nutrition
+const TR_RANGES = [["7D",7],["30D",30],["90D",90],["1Y",365]];
+const avgOf = a => { const v=a.filter(x=>x!=null&&!isNaN(x)); return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null; };
+function trBuckets(n){
+  const days = lastNDays(n);
+  if(n < 90) return days.map(d=>({days:[d], label:fmtDate(d,{weekday:"short",month:"short",day:"numeric"})}));
+  const out = []; let cur = null;
+  days.forEach(d=>{ const m=ymd(monday(fromYmd(d))); if(!cur || cur.key!==m){ cur={key:m, days:[], label:"Week of "+fmtDate(m,{month:"short",day:"numeric"})}; out.push(cur); } cur.days.push(d); });
+  return out;
+}
+// pts: [{x:0..1, v, t}]  o: {kind:"bar"|"line", goal, zero, fmt, h, color}. Stretches to the card width; labels stay normal size.
+function tchart(pts, o={}){
+  const W=300, H=100, pt=7, pb=5;
+  const have = pts.filter(p=>p.v!=null);
+  if(!have.length) return `<div class="tiny muted" style="padding:12px 0">No data in this range yet.</div>`;
+  const vs = have.map(p=>p.v).concat(o.goal!=null?[o.goal]:[]);
+  let lo = o.zero ? 0 : Math.min(...vs), hi = Math.max(...vs);
+  if(hi===lo){ hi+=1; if(!o.zero) lo-=1; }
+  const pd=(hi-lo)*0.1; hi+=pd; if(!o.zero) lo-=pd;
+  const X = x => x*W, Y = v => pt + (1-(v-lo)/(hi-lo))*(H-pt-pb);
+  const f = o.fmt || (v=>Math.round(v)), col = o.color || "var(--accent)", ns = `vector-effect="non-scaling-stroke"`;
+  let g = [hi,(hi+lo)/2,lo].map(v=>`<line x1="0" x2="${W}" y1="${Y(v).toFixed(2)}" y2="${Y(v).toFixed(2)}" stroke="currentColor" stroke-opacity=".12" ${ns}/>`).join("");
+  const labels = [hi,(hi+lo)/2,lo].map(v=>`<span class="ax" style="top:${Y(v).toFixed(2)}%">${f(v)}</span>`).join("");
+  if(o.kind==="bar"){
+    const bw = W/pts.length*0.66;
+    g += have.map(p=>{ const y=Y(p.v), b=Y(Math.max(lo,0));
+      return `<rect x="${(X(p.x)-bw/2).toFixed(2)}" y="${Math.min(y,b).toFixed(2)}" width="${bw.toFixed(2)}" height="${Math.max(.6,Math.abs(b-y)).toFixed(2)}" fill="${col}" fill-opacity=".85"><title>${esc(p.t)}</title></rect>`; }).join("");
+  } else {
+    g += `<path d="${have.map((p,k)=>(k?"L":"M")+X(p.x).toFixed(2)+" "+Y(p.v).toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${ns}/>`;
+    g += have.map(p=>`<path d="M${X(p.x).toFixed(2)} ${Y(p.v).toFixed(2)}h0" stroke="${col}" stroke-width="${have.length>40?4:6}" stroke-linecap="round" ${ns}><title>${esc(p.t)}</title></path>`).join("");
+  }
+  if(o.goal!=null) g += `<line x1="0" x2="${W}" y1="${Y(o.goal).toFixed(2)}" y2="${Y(o.goal).toFixed(2)}" stroke="var(--accent2)" stroke-dasharray="4 3" stroke-width="1.2" ${ns}><title>Goal ${f(o.goal)}</title></line>`;
+  return `<div class="tc" style="height:${o.h||88}px"><div class="axl">${labels}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">${g}</svg></div>`;
+}
+card("trends","s12","Trends",()=>{
+  const n = (TR_RANGES.find(r=>r[0]===S.settings.trendRange) || TR_RANGES[2])[1];
+  const B = trBuckets(n), N = B.length, weekly = n >= 90;
+  const xb = i => (i+0.5)/N;
+  const per = fn => B.map((b,i)=>{ const v=avgOf(b.days.map(fn)); return {x:xb(i), v, b}; });
+  const span = weekly ? "weekly average" : "daily";
+  // Body composition: actual check-ins placed by date
+  const start = fromYmd(lastNDays(n)[0]).getTime(), end = fromYmd(today()).getTime() || start+1;
+  const ents = compEntries().filter(e=>fromYmd(e.date).getTime()>=start);
+  const body = COMP.map(([k,label,unit])=>{
+    const pts = ents.filter(e=>e[k]!=null).map(e=>({x:(fromYmd(e.date).getTime()-start)/Math.max(1,end-start), v:e[k], t:`${fmtDate(e.date)} \u00b7 ${r1(e[k])} ${unit}`}));
+    const ch = pts.length>1 ? r1(pts[pts.length-1].v-pts[0].v) : null;
+    return `<div class="tr-m"><div class="row between small"><span>${label}</span><span>${pts.length?`<b>${r1(pts[pts.length-1].v)}</b> ${unit}`:""}${ch!=null?` <span class="tiny muted">${ch>0?"+":""}${ch}</span>`:""}</span></div>
+      ${tchart(pts,{kind:"line",h:64,fmt:v=>r1(v),color:k==="bf"?"var(--warn)":k==="sm"?"var(--good)":"var(--accent)"})}</div>`; }).join("");
+  // Sleep
+  const sl = per(d=>{ const g=gd(d); return g.sleepSec ? g.sleepSec/3600 : (S.daily[d]&&S.daily[d].sleepH) ?? null; });
+  const sc = per(d=>gd(d).sleepScore ?? null);
+  const hmH = h => h==null ? "\u2013" : `${Math.floor(h)}h ${pad(Math.round((h%1)*60))}m`;
+  const slAvg = avgOf(sl.map(p=>p.v)), scAvg = avgOf(sc.map(p=>p.v));
+  // Nutrition
+  const kc = per(d=>{ const g=gd(d); return (g.food && g.food.kcal) ?? (S.daily[d]&&S.daily[d].kcal) ?? null; });
+  const pr = per(d=>{ const g=gd(d); return (g.food && g.food.protein) ?? (S.daily[d]&&S.daily[d].protein) ?? null; });
+  const logged = lastNDays(n).filter(d=>{ const g=gd(d); return (g.food&&g.food.kcal)||(S.daily[d]&&S.daily[d].kcal); }).length;
+  const kAvg = avgOf(kc.map(p=>p.v)), pAvg = avgOf(pr.map(p=>p.v));
+  const lab = (arr, fmt) => arr.map(p=>Object.assign(p,{t:`${p.b.label} \u00b7 ${p.v==null?"\u2013":fmt(p.v)}`}));
+  return `<div class="tr-grid">
+    <div class="tr-p"><div class="row between"><b>Body composition</b><span class="tiny muted">${ents.length} check-in${ents.length===1?"":"s"}</span></div>${body}</div>
+    <div class="tr-p"><div class="row between"><b>Sleep</b><span class="tiny muted">${span}</span></div>
+      <div class="tr-m"><div class="row between small"><span>Time asleep</span><span>avg <b>${hmH(slAvg)}</b></span></div>${tchart(lab(sl,hmH),{kind:"bar",zero:true,goal:S.settings.sleepGoal,fmt:v=>Math.round(v)+"h",color:"#7a8cff"})}</div>
+      <div class="tr-m"><div class="row between small"><span>Sleep score</span><span>avg <b>${scAvg==null?"\u2013":Math.round(scAvg)}</b></span></div>${tchart(lab(sc,v=>Math.round(v)),{kind:"line",h:64,color:"#b58cff"})}</div></div>
+    <div class="tr-p"><div class="row between"><b>Nutrition</b><span class="tiny muted">${span} \u00b7 ${logged} of ${n} days logged</span></div>
+      <div class="tr-m"><div class="row between small"><span>Calories</span><span>avg <b>${kAvg==null?"\u2013":Math.round(kAvg).toLocaleString()}</b> kcal</span></div>${tchart(lab(kc,v=>Math.round(v).toLocaleString()+" kcal"),{kind:"bar",zero:true,goal:nGoal("kcal"),color:"var(--accent)"})}</div>
+      <div class="tr-m"><div class="row between small"><span>Protein</span><span>avg <b>${pAvg==null?"\u2013":Math.round(pAvg)}</b> g</span></div>${tchart(lab(pr,v=>Math.round(v)+" g"),{kind:"line",h:64,goal:nGoal("protein"),color:"var(--good)"})}</div></div>
+  </div><div class="tiny muted" style="margin-top:8px">Averages count only days with data. ${weekly?"Each bar is a week.":"Each bar is a day."} Hover a bar or dot for its value.</div>`;
+},()=>`<div class="seg">${TR_RANGES.map(([k])=>`<button class="${(S.settings.trendRange||"90D")===k?"on":""}" data-a="trRange" data-r="${k}">${k}</button>`).join("")}</div>`);
+
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["today","goals","dump","check","list","week","habits","garmin","body","food","workout","read","quit","wheel","year"];
+const DEFAULT_ORDER = ["today","goals","dump","check","list","week","habits","garmin","body","food","workout","trends","comp","read","quit","wheel","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
@@ -902,6 +1021,16 @@ function renderMe(){
 const find = (arr,id) => arr.find(x=>x.id===id);
 const commit = () => { save(); render(); if(document.getElementById("meDlg").open) renderMe(); };
 const A = {
+  trRange(el){ S.settings.trendRange=el.dataset.r; commit(); },
+  compAdd(){
+    const g = id => num(document.getElementById(id).value), date = document.getElementById("compDate").value || today();
+    const e = {date, w:g("compW"), bf:g("compBF"), sm:g("compSM")};
+    const bad = (e.w!=null&&(e.w<20||e.w>300)) || (e.bf!=null&&(e.bf<2||e.bf>70)) || (e.sm!=null&&(e.sm<5||e.sm>120));
+    if(bad){ alert("Check the numbers: weight 20-300 kg, body fat 2-70 %, muscle 5-120 kg."); return; }
+    if(e.w==null && e.bf==null && e.sm==null){ alert("Type at least one number first."); return; }
+    if(date > today()){ alert("Pick today or an earlier day."); return; }
+    S.comp = (S.comp||[]).filter(x=>x.date!==date).concat([e]).sort((a,b)=>a.date.localeCompare(b.date)); commit(); },
+  compDel(el){ S.comp=(S.comp||[]).filter(x=>x.date!==el.dataset.d); commit(); },
   openMe(){ renderMe(); document.getElementById("meDlg").showModal(); },
   closeMe(){ document.getElementById("meDlg").close(); },
   evToggle(el){ const e=find(S.events,el.dataset.id); if(e){ e.done=!e.done; commit(); } },
