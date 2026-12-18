@@ -50,8 +50,8 @@ header .sub{color:var(--muted);margin-top:2px}
 .card{grid-column:span 4;background:var(--cardbg);border:1px solid var(--faint);
   border-radius:var(--radius);padding:18px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.10);min-width:0}
 .kv3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kv3 .val{font-size:22px}
-.complog{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr auto;gap:6px;align-items:end;margin-top:8px}
+.kv3 .val{font-size:19px}.kv3 .tile{padding:8px 9px}
+.complog{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end;margin-top:8px}.complog .btn{grid-column:span 2}
 .complog label{display:flex;flex-direction:column;gap:3px;min-width:0}.complog input{width:100%;min-width:0}
 .seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid var(--faint)}
 .seg button{border:0;background:none;color:inherit;font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer;opacity:.7}
@@ -62,7 +62,6 @@ header .sub{color:var(--muted);margin-top:2px}
 .tc{position:relative;margin-top:6px;padding-left:36px}.tc svg{display:block;width:100%;height:100%;overflow:visible}
 .tc .axl{position:absolute;left:0;top:0;bottom:0;width:32px}.tc .ax{position:absolute;right:0;transform:translateY(-50%);font-size:10px;opacity:.55;line-height:1}
 @media (max-width:1100px){.tr-grid{grid-template-columns:1fr}}
-@media (max-width:720px){.complog{grid-template-columns:1fr 1fr}.complog .btn{grid-column:span 2}}
 .card.s3{grid-column:span 3}.card.s6{grid-column:span 6}.card.s8{grid-column:span 8}.card.s12{grid-column:span 12}
 @media (max-width:1100px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.card,.card.s3,.card.s4{grid-column:span 3}.card.s6,.card.s8,.card.s12{grid-column:span 6}}
 @media (max-width:720px){.grid{grid-template-columns:1fr}.card,.card.s3,.card.s4,.card.s6,.card.s8,.card.s12{grid-column:auto}}
@@ -709,7 +708,7 @@ card("body","s3","Water \u00b7 sleep \u00b7 move",()=>{
 
 // 8. Nutrition
 const nGoal = k => (G && G.targets && G.targets[k] != null) ? Math.round(G.targets[k]) : S.settings[k+"Goal"];
-card("food","s3","Nutrition \u00b7 MyFitnessPal",()=>{
+function nutritionHtml(){
   const t=today(), dd=S.daily[t]||{}, g=gd(t), st=S.settings;
   const y=gd(ymd(addDays(new Date(),-1)));
   if(g.food && g.food.kcal!=null){
@@ -729,7 +728,8 @@ card("food","s3","Nutrition \u00b7 MyFitnessPal",()=>{
     ${g.kcalIn&&eaten==null?`<div class="row" style="margin-top:8px"><span class="small">Garmin has ${g.kcalIn} kcal eaten logged.</span><button class="btn sm" data-a="useGarminKcal">Use it</button></div>`:""}
     ${burned!=null?`<div class="sect row between"><span class="small">Burned (Garmin)</span><b>${burned.toLocaleString()} kcal</b></div>
       ${eaten!=null?`<div class="row between small" style="margin-top:4px"><span class="muted">Balance</span><b style="color:${eaten-burned>0?"var(--warn)":"var(--good)"}">${eaten-burned>0?"+":""}${(eaten-burned).toLocaleString()} kcal</b></div>`:""}`:""}`;
-},()=>`<button class="btn sm ghost" data-a="syncNow" title="Sync Garmin and MyFitnessPal now">\u21bb Sync</button>`);
+}
+card("food","s3","Nutrition \u00b7 Body",()=>`${nutritionHtml()}<div class="sect"><div class="row between"><b>Body composition</b><span class="tiny muted">kg \u00b7 %</span></div>${compHtml()}</div>`,()=>`<button class="btn sm ghost" data-a="syncNow" title="Sync Garmin and MyFitnessPal now">\u21bb Sync</button>`);
 
 // 9. Reading
 card("read","s4","Reading",()=>{
@@ -859,28 +859,33 @@ function compEntries(){
 }
 const COMP = [["w","Weight","kg"],["bf","Body fat","%"],["sm","Skeletal muscle","kg"]];
 const r1 = v => v==null ? null : Math.round(v*10)/10;
-card("comp","s4","Body composition",()=>{
+let compOpen = false;   // keeps "Log a check-in" open across redraws
+document.addEventListener("toggle", e=>{ if(e.target.id==="compLog") compOpen=e.target.open; }, true);
+function compHtml(){
   const all = compEntries();
   const latest = k => { for(let i=all.length-1;i>=0;i--) if(all[i][k]!=null) return {e:all[i], i}; return null; };
-  const tiles = COMP.map(([k,label,unit])=>{
+  const tiles = [["w","Weight","kg"],["bf","Body fat","%"],["sm","Muscle","kg"]].map(([k,label,unit])=>{
     const L = latest(k); let prev = null;
     if(L) for(let i=L.i-1;i>=0;i--) if(all[i][k]!=null){ prev=all[i]; break; }
     const d = L && prev ? r1(L.e[k]-prev[k]) : null;
-    return `<div class="tile"><div class="lbl">${label}</div><div class="val">${L?r1(L.e[k]):"\u2013"}<small> ${unit}</small></div>
-      <div class="tiny muted">${d!=null?`${d>0?"+":""}${d} since ${fmtDate(prev.date,{month:"short",day:"numeric"})}`:L?fmtDate(L.e.date,{month:"short",day:"numeric"}):"&nbsp;"}</div></div>`; }).join("");
-  const recent = all.slice(-5).reverse().map(e=>`<li class="item"><span class="tm">${fmtDate(e.date,{month:"short",day:"numeric"})}</span>
-    <span class="t small">${e.w!=null?`${r1(e.w)} kg`:"\u2013"} \u00b7 ${e.bf!=null?`${r1(e.bf)}%`:"\u2013"} \u00b7 ${e.sm!=null?`${r1(e.sm)} kg`:"\u2013"}</span>
-    ${e.src==="Planner"?`<button class="x" data-a="compDel" data-d="${e.date}" title="Delete">\u2715</button>`:`<span class="tiny muted">${esc(e.src)}</span>`}</li>`).join("");
-  return `<div class="kv3">${tiles}</div>
-    <div class="complog">
-      <label class="tiny muted">Date<input type="date" id="compDate" value="${today()}" max="${today()}"></label>
-      <label class="tiny muted">Weight kg<input type="number" id="compW" step="0.1" min="20" max="300" inputmode="decimal"></label>
-      <label class="tiny muted">Fat %<input type="number" id="compBF" step="0.1" min="2" max="70" inputmode="decimal"></label>
-      <label class="tiny muted">Muscle kg<input type="number" id="compSM" step="0.1" min="5" max="120" inputmode="decimal"></label>
-      <button class="btn pri sm" data-a="compAdd">Log</button></div>
-    ${recent?`<div class="sect"><div class="tiny muted" style="margin-bottom:4px">RECENT</div><ul class="list">${recent}</ul></div>`:`<div class="empty" style="margin-top:8px">Nothing logged yet.</div>`}
-    <div class="tiny muted" style="margin-top:6px">Body check-ins from your RVSHworkout app show here too.</div>`;
-});
+    return `<div class="tile" title="${L?`${fmtDate(L.e.date)} \u00b7 ${esc(L.e.src)}${prev?` \u00b7 was ${r1(prev[k])} on ${fmtDate(prev.date)}`:""}`:""}"><div class="lbl">${label}</div><div class="val">${L?r1(L.e[k]):"\u2013"}<small> ${unit}</small></div>
+      <div class="tiny muted">${d!=null?`${d>0?"+":""}${d}`:"&nbsp;"}</div></div>`; }).join("");
+  const last = all[all.length-1];
+  const recent = all.slice(-4).reverse().map(e=>`<li class="item"><span class="tm">${fmtDate(e.date,{month:"short",day:"numeric"})}</span>
+    <span class="t tiny">${e.w!=null?`${r1(e.w)} kg`:"\u2013"} \u00b7 ${e.bf!=null?`${r1(e.bf)}%`:"\u2013"} \u00b7 ${e.sm!=null?`${r1(e.sm)} kg`:"\u2013"}</span>
+    ${e.src==="Planner"?`<button class="x" data-a="compDel" data-d="${e.date}" title="Delete">\u2715</button>`:`<span class="tiny muted">${e.src==="RVSHworkout"?"app":"scale"}</span>`}</li>`).join("");
+  return `<div class="kv3" style="margin-top:8px">${tiles}</div>
+    <div class="tiny muted" style="margin-top:4px">${last?`Last check-in ${fmtDate(last.date,{month:"short",day:"numeric"})}. Change is since the one before.`:"No check-ins yet."}</div>
+    <details class="opt" id="compLog" style="margin-top:8px" ${compOpen?"open":""}><summary>Log a check-in</summary>
+      <div class="complog">
+        <label class="tiny muted">Date<input type="date" id="compDate" value="${today()}" max="${today()}"></label>
+        <label class="tiny muted">Weight kg<input type="number" id="compW" step="0.1" min="20" max="300" inputmode="decimal"></label>
+        <label class="tiny muted">Body fat %<input type="number" id="compBF" step="0.1" min="2" max="70" inputmode="decimal"></label>
+        <label class="tiny muted">Skeletal muscle kg<input type="number" id="compSM" step="0.1" min="5" max="120" inputmode="decimal"></label>
+        <button class="btn pri sm" data-a="compAdd">Log</button></div>
+      ${recent?`<ul class="list" style="margin-top:8px">${recent}</ul>`:""}
+      <div class="tiny muted" style="margin-top:6px">Check-ins from your RVSHworkout app show here too.</div></details>`;
+}
 
 // 16. Trends: body composition, sleep, nutrition
 const TR_RANGES = [["7D",7],["30D",30],["90D",90],["1Y",365]];
@@ -953,7 +958,7 @@ card("trends","s12","Trends",()=>{
 },()=>`<div class="seg">${TR_RANGES.map(([k])=>`<button class="${(S.settings.trendRange||"90D")===k?"on":""}" data-a="trRange" data-r="${k}">${k}</button>`).join("")}</div>`);
 
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["today","goals","dump","check","list","week","habits","garmin","body","food","workout","trends","comp","read","quran","quit","wheel","year"];
+const DEFAULT_ORDER = ["today","goals","dump","check","list","week","habits","garmin","body","food","workout","trends","read","quran","quit","wheel","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
