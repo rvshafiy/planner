@@ -332,6 +332,9 @@ setInterval(()=>{ if(!document.hidden && LOADED && !DIRTY) pull(); }, 5*60*1000)
 
 let G = cacheGet("health");
 const gd = d => (G && G.days && G.days[d]) || {};
+// Newest night Garmin has sent (rows are keyed by wake date). Garmin can send last night hours late.
+function lastSleep(){ for(let i=0;i<4;i++){ const d=ymd(addDays(new Date(),-i)), g=gd(d); if(g.sleepSec) return {d, g, today:i===0}; } return null; }
+const nightName = d => fmtDate(ymd(addDays(fromYmd(d),-1)),{weekday:"long"});
 
 /* ---------- Fantastical calendar (calendar-data.js) */
 let CAL = cacheGet("calendar");
@@ -565,10 +568,12 @@ card("garmin","s3","Body \u00b7 Garmin",()=>{
   const t=today(), g=gd(t), y=gd(ymd(addDays(new Date(),-1)));
   const days=lastNDays(14), D=k=>days.map(d=>gd(d)[k]??null);
   const v=(x,u="")=>x==null?"\u2013":`${x}${u?`<small> ${u}</small>`:""}`;
-  const acts=(G.activities||[]).slice(0,4);
+  const acts=(G.activities||[]).slice(0,4), ls=lastSleep();
   return `<div class="kv">
     <div class="tile"><div class="lbl">Body Battery</div><div class="val">${v(g.bbNow??g.bbHigh)}</div><div class="tiny muted">${g.bbHigh!=null?`high ${g.bbHigh} \u00b7 low ${g.bbLow??"\u2013"}`:"&nbsp;"}</div></div>
     <div class="tile"><div class="lbl">HRV last night</div><div class="val">${v(g.hrvNight,"ms")}</div><div class="tiny muted">${g.hrvWeekly!=null?`7-day ${g.hrvWeekly}`:""}${g.hrvStatus?` \u00b7 ${esc(String(g.hrvStatus).toLowerCase())}`:""}&nbsp;</div></div>
+    <div class="tile"><div class="lbl">Sleep score${ls&&!ls.today?` <span class="tiny">\u00b7 ${esc(nightName(ls.d))} night</span>`:""}</div><div class="val">${v(ls?ls.g.sleepScore:null)}</div>${ls&&ls.g.sleepQual?`<div class="tiny muted">${esc(ls.g.sleepQual)}</div>`:""}${spark(D("sleepScore"))}</div>
+    <div class="tile"><div class="lbl">Slept</div><div class="val">${ls?hm(ls.g.sleepSec):"\u2013"}</div>${spark(D("sleepSec"))}</div>
     <div class="tile"><div class="lbl">Resting HR</div><div class="val">${v(g.restingHR??y.restingHR,"bpm")}</div>${spark(D("restingHR"))}</div>
     <div class="tile"><div class="lbl">Stress (avg)</div><div class="val">${v(g.stressAvg??y.stressAvg)}</div>${spark(D("stressAvg"))}</div>
   </div>
@@ -669,15 +674,16 @@ card("habits","s4","Habits",()=>{
 card("body","s3","Water \u00b7 sleep \u00b7 move",()=>{
   const t=today(), dd=S.daily[t]||{}, g=gd(t), st=S.settings, w=dd.water||0;
   const glasses=Array.from({length:Math.max(st.waterGoal,w)},(_,i)=>`<button class="gl ${i<w?"on":""}" data-a="water" data-n="${i+1}" title="${i+1} glass${i?"es":""}"></button>`).join("");
-  const sleepSec=g.sleepSec, manualSleep=dd.sleepH, sleepSrc="Garmin", sleepScoreShown=g.sleepScore;
+  const ls=lastSleep(), manualSleep=dd.sleepH, sleepSrc="Garmin";
+  const sg = ls ? ls.g : {}, sleepSec=sg.sleepSec, sleepScoreShown=sg.sleepScore, late = ls && !ls.today;
   const stages = sleepSec ? [["deepSec","#5b6cff"],["lightSec","#7ad7ff"],["remSec","#b58cff"],["awakeSec","#ffb84c"]]
-    .map(([k,c])=>g[k]?`<i style="width:${g[k]/((g.deepSec||0)+(g.lightSec||0)+(g.remSec||0)+(g.awakeSec||0))*100}%;background:${c}"></i>`:"").join("") : "";
+    .map(([k,c])=>sg[k]?`<i style="width:${sg[k]/((sg.deepSec||0)+(sg.lightSec||0)+(sg.remSec||0)+(sg.awakeSec||0))*100}%;background:${c}"></i>`:"").join("") : "";
   const gs=garminSteps(t), im=(g.modMin||0)+2*(g.vigMin||0);
   return `<div class="row between"><b>Water</b><span class="small muted">${w*st.glassMl} / ${st.waterGoal*st.glassMl} ml${g.waterMl?` \u00b7 Garmin ${g.waterMl} ml`:""}</span></div>
     <div class="glasses" style="margin-top:8px">${glasses}<button class="btn sm ghost" data-a="water" data-n="${w+1}">+1</button></div>
     <div class="sect"><div class="row between"><b>Sleep</b>${sleepSec?`<span class="small muted">from ${sleepSrc}${sleepScoreShown!=null?` \u00b7 score ${esc(sleepScoreShown)}`:""}</span>`:""}</div>
-    ${sleepSec?`<div class="big" style="margin-top:4px">${hm(sleepSec)}</div>${stages?`<div class="stages">${stages}</div>
-      <div class="tiny muted" style="margin-top:4px">${g.bedtime&&g.wakeTime?`${esc(g.bedtime)} \u2192 ${esc(g.wakeTime)} \u00b7 `:""}deep ${hm(g.deepSec)} \u00b7 REM ${hm(g.remSec)} \u00b7 light ${hm(g.lightSec)}</div>`:""}`
+    ${sleepSec?`${late?`<div class="tiny muted" style="margin-top:4px">Last night hasn't come through from Garmin yet. Showing ${esc(nightName(ls.d))} night.</div>`:""}<div class="big" style="margin-top:4px">${hm(sleepSec)}</div>${stages?`<div class="stages">${stages}</div>
+      <div class="tiny muted" style="margin-top:4px">${sg.bedtime&&sg.wakeTime?`${esc(sg.bedtime)} \u2192 ${esc(sg.wakeTime)} \u00b7 `:""}deep ${hm(sg.deepSec)} \u00b7 REM ${hm(sg.remSec)} \u00b7 light ${hm(sg.lightSec)}</div>`:""}`
     :`${G?`<div class="tiny muted" style="margin-top:4px">Last night hasn't come through from Garmin yet. It shows here after the next sync, or type it in:</div>`:""}<div class="row" style="margin-top:6px"><input type="number" step="0.25" min="0" max="16" value="${manualSleep??""}" data-c="sleepH" placeholder="hrs"><span class="small muted">hours last night (goal ${st.sleepGoal})</span></div>`}</div>
     <div class="sect"><div class="row between"><b>Move</b>${gs?`<span class="small muted">from Garmin</span>`:""}</div>
     ${gs?`<div class="ringwrap" style="margin-top:6px">${ring(gs.steps/gs.goal,64,8,"")}<div><div class="big">${gs.steps.toLocaleString()}</div><div class="small muted">of ${gs.goal.toLocaleString()} steps${g.asOf?` \u00b7 as of ${esc(g.asOf)}`:""}${(g.intensityMin??im)?` \u00b7 ${g.intensityMin??im} intensity min`:""}</div></div></div>`
