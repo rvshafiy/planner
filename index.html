@@ -251,6 +251,17 @@ textarea{resize:vertical;min-height:92px}
 .btn.mfp.big{width:100%;justify-content:center;padding:9px 12px;background:color-mix(in srgb,#0066ee 10%,transparent);border-color:color-mix(in srgb,#0066ee 35%,transparent)}
 .btn.mfp:hover{background:color-mix(in srgb,#0066ee 18%,transparent)}
 .mfpi{width:18px;height:18px;border-radius:5px;background:#0066ee;color:#fff;font:800 11px/18px -apple-system,sans-serif;text-align:center}
+.adl{display:grid;gap:10px}
+.adm{padding:12px 14px;border-radius:14px;background:rgba(var(--card),.05);border:1px solid var(--faint)}
+.adm.morning{border-left:3px solid var(--warn)}.adm.workout{border-left:3px solid #11a9ed}.adm.note{border-left:3px solid var(--accent2)}
+.admh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}.adk{font-weight:650;font-size:13px}
+.admt{white-space:pre-wrap;line-height:1.55;font-size:13.5px;overflow-wrap:anywhere}
+.admt.clamp{max-height:9.3em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.admt.clamp.open{max-height:none;-webkit-mask-image:none;mask-image:none}
+.admf{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.adfb details{width:100%}.adfb summary{list-style:none;cursor:pointer;display:flex;gap:9px;align-items:flex-start}.adfb summary::-webkit-details-marker{display:none}
+.adfb .admt{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(var(--card),.06);border-left:3px solid #11a9ed}
+.adbadge{font-size:12px}
 .vchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.vchip{border:1px solid var(--faint);background:transparent;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
 .vchip.on{background:var(--accent);color:#fff;border-color:transparent}.vchip.ghost{font-weight:500;color:var(--muted)}.vchip.ghost.on{background:rgba(var(--card),.12);color:var(--text)}
 .cved{border:1px solid var(--faint);border-radius:14px;padding:12px;margin-bottom:12px;background:rgba(var(--card),.04)}.cvlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
@@ -501,6 +512,7 @@ function applyData(d){
   if(d.workout && d.workout.data){ RW = d.workout.data; RW_SRC = d.workout.source === "app" ? "app" : "import"; RW_AT = d.workout.at; cacheSet("workout", d.workout); }
   if(d.brief && d.brief.data){ BRIEF = d.brief; cacheSet("brief", d.brief); }
   if(d.coach && d.coach.data){ COACH = d.coach; cacheSet("coach", d.coach); }
+  if(d.coachmsgs && d.coachmsgs.data){ ADMSGS = d.coachmsgs; cacheSet("coachmsgs", d.coachmsgs); }
   indexCal(); rwIndex();
 }
 function showToast(msg){ let t=document.getElementById("toast"); if(!t){ t=document.createElement("div"); t.id="toast"; document.body.appendChild(t); }
@@ -836,7 +848,8 @@ card("garmin","s3","Body \u00b7 Garmin",()=>{
     <div class="tile"><div class="lbl">Stress (avg)</div><div class="val">${v(g.stressAvg??y.stressAvg)}</div>${spark(D("stressAvg"))}</div>
   </div>
   <div class="sect"><div class="tiny muted" style="margin-bottom:4px">RECENT ACTIVITIES</div>
-  ${acts.length?`<ul class="list">${acts.map(a=>`<li class="item"><span class="tm">${fmtDate(a.date,{month:"short",day:"numeric"})}</span><span class="t">${esc(a.name)}</span><span class="small muted">${a.durationMin} min${a.distanceKm?` \u00b7 ${a.distanceKm} km`:""}</span></li>`).join("")}</ul>`:`<div class="empty">No activities in the last two weeks.</div>`}</div>`;
+  ${acts.length?`<ul class="list">${acts.map(a=>{ const fb=adForActivity(a), row=`<span class="tm">${fmtDate(a.date,{month:"short",day:"numeric"})}</span><span class="t">${esc(a.name)}${fb.length?` <span class="adbadge" title="athletedata sent feedback on this session">\ud83d\udcac</span>`:""}</span><span class="small muted">${a.durationMin} min${a.distanceKm?` \u00b7 ${a.distanceKm} km`:""}</span>`;
+      return fb.length ? `<li class="item adfb"><details><summary class="row">${row}</summary>${fb.map(m=>`<div class="admt small">${esc(m.text)}</div>`).join("")}</details></li>` : `<li class="item">${row}</li>`; }).join("")}</ul>`:`<div class="empty">No activities in the last two weeks.</div>`}</div>`;
 },()=>`<button class="btn sm ghost" data-a="syncNow" title="Sync Garmin and MyFitnessPal now">\u21bb Sync</button>`);
 
 // 3b. Workout (RVSHworkout iPhone app)
@@ -1693,6 +1706,31 @@ function journalPage(){
       `<span class="small muted">${F.length} of ${E.length}</span>`);
   return kpis + write + side + entries;
 }
+// athletedata coach messages (Telegram). Morning check-ins and notes go to "Coach insights"; post-workout ones sit with the session.
+const AD_TG = "https://t.me/athletedata_bot";
+const adList = () => (((ADMSGS&&ADMSGS.data)||{}).messages||[]).slice().sort((a,b)=>b.at.localeCompare(a.at));
+const adLocal = iso => { const d=new Date(iso); return {day:ymd(d), time:d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}; };
+function adForActivity(a){ const run=/RUN/i.test(String(a.type||""));
+  return adList().filter(m=>m.kind==="workout" && m.session && m.session.date===a.date && (!m.session.type || (m.session.type==="run")===run)); }
+function adCard(m, opts={}){ const l=adLocal(m.at), long=m.text.length>360;
+  const tag={morning:["\u2600\ufe0f","Morning check-in"],workout:["\ud83c\udfc3","After your session"],note:["\ud83d\udcac","Note"]}[m.kind]||["\ud83d\udcac","Note"];
+  return `<div class="adm ${m.kind}"><div class="admh"><span class="adk">${tag[0]} ${opts.label?esc(opts.label):tag[1]}</span><span class="tiny muted">${fmtDate(l.day,{weekday:"short",day:"numeric",month:"short"})} \u00b7 ${l.time}</span></div>
+    <div class="admt ${long?"clamp":""}">${esc(m.text)}</div>
+    <div class="admf">${long?`<button class="btn sm ghost" onclick="const t=this.closest('.adm').querySelector('.admt');t.classList.toggle('open');this.textContent=t.classList.contains('open')?'Show less':'Read more';masSchedule()">Read more</button>`:"<span></span>"}${m.photos?`<a class="tiny" href="${AD_TG}" target="_blank" rel="noopener">\ud83d\udcca ${m.photos>1?m.photos+" charts":"Chart"} in Telegram</a>`:""}</div></div>`; }
+let adAll = false;
+function coachPanels(){
+  const L=adList(); if(!L.length) return "";
+  const ins=L.filter(m=>m.kind!=="workout"), wk=L.filter(m=>m.kind==="workout");
+  const upd=ADMSGS&&ADMSGS.at ? `<span class="tiny muted">from athletedata on Telegram \u00b7 copied ${new Date(ADMSGS.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span>` : "";
+  const shown = adAll ? ins : ins.slice(0,4);
+  const a = panel("s8","Coach insights", `<div class="adl">${shown.map(m=>adCard(m)).join("")||`<div class="empty">No check-ins yet.</div>`}</div>
+      ${ins.length>4?`<button class="btn sm ghost" data-a="adAll" style="margin-top:8px">${adAll?"Show fewer":`Show all ${ins.length}`}</button>`:""}`, upd);
+  const acts=(G&&G.activities)||[];
+  const b = panel("s4","After your sessions", `<div class="adl">${wk.slice(0,6).map(m=>{ const s=m.session||{}, act=acts.find(x=>x.date===s.date && (/RUN/i.test(String(x.type||"")))===(s.type==="run"));
+      return adCard(m,{label: act ? act.name : (s.type==="run"?"Run":"Session")}); }).join("")||`<div class="empty">Feedback after your workouts lands here.</div>`}</div>
+      <a class="btn sm" href="${AD_TG}" target="_blank" rel="noopener" style="margin-top:8px">Reply in Telegram</a>`);
+  return a + b;
+}
 function healthPage(){
   if(!G||!G.days) return panel("s12","Health","<div class='empty'>No health data yet. It appears after the first athletedata sync.</div>");
   const n=(H_RANGES.find(r=>r[0]===S.settings.hRange)||H_RANGES[1])[1], allDays=lastNDays(n), I=G.insights||{}, g=d=>gd(d);
@@ -1805,13 +1843,14 @@ function healthPage(){
   const cn=connections();
   const conn = panel("s12","How your numbers connect",`<div class="conns">${cn.map(c=>`<div class="conn ${c.weak?"weak":c.good?"pos":"neg"}"><div class="ci">${c.icon}</div><div><b>${esc(c.title)}</b><p>${c.text}</p>${c.n?`<span class="tiny muted">${c.n}</span>`:""}</div></div>`).join("")}</div>
     <div class="tiny muted" style="margin-top:8px">Worked out from all your history, not just this range. These are patterns in your own data, not proof of cause, and they firm up as more days come in.</div>`);
-  return head + pmc + week + volP + zones + race + effP + rec + sleepT + bbP + nut + conn;
+  return head + coachPanels() + pmc + week + volP + zones + race + effP + rec + sleepT + bbP + nut + conn;
 }
 function tabsRight(){ return VIEW==="health" ? `<div class="seg">${H_RANGES.map(([k])=>`<button class="${(S.settings.hRange||"12W")===k?"on":""}" data-a="hRange" data-r="${k}">${k}</button>`).join("")}</div>` : ""; }
 
 
 // 0. Morning brief: written each morning by a Claude task from your sleep, readiness, training and food, sent through the Inbox.
 let BRIEF = cacheGet("brief");
+let ADMSGS = cacheGet("coachmsgs");  // athletedata coach messages copied from Telegram Web by the "planner-athletedata" task: {messages:[{id,at,kind,text,photos,session}]}
 let COACH = cacheGet("coach");   // Garmin Coach plan read from Garmin Connect by the daily "planner-coach" task: {plan, workouts:[{date,title,status}]}
 const BRIEF_ICON = {recovery:"\ud83d\udc9a", training:"\ud83c\udfc3", nutrition:"\ud83c\udf7d\ufe0f", sleep:"\ud83c\udf19", day:"\ud83d\udcc5", focus:"\ud83c\udfaf"};
 card("brief","s12","Morning brief",()=>{
@@ -2220,6 +2259,7 @@ const A = {
   wheelPick(el){ wheelPick=el.dataset.k; render(); },
   wheelGoal(el){ const a=el.dataset.k, t=(WHEEL_IDEAS[a]||[])[+el.dataset.i]; if(!t) return; S.goals.push({id:uid(),title:t,steps:[],area:a}); commit(); },
   wheelOwn(el){ const inp=document.querySelector('[data-enter="goalAdd"]'); if(!inp) return; inp.value=el.dataset.k+": "; inp.scrollIntoView({behavior:"smooth",block:"center"}); inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); },
+  adAll(){ adAll=!adAll; render(); },
   goalDel(el){ const g=find(S.goals,el.dataset.id); if(g && confirm(`Delete the goal "${g.title}"?`)){ S.goals=S.goals.filter(x=>x!==g); commit(); } },
   stepTog(el){ const g=find(S.goals,el.dataset.g), s=g&&find(g.steps,el.dataset.id); if(s){ s.done=!s.done; commit(); } },
   stepDel(el){ const g=find(S.goals,el.dataset.g); if(g){ g.steps=g.steps.filter(s=>s.id!==el.dataset.id); commit(); } },
