@@ -247,6 +247,10 @@ textarea{resize:vertical;min-height:92px}
 .ev.coach{background:color-mix(in srgb,#11a9ed 16%,transparent);border-left:3px solid #11a9ed;font-weight:600}
 .ev.coach.completed{opacity:.7}.ev.coach.skipped{opacity:.5;text-decoration:line-through;font-weight:500}.ev.coach.tbd{font-weight:500;border-left-style:dashed;opacity:.75}
 .ev.coach.next{box-shadow:0 0 0 1.5px #11a9ed}.cnext{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#11a9ed;text-decoration:none}
+.btn.mfp{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font-weight:600}
+.btn.mfp.big{width:100%;justify-content:center;padding:9px 12px;background:color-mix(in srgb,#0066ee 10%,transparent);border-color:color-mix(in srgb,#0066ee 35%,transparent)}
+.btn.mfp:hover{background:color-mix(in srgb,#0066ee 18%,transparent)}
+.mfpi{width:18px;height:18px;border-radius:5px;background:#0066ee;color:#fff;font:800 11px/18px -apple-system,sans-serif;text-align:center}
 .vchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.vchip{border:1px solid var(--faint);background:transparent;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
 .vchip.on{background:var(--accent);color:#fff;border-color:transparent}.vchip.ghost{font-weight:500;color:var(--muted)}.vchip.ghost.on{background:rgba(var(--card),.12);color:var(--text)}
 .cved{border:1px solid var(--faint);border-radius:14px;padding:12px;margin-bottom:12px;background:rgba(var(--card),.04)}.cvlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}
@@ -1015,7 +1019,12 @@ function nutritionHtml(){
     ${burned!=null?`<div class="sect row between"><span class="small">Burned (Garmin)</span><b>${burned.toLocaleString()} kcal</b></div>
       ${eaten!=null?`<div class="row between small" style="margin-top:4px"><span class="muted">Balance</span><b style="color:${eaten-burned>0?"var(--warn)":"var(--good)"}">${eaten-burned>0?"+":""}${(eaten-burned).toLocaleString()} kcal</b></div>`:""}`:""}`;
 }
-card("food","s3","Nutrition \u00b7 Body",()=>`${nutritionHtml()}<div class="sect"><div class="row between"><b>Body composition</b><span class="tiny muted">kg \u00b7 %</span></div>${compHtml()}</div>`,()=>`<button class="btn sm ghost" data-a="syncNow" title="Sync Garmin and MyFitnessPal now">\u21bb Sync</button>`);
+// MyFitnessPal: one link for both. On a computer it opens the food diary on the website; on iPhone, MyFitnessPal's
+// universal link (/dispatch/mobile/...) opens the app when it is installed, and the website otherwise.
+const MFP_URL = "https://www.myfitnesspal.com/dispatch/mobile/food/diary";
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const mfpBtn = (big=false) => `<a class="btn sm mfp${big?" big":""}" href="${MFP_URL}" ${IS_IOS?"":`target="_blank" rel="noopener"`} title="Open your food diary in MyFitnessPal"><span class="mfpi">M</span>${big?"Log food in MyFitnessPal":"MyFitnessPal"}</a>`;
+card("food","s3","Nutrition \u00b7 Body",()=>`${nutritionHtml()}<div style="margin:2px 0 12px">${mfpBtn(true)}</div><div class="sect"><div class="row between"><b>Body composition</b><span class="tiny muted">kg \u00b7 %</span></div>${compHtml()}</div>`,()=>`<button class="btn sm ghost" data-a="syncNow" title="Sync Garmin and MyFitnessPal now">\u21bb Sync</button>`);
 
 // 9. Reading
 card("read","s4","Reading",()=>{
@@ -1791,7 +1800,7 @@ function healthPage(){
     ${mini("Weight and body fat",cw.length?`${cw.length} check-ins`:"", cw.length ? xc({h:130,left:axisOf(cw.map(e=>e.w),{fmt:v=>fmt1(v)}),right:axisOf(cw.map(e=>e.bf),{fmt:v=>fmt1(v)+"%"}),
         series:[{type:"line",pts:cw.filter(e=>e.w!=null).map(e=>({x:btx(e.date),v:e.w,t:`${fmtDate(e.date)} \u00b7 ${fmt1(e.w)} kg`})),color:"var(--accent)"},{type:"line",axis:"r",pts:cw.filter(e=>e.bf!=null).map(e=>({x:btx(e.date),v:e.bf,t:`${fmtDate(e.date)} \u00b7 ${fmt1(e.bf)}%`})),color:"var(--warn)",dash:true}],
         xl:[[0,fmtDate(allDays[0],{day:"numeric",month:"short"})],[1,"today"]]}) + legend([["var(--accent)","Weight (kg)"],["var(--warn)","Body fat (%)"]]) : `<div class="empty">No check-ins in this range.</div>`)}
-  </div>`);
+  </div>`, mfpBtn());
   // How your numbers connect
   const cn=connections();
   const conn = panel("s12","How your numbers connect",`<div class="conns">${cn.map(c=>`<div class="conn ${c.weak?"weak":c.good?"pos":"neg"}"><div class="ci">${c.icon}</div><div><b>${esc(c.title)}</b><p>${c.text}</p>${c.n?`<span class="tiny muted">${c.n}</span>`:""}</div></div>`).join("")}</div>
