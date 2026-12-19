@@ -200,6 +200,81 @@ textarea{resize:vertical;min-height:92px}
 .ev .x{position:absolute;right:3px;top:2px;border:0;background:none;color:var(--muted);opacity:0;padding:0 3px}
 .ev:hover .x{opacity:1}
 @media (max-width:900px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* calendar card: day / week / month / quarter */
+#c-week{display:flex;flex-direction:column}
+#c-week .ch{flex-wrap:wrap;row-gap:8px}
+#c-week .ch .r{flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.calnav{display:inline-flex;align-items:center;gap:4px}
+.calnav .callbl{min-width:118px;text-align:center;font-weight:600;color:var(--text)}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(var(--card),.07);border:1px solid var(--faint);position:relative}
+.seg button{border:0;background:none;color:var(--muted);font:600 13px/1 var(--fb);padding:6px 12px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 40%,transparent)}
+.calbody{flex:1;display:flex;flex-direction:column;min-height:0}
+.calbody.anim{animation:calIn .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes calIn{from{opacity:0;transform:translateY(10px) scale(.99)}}
+.calbody>.week{flex:1}
+.day .dh{cursor:pointer;border-radius:8px}.day .dh:hover b{color:var(--accent)}
+.mdow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.mdow span{padding-left:7px}
+.mgrid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(88px,1fr));gap:4px}
+.mcell{background:rgba(var(--card),.04);border:1px solid var(--faint);border-radius:11px;padding:5px;min-width:0;overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.mcell:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--faint));background:rgba(var(--card),.08)}
+.mcell.we{background:rgba(var(--card),.02)}
+.mcell.out{opacity:.38}
+.mcell .mn{display:flex;justify-content:space-between;align-items:center;margin:1px 2px 4px}
+.mcell .mn b{font:600 15px/1 var(--fn);padding:2px 0}
+.mcell.today{border-color:var(--accent)}
+.mcell.today .mn b{background:var(--accent);color:#fff;border-radius:99px;padding:3px 7px;margin:-2px 0 -2px -3px}
+.mcell .more{font-size:11px;color:var(--muted);font-weight:600}
+.mp{display:flex;align-items:center;gap:4px;font-size:12px;line-height:1.3;padding:1px 4px;border-radius:5px;white-space:nowrap;overflow:hidden;margin-bottom:2px}
+.mp>i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--cc)}
+.mp span{overflow:hidden;text-overflow:ellipsis}
+.mp .tm{flex:none;color:var(--muted);font-size:11px;font-family:var(--fn)}
+.mp.ad{background:color-mix(in srgb,var(--cc) 24%,transparent);box-shadow:inset 3px 0 0 var(--cc);padding-left:6px}
+.mp.ad>i{display:none}
+.mp.done{opacity:.5;text-decoration:line-through}
+.qwrap{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.qm h3{margin:0 0 8px;font:400 22px/1 "Bebas Neue",var(--fb);letter-spacing:.05em}
+.qm h3 span{color:var(--muted)}
+.qg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.qg .qw{font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px}
+.qd{min-height:38px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;
+  background:color-mix(in srgb,var(--accent) var(--hp,0%),rgba(var(--card),.035));border:1px solid transparent;transition:border-color .15s,transform .15s}
+.qd:hover{border-color:var(--accent);transform:translateY(-1px)}
+.qd b{font:600 14px/1 var(--fn)}
+.qd.we b{color:var(--muted)}
+.qd.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.qd.sel{background:var(--accent)}.qd.sel b{color:#fff}
+.qd.e{visibility:hidden}
+.qdots{display:flex;gap:2px;height:5px}
+.qdots i{width:5px;height:5px;border-radius:50%;background:var(--cc)}
+.qleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--muted)}
+.qleg span{display:inline-flex;align-items:center;gap:6px}.qleg b{color:var(--text);font-family:var(--fn)}
+.qleg i{width:9px;height:9px;border-radius:50%;background:var(--cc)}
+.dayv{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:22px}
+.dad{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dad .ev{margin:0}
+.dhrs{position:relative}
+.dhr{border-top:1px solid var(--faint);position:relative}
+.dhr span{position:absolute;left:0;top:-8px;font:500 11.5px/1 var(--fn);color:var(--muted);background:transparent;width:44px;padding-top:9px}
+.tev{position:absolute;border-radius:8px;padding:3px 8px;font-size:13px;line-height:1.25;overflow:hidden;cursor:default;
+  background:color-mix(in srgb,var(--cc) 24%,var(--cardbg));box-shadow:inset 3px 0 0 var(--cc);animation:calIn .4s both}
+.tev[data-a]{cursor:pointer}
+.tev .tm{display:block;font-size:11px;color:var(--muted);font-family:var(--fn)}
+.tev.done{opacity:.5;text-decoration:line-through}
+.nowl{position:absolute;left:44px;right:0;height:2px;background:#ff3b30;z-index:2;pointer-events:none}
+.nowl::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ff3b30}
+.dfree{position:absolute;left:56px;right:0;top:46%;text-align:center;color:var(--muted);font-size:13px}
+.dbig{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.dbig b{font:600 54px/.9 var(--fn);color:var(--accent)}
+.dbig div{font-size:16px;font-weight:600;line-height:1.25}
+.dside .calrow:hover .t{color:var(--accent)}
+@media (max-width:900px){.qwrap{grid-template-columns:1fr 1fr}.dayv{grid-template-columns:1fr}}
+@media (max-width:760px){.qwrap{grid-template-columns:1fr}
+  .mgrid{grid-template-rows:repeat(var(--rows),minmax(54px,auto))}
+  .mcell{padding:3px}.mcell .mn b{font-size:13px}
+  .mp,.mp.ad{display:inline-flex;padding:0;margin:0 1px;box-shadow:none;background:none}.mp span,.mp .tm{display:none}.mp.ad>i{display:block}
+  .seg button{padding:6px 9px;font-size:12px}}
 /* habits */
 .hab{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:6px 2px}
 .hab .nm{font-weight:550;overflow-wrap:anywhere}
@@ -976,7 +1051,7 @@ const JOURNAL_STRONG = /\b(feel|feels|felt|feeling|grateful|gratitude|thankful|a
 const JOURNAL_CUE = /\b(realis|realiz|wonder|wish|hope|hoping|calm|peace|motivat|confused|guilty|reflect|lesson|learned|learnt|noticed|struggl|miss|love|hate|enjoy)/i;
 const TASK_VERB = /^(buy|call|book|pay|email|e-mail|text|message|send|get|pick|collect|fix|clean|renew|cancel|check|order|finish|submit|return|bring|make|schedule|prepare|review|reply|print|sign|update|watch|plan|ask|tell|remind|visit|meet|go|take|wash|cook|research|edit|post|upload|film|shoot|draft|install|sort|clear|top up|transfer|register|apply|follow up)\b/i;
 const TASK_CUE = /^(?:i\s+)?(?:need to|have to|must|should|gotta|got to|remember to|don'?t forget to)\s+/i;
-const DUMP_KINDS = {ev:["\ud83d\udcc5","Week"], todo:["\ud83d\udcdd","List"], journal:["\ud83d\udcd3","Journal"]};
+const DUMP_KINDS = {ev:["\ud83d\udcc5","Calendar"], todo:["\ud83d\udcdd","List"], journal:["\ud83d\udcd3","Journal"]};
 function dumpKind(p){
   if(/^(j|journal|note|reflect(?:ion)?|diary)\s*:/i.test(p)) return "journal";
   if(/^(list|todo|to do|task)\s*:/i.test(p)) return "todo";
@@ -1135,22 +1210,91 @@ function cvEditor(){
     <div class="row between" style="margin-top:10px"><span class="row" style="gap:6px"><button class="btn sm" data-a="cvNew">+ New view</button>${calViews().length>1?`<button class="btn sm ghost" data-a="cvDel">Delete view</button>`:""}</span><button class="btn pri sm" data-a="calViewEdit">Done</button></div>
     <div class="tiny muted" style="margin-top:8px">Counts are events copied from Fantastical for the next 12 months. A calendar Fantastical hides at copy time keeps its last copy.</div></div>`;
 }
-card("week","s8","Week",()=>{
-  const start=addDays(monday(new Date()),weekOffset*7), t=today();
-  const cols=Array.from({length:7},(_,i)=>{
-    const d=ymd(addDays(start,i)), ev=inCalView("@planner")?S.events.filter(e=>e.date===d).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")):[];
-    return `<div class="day ${d===t?"today":""}"><div class="dh"><span>${DN[i]}</span><b>${fromYmd(d).getDate()}</b></div>
-      ${calFor(d).filter(e=>inCalView(calKey(e.cal))).map(calEvHtml).join("")}${inCalView("@coach")?coachOn(d).map(coachEvHtml).join(""):""}${rwOn(d).filter(o=>!o.plan.rest&&inCalView("@workout")).map(o=>`<div class="ev rw ${rwDone(o)?"done":""}" title="${esc(o.p.name)}">${rwDone(o)?"\u2713 ":"\ud83c\udfcb "}${esc(o.title)}</div>`).join("")}${ev.map(e=>`<div class="ev ${e.done?"done":""}" data-a="evToggle" data-id="${e.id}">${e.time?`<span class="tm">${fmtTime(e.time)}</span>`:""}${esc(e.text)}<button class="x" data-a="evDel" data-id="${e.id}">\u2715</button></div>`).join("")}</div>`;
-  }).join("");
+// Calendar card: Day / Week / Month / Quarter, like Fantastical. weekOffset counts in units of the chosen span.
+const CAL_SPANS=[["day","Day"],["week","Week"],["month","Month"],["quarter","Quarter"]];
+const calSpan = () => CAL_SPANS.some(s=>s[0]===S.settings.calSpan) ? S.settings.calSpan : "week";
+const dOnly = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+let calAnim = false;
+function calAnchor(sp=calSpan(), off=weekOffset){ const n=new Date();
+  if(sp==="day") return addDays(dOnly(n), off);
+  if(sp==="week") return addDays(monday(n), off*7);
+  return new Date(n.getFullYear(), n.getMonth()+off*(sp==="quarter"?3:1), 1); }
+function calOffsetFor(sp, date){ const n=new Date(), md=(date.getFullYear()-n.getFullYear())*12+date.getMonth()-n.getMonth();
+  if(sp==="day") return Math.round((dOnly(date)-dOnly(n))/864e5);
+  if(sp==="week") return Math.round((monday(date)-monday(n))/(7*864e5));
+  return sp==="quarter" ? Math.floor(md/3) : md; }
+const clk = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const toMin = t => { const [h,m]=t.split(":").map(Number); return h*60+m; };
+// Everything on one day that the current view shows: Fantastical events, Garmin Coach, RVSHworkout, planner events.
+function dayItems(d){ const out=[];
+  calFor(d).filter(e=>inCalView(calKey(e.cal))).forEach(e=>{ let end=null; if(!e.allDay){ const x=new Date(e.end); end = ymd(x)===d ? clk(x) : "24:00"; }
+    out.push({t:e.title, time:e.time, end, allDay:e.allDay, col:calColor(e.cal), src:calName(e.cal), html:calEvHtml(e)}); });
+  if(inCalView("@coach")) coachOn(d).forEach(w=>out.push({t:"\ud83c\udfc3 "+(w.status==="tbd"?"Coach run":w.title), allDay:true, col:"#11a9ed", src:"Garmin Coach", done:w.status==="completed", html:coachEvHtml(w)}));
+  if(inCalView("@workout")) rwOn(d).filter(o=>!o.plan.rest).forEach(o=>out.push({t:(rwDone(o)?"\u2713 ":"\ud83c\udfcb ")+o.title, allDay:true, col:"var(--good)", src:"RVSHworkout", done:rwDone(o),
+    html:`<div class="ev rw ${rwDone(o)?"done":""}" title="${esc(o.p.name)}">${rwDone(o)?"\u2713 ":"\ud83c\udfcb "}${esc(o.title)}</div>`}));
+  if(inCalView("@planner")) S.events.filter(e=>e.date===d).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99")).forEach(e=>out.push({t:e.text, time:e.time||null,
+    end:e.time?(toMin(e.time)+60>=1440?"24:00":`${pad(Math.floor((toMin(e.time)+60)/60))}:${pad((toMin(e.time)+60)%60)}`):null, allDay:!e.time, col:"var(--accent)", src:"Added in the planner", done:e.done, id:e.id,
+    html:`<div class="ev ${e.done?"done":""}" data-a="evToggle" data-id="${e.id}">${e.time?`<span class="tm">${fmtTime(e.time)}</span>`:""}${esc(e.text)}<button class="x" data-a="evDel" data-id="${e.id}">\u2715</button></div>`}));
+  return out; }
+const shortTime = t => { const [h,m]=t.split(":").map(Number); return `${h%12||12}${m?":"+pad(m):""}${h<12?"a":"p"}`; };
+function dayTip(d, items){ if(!items.length) return "";
+  return ` data-tip="${esc(`<b>${fmtDate(d,{weekday:"short",day:"numeric",month:"short"})}</b>`+items.slice(0,12).map(x=>`<div><span style="color:${x.col}">\u25cf</span> ${x.time?fmtTime(x.time)+" ":""}${esc(x.t)}</div>`).join("")+(items.length>12?`<div>+${items.length-12} more</div>`:""))}"`; }
+
+function calWeekView(){ const start=calAnchor("week"), t=today();
+  return `<div class="week">${Array.from({length:7},(_,i)=>{ const d=ymd(addDays(start,i));
+    return `<div class="day ${d===t?"today":""}"><div class="dh" data-a="calDay" data-d="${d}" title="Open this day"><span>${DN[i]}</span><b>${fromYmd(d).getDate()}</b></div>${dayItems(d).map(x=>x.html).join("")}</div>`; }).join("")}</div>`; }
+
+function calMonthView(){ const first=calAnchor("month"), t=today(), m=first.getMonth(), start=monday(first);
+  const dim=new Date(first.getFullYear(), m+1, 0).getDate(), rows=Math.ceil((wd(first)+dim)/7);
+  const cells=Array.from({length:rows*7},(_,i)=>{ const dt=addDays(start,i), d=ymd(dt), it=dayItems(d), out=dt.getMonth()!==m;
+    const pills=it.slice(0,3).map(x=>`<div class="mp ${x.allDay?"ad":""} ${x.done?"done":""}" style="--cc:${x.col}"><i></i>${x.time?`<span class="tm">${shortTime(x.time)}</span>`:""}<span>${esc(x.t)}</span></div>`).join("");
+    return `<div class="mcell${out?" out":""}${d===t?" today":""}${wd(dt)>4?" we":""}" data-a="calDay" data-d="${d}"${dayTip(d,it)}><div class="mn"><b>${dt.getDate()}</b>${it.length>3?`<span class="more">+${it.length-3}</span>`:""}</div>${pills}</div>`; }).join("");
+  return `<div class="mdow">${DN.map(x=>`<span>${x}</span>`).join("")}</div><div class="mgrid" style="--rows:${rows}">${cells}</div>`; }
+
+function miniMonth(first, sel){ const t=today(), m=first.getMonth(), start=addDays(first,-wd(first)), dim=new Date(first.getFullYear(), m+1, 0).getDate(), rows=Math.ceil((wd(first)+dim)/7);
+  return `<div class="qg">${DN.map(x=>`<span class="qw">${x[0]}</span>`).join("")}${Array.from({length:rows*7},(_,i)=>{ const dt=addDays(start,i), d=ymd(dt);
+    if(dt.getMonth()!==m) return `<span class="qd e"></span>`;
+    const it=dayItems(d), cols=[...new Set(it.map(x=>x.col))].slice(0,4);
+    return `<span class="qd${d===t?" today":""}${d===sel?" sel":""}${wd(dt)>4?" we":""}" style="--hp:${Math.min(it.length,5)*7}%" data-a="calDay" data-d="${d}"${dayTip(d,it)}><b>${dt.getDate()}</b><span class="qdots">${cols.map(c=>`<i style="--cc:${c}"></i>`).join("")}</span></span>`; }).join("")}</div>`; }
+
+function calQuarterView(){ const first=calAnchor("quarter"), months=[0,1,2].map(k=>new Date(first.getFullYear(), first.getMonth()+k, 1)), tally={};
+  for(let dt=new Date(first); dt<new Date(first.getFullYear(), first.getMonth()+3, 1); dt=addDays(dt,1)) dayItems(ymd(dt)).forEach(x=>{ const k=x.src; (tally[k] ||= {col:x.col, n:0}).n++; });
+  const leg=Object.entries(tally).sort((a,b)=>b[1].n-a[1].n);
+  return `<div class="qwrap">${months.map(f=>`<div class="qm"><h3>${f.toLocaleDateString([], {month:"long"})} <span>${f.getFullYear()}</span></h3>${miniMonth(f)}</div>`).join("")}</div>
+    ${leg.length?`<div class="qleg">${leg.map(([k,v])=>`<span><i style="--cc:${v.col}"></i>${esc(k.trim())} <b>${v.n}</b></span>`).join("")}</div>`:`<div class="empty">Nothing in these three months.</div>`}`; }
+
+function calDayView(){ const dt=calAnchor("day"), d=ymd(dt), it=dayItems(d), ad=it.filter(x=>x.allDay), tm=it.filter(x=>!x.allDay);
+  let h0=7, h1=22; tm.forEach(x=>{ h0=Math.min(h0, Math.floor(toMin(x.time)/60)); h1=Math.max(h1, Math.ceil(toMin(x.end||x.time)/60)); }); h1=Math.min(24,Math.max(h1,h0+1));
+  const H=Math.max(24,Math.min(42,Math.round(580/(h1-h0)))), lanes=[], placed=tm.map(x=>{ const s=toMin(x.time), e=Math.max(s+30, toMin(x.end||x.time)); let l=lanes.findIndex(v=>v<=s); if(l<0){ l=lanes.length; lanes.push(e); } else lanes[l]=e; return {...x, s, e, l}; });
+  const nl=Math.max(1,lanes.length);
+  const blocks=placed.map(x=>`<div class="tev ${x.done?"done":""}" style="--cc:${x.col};top:${(x.s-h0*60)/60*H}px;height:${Math.max(22,(x.e-x.s)/60*H-2)}px;left:calc(48px + (100% - 48px) * ${x.l}/${nl});width:calc((100% - 48px) / ${nl} - 4px)"${x.id?` data-a="evToggle" data-id="${x.id}"`:""} title="${esc(x.src)}"><span class="tm">${fmtTime(x.time)}${x.end&&x.end!=="24:00"?` \u2013 ${fmtTime(x.end)}`:""}</span>${esc(x.t)}</div>`).join("");
+  const now=new Date(), nowM=now.getHours()*60+now.getMinutes();
+  const nowLine = d===today() && nowM>=h0*60 && nowM<=h1*60 ? `<div class="nowl" style="top:${(nowM-h0*60)/60*H}px"></div>` : "";
+  const hrs=Array.from({length:h1-h0},(_,i)=>`<div class="dhr" style="height:${H}px"><span>${fmtTime(pad((h0+i)%24)+":00")}</span></div>`).join("");
+  const next=[]; for(let k=1;k<=45 && next.length<6;k++){ const dd=ymd(addDays(dt,k)); dayItems(dd).forEach(x=>{ if(next.length<6) next.push({...x, d:dd}); }); }
+  return `<div class="dayv"><div class="dtl">${ad.length?`<div class="dad">${ad.map(x=>x.html).join("")}</div>`:""}
+      <div class="dhrs" style="height:${(h1-h0)*H}px">${hrs}${blocks}${nowLine}${tm.length?"":`<div class="dfree">No timed events${ad.length?"":" \u2014 a free day"}.</div>`}</div></div>
+    <div class="dside"><div class="dbig"><b>${dt.getDate()}</b><div>${dt.toLocaleDateString([], {weekday:"long"})}<br><span class="muted">${dt.toLocaleDateString([], {month:"long",year:"numeric"})}</span></div></div>
+      ${miniMonth(new Date(dt.getFullYear(), dt.getMonth(), 1), d)}
+      <div class="tiny muted" style="margin:14px 0 4px;letter-spacing:.06em">COMING UP</div>
+      ${next.length?next.map(x=>`<div class="calrow" data-a="calDay" data-d="${x.d}" style="cursor:pointer"><span class="dot" style="background:${x.col}"></span><span class="tm" style="min-width:64px">${fmtDate(x.d,{weekday:"short",day:"numeric"})}</span><span class="t">${esc(x.t)}</span></div>`).join(""):`<div class="empty">Nothing in the next few weeks.</div>`}</div></div>`; }
+
+card("week","s8","Calendar",()=>{
+  const sp=calSpan(), body = sp==="day"?calDayView():sp==="month"?calMonthView():sp==="quarter"?calQuarterView():calWeekView();
+  const anim=calAnim; calAnim=false;
   return `<div class="row" style="margin-bottom:12px"><input type="text" id="weekAdd" data-enter="weekAdd" placeholder='Try "Dentist Tue 4pm" or "Gym tomorrow 7am", then press Enter'>
     <label class="row small" style="gap:6px;white-space:nowrap;cursor:pointer" title="Also send it to Fantastical"><input type="checkbox" data-c="toFx" ${S.settings.toFantastical?"checked":""}> Fantastical</label></div>
     <div class="hint" id="weekHint" style="margin:-6px 0 8px"></div>
     <div class="vchips">${calViews().map(v=>`<button class="vchip ${v.id===curCalView().id?"on":""}" data-a="calView" data-id="${v.id}">${esc(v.name)}</button>`).join("")}<button class="vchip ghost ${calViewEditing?"on":""}" data-a="calViewEdit" title="Choose which calendars each view shows">\u270e Edit views</button></div>
     ${calViewEditing?cvEditor():""}
-    <div class="week">${cols}</div>`;
-},()=>`<button class="btn sm ghost" data-a="wk" data-d="-1">\u2039</button><span class="small muted">${weekLabel()}</span><button class="btn sm ghost" data-a="wk" data-d="1">\u203a</button>${weekOffset?`<button class="btn sm" data-a="wk" data-d="0">This week</button>`:""}`);
-function weekLabel(){ const s=addDays(monday(new Date()),weekOffset*7), e=addDays(s,6);
-  return `${s.toLocaleDateString([], {month:"short",day:"numeric"})} \u2013 ${e.toLocaleDateString([], {month:"short",day:"numeric"})}`; }
+    <div class="calbody cal-${sp}${anim?" anim":""}">${body}</div>`;
+},()=>`<div class="seg" role="tablist">${CAL_SPANS.map(([k,l])=>`<button class="${calSpan()===k?"on":""}" data-a="calSpan" data-s="${k}" title="${l} view">${l}</button>`).join("")}</div>
+  <span class="calnav"><button class="btn sm ghost" data-a="wk" data-d="-1" title="Back">\u2039</button><span class="small callbl">${weekLabel()}</span><button class="btn sm ghost" data-a="wk" data-d="1" title="Forward">\u203a</button>${weekOffset?`<button class="btn sm" data-a="wk" data-d="0">Today</button>`:""}</span>`);
+function weekLabel(){ const sp=calSpan(), s=calAnchor();
+  if(sp==="day") return s.toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"});
+  if(sp==="month") return s.toLocaleDateString([], {month:"long",year:"numeric"});
+  if(sp==="quarter"){ const e=new Date(s.getFullYear(), s.getMonth()+2, 1); return `${s.toLocaleDateString([], {month:"short"})}${s.getFullYear()!==e.getFullYear()?" "+s.getFullYear():""} \u2013 ${e.toLocaleDateString([], {month:"short",year:"numeric"})}`; }
+  const e=addDays(s,6); return `${s.toLocaleDateString([], {month:"short",day:"numeric"})} \u2013 ${e.toLocaleDateString([], {month:"short",day:"numeric"})}`; }
 
 // 5. List
 card("list","s4","Your list",()=>{
@@ -3150,7 +3294,10 @@ const A = {
   todoToggle(el){ const x=find(S.todos,el.dataset.id); if(x){ x.done=!x.done; x.doneDate=x.done?today():null; commit(); } },
   todoDel(el){ S.todos=S.todos.filter(x=>x.id!==el.dataset.id); commit(); },
   clearDone(){ S.todos=S.todos.filter(x=>!x.done); commit(); },
-  wk(el){ const d=+el.dataset.d; weekOffset = d===0?0:weekOffset+d; render(); },
+  wk(el){ const d=+el.dataset.d; weekOffset = d===0?0:weekOffset+d; calAnim=true; render(); },
+  calSpan(el){ const sp=el.dataset.s; if(sp===calSpan()) return; const keep=weekOffset?calAnchor():new Date();
+    weekOffset = weekOffset ? calOffsetFor(sp, keep) : 0; S.settings.calSpan=sp; calAnim=true; commit(); },
+  calDay(el){ const d=el.dataset.d; if(!d) return; S.settings.calSpan="day"; weekOffset=calOffsetFor("day", fromYmd(d)); calAnim=true; commit(); },
   yr(el){ yearShown+=+el.dataset.d; render(); },
   jump(el){ const d=fromYmd(el.dataset.d); weekOffset=Math.round((monday(d)-monday(new Date()))/(7*864e5)); render();
     document.getElementById("c-week").scrollIntoView({behavior:"smooth",block:"center"}); },
