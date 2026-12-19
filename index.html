@@ -392,6 +392,63 @@ body.dragging .card:hover{transform:none}body.dragging .card.lifting{transform:s
   header.hero .hbtns{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}header.hero .hbtns::-webkit-scrollbar{display:none}
   header.hero .chip,header.hero .btn{flex:none;font-size:11.5px;padding:6px 10px}header.hero h1{font-size:46px}header.hero .brand img{width:50px;height:50px}}
 @media (prefers-reduced-motion:reduce){#aurora i,.tw,.cl,.sunmoon,.hills path,.day.today,.rv,.rv *,.pop,.tind,.card,.ci{animation:none!important;transition:none!important}.card:hover{transform:none}}
+
+/* ---------- game layer ---------- */
+.lvchip{cursor:pointer;gap:7px}.lvchip .lvn{font-weight:700}.lvchip .lvt{opacity:.8}
+.lvchip i{display:block;width:46px;height:4px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.lvchip i b{display:block;height:100%;background:#fff;border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.lvtop{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
+.lvring{position:relative;width:64px;height:64px}.lvring svg{width:100%;height:100%;overflow:visible}.lvring>b{position:absolute;inset:0;display:grid;place-items:center;font:400 28px/1 "Bebas Neue",-apple-system,sans-serif}
+.lvarc{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 50%,transparent));transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
+.rv .lvarc{animation:lvfill 1.3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + .2s)}@keyframes lvfill{from{stroke-dasharray:0 200}}
+.lvrank{font:400 24px/1 "Bebas Neue",-apple-system,sans-serif;letter-spacing:.04em;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lvbar{margin:6px 0 3px;height:8px}.lvbar>i{background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));background-size:200% 100%;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.xptoday{text-align:center;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--good) 14%,transparent);cursor:help}.xptoday b{display:block;font-size:22px;color:var(--good)}.xptoday span{font-size:10.5px;opacity:.75}
+.xweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:58px;margin-top:12px}
+.xw{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;cursor:help}.xw i{display:block;width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--accent2),var(--accent));transform-origin:bottom;transition:transform .2s}
+.xw:hover i{transform:scaleY(1.06);filter:brightness(1.15)}.xw span{font-size:10px;opacity:.6}.xw:last-child i{box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
+.rv .xw i{animation:grow .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0ms) + .3s)}
+.stks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;margin-top:8px}
+.stk{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:13px;background:rgba(var(--card),calc(var(--glass) + .02));border:1px solid var(--faint);cursor:help;transition:transform .2s,border-color .2s}
+.stk:hover{transform:translateY(-2px);border-color:color-mix(in srgb,#ff9a1f 50%,var(--faint))}
+.stk b{font-size:19px;line-height:1}.stk b+span{font-size:11px;opacity:.7;margin-left:3px}.stk .tiny{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}
+.flame{flex:none;width:22px;height:28px;fill:url(#flO);transform-origin:50% 92%;animation:flick 1.7s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px rgba(255,140,30,.55))}
+.flame .core{fill:#fff1b8;opacity:.9;transform-origin:50% 90%;animation:flick2 .8s ease-in-out infinite alternate}
+.flame.t0{fill:var(--faint);filter:none;animation:none}.flame.t0 .core{display:none}
+.flame.t1{width:18px;height:23px}.flame.t3{width:26px;height:33px;filter:drop-shadow(0 0 8px rgba(255,120,30,.75))}
+.flame.t4{width:28px;height:35px;fill:url(#flB);filter:drop-shadow(0 0 10px rgba(80,160,255,.8))}
+.flame.risk{opacity:.5;animation-duration:3s}.stk.risk{border-style:dashed}.stk.off{opacity:.65}
+@keyframes flick{0%{transform:scale(1,1) skewX(0)}35%{transform:scale(.96,1.06) skewX(-2deg)}70%{transform:scale(1.03,.97) skewX(2deg)}100%{transform:scale(.98,1.04) skewX(-1deg)}}
+@keyframes flick2{to{transform:scale(.85,1.1);opacity:.7}}
+.bdgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:8px}
+.bdg{position:relative;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:19px;cursor:help;background:rgba(var(--card),var(--glass));border:1px solid var(--faint);transition:transform .25s cubic-bezier(.3,1.6,.5,1);overflow:hidden}
+.bdg:not(.on){filter:grayscale(1);opacity:.42}.bdg:hover{transform:scale(1.12) rotate(-4deg);opacity:1;filter:none}
+.bdg.on{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent2) 25%,transparent));border-color:color-mix(in srgb,var(--accent) 45%,var(--faint))}
+.bdg.on::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:glint 5s ease-in-out infinite}
+.bdg.on:nth-child(3n)::after{animation-delay:1.6s}.bdg.on:nth-child(3n+1)::after{animation-delay:3.2s}
+@keyframes glint{0%,70%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+.bdg i{position:absolute;left:6px;right:6px;bottom:4px;height:3px;border-radius:3px;background:var(--faint);overflow:hidden}.bdg i b{display:block;height:100%;background:var(--accent)}
+.xprules summary{cursor:pointer}.xprules{line-height:1.5}
+.xpf{position:fixed;z-index:10001;pointer-events:none;font:800 15px/1 -apple-system,sans-serif;color:var(--good);text-shadow:0 2px 12px rgba(0,0,0,.3),0 0 18px color-mix(in srgb,var(--good) 60%,transparent);animation:xpf 1.15s cubic-bezier(.2,.8,.2,1) forwards;white-space:nowrap}
+.xpf.neg{color:var(--muted);text-shadow:none}
+@keyframes xpf{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}18%{opacity:1;transform:translate(-50%,-110%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-320%) scale(1)}}
+#gtoast{position:fixed;left:50%;bottom:26px;z-index:10002;display:flex;align-items:center;gap:13px;padding:11px 20px 11px 11px;border-radius:20px;max-width:calc(100% - 30px);
+  background:color-mix(in srgb,var(--bg1) 86%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--accent) 50%,var(--faint));box-shadow:0 22px 60px rgba(0,0,0,.35),0 0 0 6px color-mix(in srgb,var(--accent) 10%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transform:translate(-50%,160%);transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+#gtoast.on{transform:translate(-50%,0)}
+#gtoast .gi{flex:none;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 50%,transparent)}
+#gtoast.on .gi{animation:gbounce .9s .15s cubic-bezier(.3,1.8,.5,1) both}@keyframes gbounce{from{transform:scale(.2) rotate(-30deg)}}
+/* trend popup */
+#tip.trend{width:300px;max-width:calc(100vw - 16px);padding:12px 13px}
+.tt-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tt-h b{font-size:13px}.tt-h span{font-size:17px;font-weight:700}.tt-h small{font-size:11px;font-weight:400;opacity:.6}
+.tt-s{display:block;width:100%;height:70px;margin-top:8px;color:var(--text);overflow:visible}
+.tt-l{stroke-dasharray:1;animation:draw .9s ease-out both}
+.tt-x{display:flex;justify-content:space-between;font-size:10px;opacity:.55;margin-top:2px}
+.tt-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}.tt-g div{padding:6px;border-radius:9px;background:rgba(var(--card),calc(var(--glass) + .03))}
+.tt-g small{display:block;font-size:10px;opacity:.6}.tt-g b{font-size:13px}
+.tt-c{margin-top:8px;font-size:12px}
+.tile,.kpi{transition:transform .2s,box-shadow .2s}
+@media (prefers-reduced-motion:reduce){.flame,.flame .core,.bdg.on::after,.lvbar>i,.xpf,#gtoast .gi,.tt-l{animation:none!important}}
 /* ---------- motion layer ---------- */
 .card{position:relative;isolation:isolate}
 /* cards rise in as they scroll into view */
@@ -475,6 +532,7 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--fain
       <span class="chip" id="hchip"><span class="dot"></span><span id="hchipt">Health</span></span>
       <span class="chip" id="cchip"><span class="dot"></span><span id="cchipt">Calendar</span></span>
       <span class="chip" id="wchip"><span class="dot"></span><span id="wchipt">Workout</span></span>
+      <span class="chip lvchip" id="lvchip" hidden></span>
       <button class="btn" data-a="syncNow" id="syncBtn" title="Pull the latest Garmin and MyFitnessPal data now">&#x21bb; Sync now</button>
       <button class="btn" data-a="openMe">Me</button>
     </div>
@@ -1052,11 +1110,11 @@ card("body","s3","Water \u00b7 sleep \u00b7 move",()=>{
   const gs=garminSteps(t), im=(g.modMin||0)+2*(g.vigMin||0);
   return `<div class="row between"><b>Water</b><span class="small muted">${w*st.glassMl} / ${st.waterGoal*st.glassMl} ml${g.waterMl?` \u00b7 Garmin ${g.waterMl} ml`:""}</span></div>
     <div class="glasses" style="margin-top:8px">${glasses}<button class="btn sm ghost" data-a="water" data-n="${w+1}">+1</button></div>
-    <div class="sect"><div class="row between"><b>Sleep</b>${sleepSec?`<span class="small muted">from ${sleepSrc}${sleepScoreShown!=null?` \u00b7 score ${esc(sleepScoreShown)}`:""}</span>`:""}</div>
+    <div class="sect" data-trend="Sleep"><div class="row between"><b>Sleep</b>${sleepSec?`<span class="small muted">from ${sleepSrc}${sleepScoreShown!=null?` \u00b7 score ${esc(sleepScoreShown)}`:""}</span>`:""}</div>
     ${sleepSec?`${late?`<div class="tiny muted" style="margin-top:4px">Last night hasn't come through from Garmin yet. Showing ${esc(nightName(ls.d))} night.</div>`:""}<div class="big" style="margin-top:4px">${hm(sleepSec)}</div>${stages?`<div class="stages">${stages}</div>
       <div class="tiny muted" style="margin-top:4px">${sg.bedtime&&sg.wakeTime?`${esc(sg.bedtime)} \u2192 ${esc(sg.wakeTime)} \u00b7 `:""}deep ${hm(sg.deepSec)} \u00b7 REM ${hm(sg.remSec)} \u00b7 light ${hm(sg.lightSec)}</div>`:""}`
     :`${G?`<div class="tiny muted" style="margin-top:4px">Last night hasn't come through from Garmin yet. It shows here after the next sync, or type it in:</div>`:""}<div class="row" style="margin-top:6px"><input type="number" step="0.25" min="0" max="16" value="${manualSleep??""}" data-c="sleepH" placeholder="hrs"><span class="small muted">hours last night (goal ${st.sleepGoal})</span></div>`}</div>
-    <div class="sect"><div class="row between"><b>Move</b>${gs?`<span class="small muted">from Garmin</span>`:""}</div>
+    <div class="sect" data-trend="Steps"><div class="row between"><b>Move</b>${gs?`<span class="small muted">from Garmin</span>`:""}</div>
     ${gs?`<div class="ringwrap" style="margin-top:6px">${ring(gs.steps/gs.goal,64,8,"")}<div><div class="big">${gs.steps.toLocaleString()}</div><div class="small muted">of ${gs.goal.toLocaleString()} steps${g.asOf?` \u00b7 as of ${esc(g.asOf)}`:""}${(g.intensityMin??im)?` \u00b7 ${g.intensityMin??im} intensity min`:""}</div></div></div>`
     :`<div class="row" style="margin-top:6px"><button class="cb ${dd.moved?"on":""}" data-a="moved"></button><span>I moved today</span></div>`}</div>`;
 });
@@ -1077,7 +1135,7 @@ function nutritionHtml(){
   const y=gd(ymd(addDays(new Date(),-1)));
   if(g.food && g.food.kcal!=null){
     const f=g.food, bar=(k,label,goal,unit)=>{ const v=f[k];
-      return `<div class="nut" style="grid-template-columns:72px 1fr"><span class="small">${label}</span><div>${nutBar(k,v)}<div class="tiny muted" style="margin-top:3px">${v!=null?Math.round(v).toLocaleString():"\u2013"} / ${nGoalText(k)} ${unit}</div></div></div>`; };
+      return `<div class="nut" data-trend="${label}" style="grid-template-columns:72px 1fr"><span class="small">${label}</span><div>${nutBar(k,v)}<div class="tiny muted" style="margin-top:3px">${v!=null?Math.round(v).toLocaleString():"\u2013"} / ${nGoalText(k)} ${unit}</div></div></div>`; };
     return `${bar("kcal","Calories",nGoal("kcal"),"kcal")}${bar("protein","Protein",nGoal("protein"),"g")}${bar("carbs","Carbs",nGoal("carbs"),"g")}${bar("fat","Fat",nGoal("fat"),"g")}
       ${(g.meals||[]).map(m=>`<details class="meal"><summary><span>${esc(m.name)}</span><span class="muted">${m.kcal?`${m.kcal.toLocaleString()} kcal`:"\u2013"}</span></summary>${(m.items||[]).map(i=>`<div class="small" style="padding:2px 0">${esc(i)}</div>`).join("")||`<div class="tiny muted">No items.</div>`}</details>`).join("")}
       ${y.food&&y.food.kcal!=null&&y.kcalTotal!=null?`<div class="sect row between small"><span class="muted">Yesterday</span><span>ate <b>${Math.round(y.food.kcal).toLocaleString()}</b> \u00b7 burned <b>${y.kcalTotal.toLocaleString()}</b> kcal</span></div>`:""}
@@ -1252,6 +1310,167 @@ card("finance","s4","Finance",()=>{
         <div style="margin-top:6px">${ins.map(billRow).join("")}</div></div>`:""}
       <div class="tiny muted" style="margin-top:8px">From Fantastical events with a $ amount, today until the day before payday (the ${(f.payday||12)}th). Insurance is listed apart; Medisave and CPF payments are left out.</div></div>`;
 },()=>{ const d=Math.round((fromYmd(nextPayday())-fromYmd(today()))/864e5); return `<span class="small muted">payday in ${d} day${d===1?"":"s"}</span>`; });
+
+// 9d. Game: XP for everything you do, levels with mountain ranks, streak flames and badges.
+// XP is worked out from what is already logged (nothing extra is stored), so it is the same on every device.
+let GAME = null, XP_PREV = null;
+const lvNeed = L => 100 + 50*L;                       // XP from level L to L+1
+const RANKS = [[1,"Seedling"],[5,"Trailhead"],[10,"Climber"],[15,"Ridge Walker"],[20,"Summit Seeker"],[30,"Mountain"],[50,"Above the Clouds"]];
+const rankOf = L => RANKS.filter(r=>L>=r[0]).pop()[1];
+function gameCtx(){
+  const todo={}, hab={}, jour={}, act={}, wheel={}, rw={};
+  (S.todos||[]).forEach(t=>{ if(t.done && t.doneDate) todo[t.doneDate]=(todo[t.doneDate]||0)+1; });
+  (S.habits||[]).forEach(h=>{ for(const d in (h.log||{})) if(h.log[d]) hab[d]=(hab[d]||0)+1; });
+  (S.journal||[]).forEach(e=>{ if(e.d) jour[e.d]=(jour[e.d]||0)+1; });
+  ((G&&G.activities)||[]).forEach(a=>{ if(a.date) (act[a.date]||(act[a.date]=[])).push(a); });
+  (S.wheelLog||[]).forEach(w=>{ if(w.d) wheel[w.d]=1; });
+  if(RW && RW.logs) for(const k in RW.logs){ const l=RW.logs[k]; if(l && l.completedAt!=null){ const d=ymd(swDate(l.completedAt)); rw[d]=(rw[d]||0)+1; } }
+  return {todo,hab,jour,act,wheel,rw};
+}
+function dayXP(d, c){
+  const dd=S.daily[d]||{}, st=S.settings, g=gd(d), parts=[], add=(l,x)=>{ if(x>0) parts.push([l,x]); };
+  const sal=dd.salah?Object.keys(dd.salah).filter(k=>dd.salah[k]).length:0;
+  add(`${sal} prayer${sal===1?"":"s"}`, sal*10); if(sal>=5) add("All five prayers bonus", 20);
+  const qd=dd.qada?Object.values(dd.qada).reduce((a,b)=>a+(+b||0),0):0; add(`${qd} missed prayer${qd===1?"":"s"} made up`, qd*5);
+  if(dd.qp){ add(`${dd.qp} Quran page${dd.qp===1?"":"s"}`, Math.min(dd.qp,40)*5); if(dd.qp>=(st.quranGoal||4)) add("Quran goal", 15); }
+  if(dd.pages){ add(`${dd.pages} pages read`, Math.min(dd.pages,60)); if(dd.pages>=st.pagesGoal) add("Reading goal", 10); }
+  const td=c.todo[d]||0; add(`${td} to-do${td===1?"":"s"} done`, td*8);
+  const hb=c.hab[d]||0; add(`${hb} habit${hb===1?"":"s"}`, hb*10);
+  add("Journal", Math.min(2,c.jour[d]||0)*20);
+  if(dd.mood) add("Check-in", 5);
+  if(dd.water && dd.water>=st.waterGoal) add("Water goal", 10);
+  const wo=c.rw[d]||0; add(`${wo} workout${wo===1?"":"s"}`, wo*50);
+  const acts=c.act[d]||[], runs=acts.filter(a=>/RUN/i.test(a.type||"")).length; add(`${runs} run${runs===1?"":"s"}`, runs*40);
+  if(!wo) add("Other activity", Math.min(acts.length-runs,2)*30);
+  if(g.steps!=null){ const goal=g.stepGoal||st.stepGoal; if(g.steps>=goal) add("Step goal", 25); else if(g.steps>=goal*.75) add("Nearly at step goal", 10); }
+  if(g.sleepScore>=80) add("Great sleep", 20); else if(g.sleepScore>=70) add("Good sleep", 10);
+  if(g.food && g.food.kcal>0) add("Food logged", 10);
+  if(c.wheel[d]) add("Life wheel check-in", 10);
+  return {xp:parts.reduce((a,p)=>a+p[1],0), parts};
+}
+const prevDay = d => ymd(addDays(fromYmd(d),-1));
+function streakOf(test, first){
+  const t=today(); let n=0, d=t; const doneToday=test(t); if(!doneToday) d=prevDay(t);
+  while(d>=first && test(d)){ n++; d=prevDay(d); }
+  let best=0, run=0; for(let x=first; x<=t; x=ymd(addDays(fromYmd(x),1))){ if(test(x)){ run++; if(run>best) best=run; } else run=0; }
+  return {n, best:Math.max(best,n), today:doneToday, risk:!doneToday && n>0};
+}
+function weekStreak(active, first){   // weeks (Mon-Sun) with 3+ active days
+  const mon = d => { const x=fromYmd(d), k=(x.getDay()+6)%7; return ymd(addDays(x,-k)); };
+  const cnt = m => { let n=0; for(let i=0;i<7;i++){ if(active(ymd(addDays(fromYmd(m),i)))) n++; } return n; };
+  const t=today(); let m=mon(t), n=0; const thisOk=cnt(m)>=3; if(!thisOk) m=ymd(addDays(fromYmd(m),-7));
+  while(m>=mon(first) && cnt(m)>=3){ n++; m=ymd(addDays(fromYmd(m),-7)); }
+  let best=0, run=0; for(let x=mon(first); x<=t; x=ymd(addDays(fromYmd(x),7))){ if(cnt(x)>=3){ run++; best=Math.max(best,run); } else run=0; }
+  return {n, best:Math.max(best,n), today:thisOk, risk:!thisOk && n>0, week:true, thisWeek:cnt(mon(t))};
+}
+function gameCompute(){
+  const c=gameCtx(), t=today(), st=S.settings;
+  const keys=new Set([...Object.keys(S.daily||{}), ...Object.keys(c.todo), ...Object.keys(c.hab), ...Object.keys(c.jour), ...Object.keys(c.act), ...Object.keys(c.wheel), ...Object.keys(c.rw), ...Object.keys((G&&G.days)||{})]);
+  const days=[...keys].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d) && d<=t).sort();
+  const byDay={}; let total=0; days.forEach(d=>{ const x=dayXP(d,c).xp; if(x){ byDay[d]=x; total+=x; } });
+  const first=days.find(d=>byDay[d]) || t, lv=(()=>{ let L=1, r=total; while(r>=lvNeed(L)){ r-=lvNeed(L); L++; } return {L, into:r, need:lvNeed(L)}; })();
+  const dd=d=>S.daily[d]||{}, active=d=>!!(c.rw[d] || (c.act[d]||[]).length);
+  const streaks=[
+    {id:"salah", icon:"\ud83d\udd4c", short:"5 prayers", label:"All five prayers", ...streakOf(d=>{ const x=dd(d).salah||{}; return ["f","d","a","m","i"].every(k=>x[k]); }, first)},
+    {id:"quran", icon:"\ud83d\udcd6", short:"Quran", label:`Quran ${st.quranGoal||4}+ pages`, ...streakOf(d=>(dd(d).qp||0)>=(st.quranGoal||4), first)},
+    {id:"read", icon:"\ud83d\udcda", short:"Reading", label:`Read ${st.pagesGoal}+ pages`, ...streakOf(d=>(dd(d).pages||0)>=st.pagesGoal, first)},
+    {id:"steps", icon:"\ud83d\udc5f", short:"Steps", label:"Step goal", ...streakOf(d=>{ const g=gd(d); return g.steps!=null && g.steps>=(g.stepGoal||st.stepGoal); }, first)},
+    {id:"journal", icon:"\u270d\ufe0f", short:"Journal", label:"Journal", ...streakOf(d=>!!c.jour[d], first)},
+    {id:"move", icon:"\ud83c\udfcb\ufe0f", short:"Workouts", label:"3+ sessions a week", ...weekStreak(active, first)},
+  ];
+  // badge stats
+  const sumDaily=k=>Object.values(S.daily||{}).reduce((a,x)=>a+(+x[k]||0),0);
+  const countDays=f=>Object.keys(S.daily||{}).filter(d=>f(S.daily[d],d)).length;
+  const gdays=Object.keys((G&&G.days)||{});
+  const acts=((G&&G.activities)||[]), runs=acts.filter(a=>/RUN/i.test(a.type||""));
+  const s={
+    fajr:countDays(x=>x.salah&&x.salah.f), salahBest:streaks[0].best, qada:Object.values(S.qada||{}).reduce((a,b)=>a+(+b||0),0),
+    quranBest:streaks[1].best, khatams:(S.quran&&S.quran.khatams)||0, pages:sumDaily("pages"), journal:(S.journal||[]).length,
+    workouts:Object.values(c.rw).reduce((a,b)=>a+b,0), runs:runs.length, longRun:Math.max(0,...runs.map(a=>+a.distanceKm||0)),
+    stepsBest:streaks[3].best, goodSleep:gdays.filter(d=>(G.days[d].sleepScore||0)>=80).length, todos:(S.todos||[]).filter(x=>x.done).length,
+    water:countDays(x=>x.water && x.water>=st.waterGoal), wheel:(S.wheelLog||[]).length, level:lv.L, anyBest:Math.max(...streaks.map(x=>x.best)),
+  };
+  const B=(id,icon,name,desc,cur,goal)=>({id,icon,name,desc,cur:Math.min(cur,goal),goal,on:cur>=goal});
+  const badges=[
+    B("fajr7","\ud83c\udf05","First Light","Pray Fajr on 7 days",s.fajr,7),
+    B("salah7","\ud83d\udd4c","Steadfast","All five prayers 7 days in a row",s.salahBest,7),
+    B("salah30","\ud83c\udfdb\ufe0f","Pillar","All five prayers 30 days in a row",s.salahBest,30),
+    B("qada50","\ud83e\udd32","Making Up","Make up 50 missed prayers",s.qada,50),
+    B("quran7","\ud83d\udcd6","Reciter","Hit your Quran goal 7 days in a row",s.quranBest,7),
+    B("khatam","\ud83c\udf19","Khatam","Finish the whole Quran",s.khatams,1),
+    B("pages500","\ud83d\udcda","Bookworm","Read 500 pages",s.pages,500),
+    B("jr10","\u270d\ufe0f","Dear Diary","Write 10 journal entries",s.journal,10),
+    B("jr50","\ud83d\udd8b\ufe0f","Chronicler","Write 50 journal entries",s.journal,50),
+    B("wo10","\ud83c\udfcb\ufe0f","Iron Will","Finish 10 app workouts",s.workouts,10),
+    B("wo50","\u2699\ufe0f","Iron Habit","Finish 50 app workouts",s.workouts,50),
+    B("run10","\ud83c\udfc3","Runner","Log 10 runs on Garmin",s.runs,10),
+    B("run5k","\ud83c\udfc5","5K","Run 5 km in one go",s.longRun,5),
+    B("steps5","\ud83d\udc5f","Walker","Hit your step goal 5 days in a row",s.stepsBest,5),
+    B("sleep7","\ud83d\ude34","Well Rested","Sleep score 80+ on 7 nights",s.goodSleep,7),
+    B("todo50","\u2705","Taskmaster","Tick off 50 to-dos",s.todos,50),
+    B("water7","\ud83d\udca7","Hydrated","Reach your water goal on 7 days",s.water,7),
+    B("wheel4","\u262f\ufe0f","Balanced","4 life wheel check-ins",s.wheel,4),
+    B("streak30","\ud83d\udd25","On Fire","Keep any streak going 30 days",s.anyBest,30),
+    B("lv5","\u26f0\ufe0f","Trailhead","Reach level 5",s.level,5),
+    B("lv10","\ud83e\uddd7","Climber","Reach level 10",s.level,10),
+    B("lv25","\ud83c\udfd4\ufe0f","Summit","Reach level 25",s.level,25),
+  ];
+  const tx=dayXP(t,c);
+  return {total, byDay, ...lv, rank:rankOf(lv.L), today:tx.xp, todayParts:tx.parts, streaks, badges};
+}
+const FLAME = `<path d="M12 1.5c1.2 5.2 7 8.3 7 16.4A7 7 0 0 1 5 18c0-4.3 2.2-6.5 3.3-8.6.5 3 2 4.4 3.2 4.6C10.4 9.4 11 5 12 1.5z"/><path class="core" d="M12 13.2c1.1 2.9 4 4 4 7.6a4 4 0 0 1-8 0c0-2 1-3.1 2-4.2.1 1.5 1 2.5 2 2.6-.6-2.4-.4-4.2 0-6z"/>`;
+function flameSvg(sk){ const n=sk.n, tier=n===0?0:n<3?1:n<7?2:n<30?3:4;
+  return `<svg class="flame t${tier}${sk.risk?" risk":""}" viewBox="0 0 24 30" aria-hidden="true">${FLAME}</svg>`; }
+function gameCard(){
+  const g=GAME; if(!g) return "";
+  const pct=g.into/g.need, R=27, C=2*Math.PI*R;
+  const ring=`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--faint)" stroke-width="6"/><circle class="lvarc" cx="32" cy="32" r="${R}" fill="none" stroke="url(#lvG)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/>
+    <defs><linearGradient id="lvG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
+    <linearGradient id="flO" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d1a"/><stop offset=".6" stop-color="#ff9a1f"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+    <linearGradient id="flB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6a5cff"/><stop offset=".6" stop-color="#4fb3ff"/><stop offset="1" stop-color="#c9f2ff"/></linearGradient></defs></svg>`;
+  const tipToday = esc(g.todayParts.length ? g.todayParts.map(p=>`<div><b>+${p[1]}</b> ${esc(p[0])}</div>`).join("") : "<div>Nothing yet today. Tick a prayer, a to-do or log some pages.</div>");
+  const days=lastNDays(7), mx=Math.max(50,...days.map(d=>g.byDay[d]||0));
+  const week=days.map((d,i)=>{ const v=g.byDay[d]||0; return `<div class="xw" data-tip="${esc(`<b>${fmtDate(d,{weekday:"short",day:"numeric",month:"short"})}</b> \u00b7 ${v} XP`)}"><i style="height:${Math.max(3,v/mx*100).toFixed(0)}%"></i><span>${DN[wd(fromYmd(d))][0]}</span></div>`; }).join("");
+  const sk=g.streaks.map(s=>`<div class="stk${s.n?"":" off"}${s.risk?" risk":""}" data-tip="${esc(`<b>${s.icon} ${esc(s.label)}</b><div>${s.n} ${s.week?"week":"day"}${s.n===1?"":"s"} now \u00b7 best ${s.best}</div><div>${s.week?`${s.thisWeek} active day${s.thisWeek===1?"":"s"} this week`:s.today?"Done today \u2713":s.risk?"Do it today to keep the streak":"Start one today"}</div>`)}">
+      ${flameSvg(s)}<div><b>${s.n}</b><span>${s.week?"wk":s.n===1?"day":"days"}</span><div class="tiny muted">${esc(s.short||s.label)}</div></div></div>`).join("");
+  const on=g.badges.filter(b=>b.on).length;
+  const bd=[...g.badges].sort((a,b)=>(b.on-a.on)||(b.cur/b.goal-a.cur/a.goal)).map(b=>`<span class="bdg${b.on?" on":""}" data-tip="${esc(`<b>${b.icon} ${esc(b.name)}</b><div>${esc(b.desc)}</div><div>${b.on?"Unlocked \u2713":`${fmt0(b.cur)} / ${fmt0(b.goal)}`}</div>`)}">${b.icon}${b.on?"":`<i><b style="width:${(b.cur/b.goal*100).toFixed(0)}%"></b></i>`}</span>`).join("");
+  return `<div class="lvtop"><div class="lvring">${ring}<b>${g.L}</b></div>
+      <div class="lvmid"><div class="lvrank">${esc(g.rank)}</div><div class="tiny muted">Level ${g.L} \u00b7 ${fmt0(g.total)} XP in all</div>
+        <div class="bar lvbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="tiny muted">${fmt0(g.need-g.into)} XP to level ${g.L+1}</div></div>
+      <div class="xptoday" data-tip="${tipToday}"><b>+${fmt0(g.today)}</b><span>XP today</span></div></div>
+    <div class="xweek">${week}</div>
+    <div class="sect"><div class="row between"><b>Streaks</b><span class="tiny muted">hover a flame</span></div><div class="stks">${sk}</div></div>
+    <div class="sect"><div class="row between"><b>Badges</b><span class="tiny muted">${on} of ${g.badges.length} unlocked</span></div><div class="bdgs">${bd}</div></div>
+    <details class="sect tiny muted xprules"><summary>How XP works</summary>Prayer 10 (all five +20) \u00b7 missed prayer made up 5 \u00b7 Quran page 5 (goal +15) \u00b7 page read 1 (goal +10) \u00b7 to-do 8 \u00b7 habit 10 \u00b7 journal 20 \u00b7 check-in 5 \u00b7 water goal 10 \u00b7 app workout 50 \u00b7 run 40 \u00b7 other activity 30 \u00b7 step goal 25 \u00b7 sleep 70+ 10, 80+ 20 \u00b7 food logged 10 \u00b7 life wheel 10. Level ${g.L+1} needs ${fmt0(g.need)} XP; each level needs 50 more than the last.</details>`;
+}
+card("game","s4","Level & streaks", gameCard, ()=>GAME?`<span class="small muted">${GAME.streaks.filter(s=>s.n).length} streaks alive</span>`:"");
+// after each draw: header level chip, floating +XP where you tapped, level-ups and new badges
+let lastPress={x:0,y:0,t:-1e9};
+document.addEventListener("pointerdown", e=>{ lastPress={x:e.clientX,y:e.clientY,t:performance.now()}; }, {passive:true, capture:true});
+function xpFloat(n, x, y){ const f=document.createElement("div"); f.className="xpf"+(n<0?" neg":""); f.textContent=(n>0?"+":"\u2212")+Math.abs(n)+" XP"; f.style.left=x+"px"; f.style.top=y+"px"; document.body.appendChild(f); setTimeout(()=>f.remove(),1200); }
+let gtq=[], gtOn=false;
+function gToast(icon, title, sub){ gtq.push([icon,title,sub]); if(!gtOn) gNext(); }
+function gNext(){ const x=gtq.shift(); if(!x){ gtOn=false; return; } gtOn=true;
+  let el=document.getElementById("gtoast"); if(!el){ el=document.createElement("div"); el.id="gtoast"; document.body.appendChild(el); }
+  el.innerHTML=`<div class="gi">${x[0]}</div><div><b>${esc(x[1])}</b><div class="small muted">${esc(x[2])}</div></div>`;
+  el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  setTimeout(()=>{ el.classList.remove("on"); setTimeout(gNext, 550); }, 4200); }
+function gameAfterRender(){
+  const g=GAME; if(!g) return;
+  const chip=document.getElementById("lvchip");
+  if(chip){ chip.hidden=false; chip.innerHTML=`<span class="lvn">Lv ${g.L}</span><span class="lvt">${esc(g.rank)}</span><i><b style="width:${(g.into/g.need*100).toFixed(1)}%"></b></i>`; chip.title=`${fmt0(g.need-g.into)} XP to level ${g.L+1} \u00b7 +${g.today} XP today`; }
+  if(XP_PREV!=null && g.total!==XP_PREV && performance.now()-lastPress.t<2500 && !REDUCED) xpFloat(g.total-XP_PREV, lastPress.x, lastPress.y-10);
+  XP_PREV=g.total;
+  const kL=KEY+".lvl", prevL=+localStorage.getItem(kL)||0;
+  if(prevL && g.L>prevL){ gToast("\u26f0\ufe0f", `Level ${g.L} \u00b7 ${g.rank}`, `You climbed to level ${g.L}. ${fmt0(g.need)} XP to the next one.`); confettiBurst(); }
+  if(g.L>prevL) localStorage.setItem(kL, g.L);
+  const kB=KEY+".badges", on=g.badges.filter(b=>b.on).map(b=>b.id); let seen=null; try{ seen=JSON.parse(localStorage.getItem(kB)||"null"); }catch(e){}
+  if(!Array.isArray(seen)){ localStorage.setItem(kB, JSON.stringify(on)); return; }
+  const fresh=on.filter(id=>!seen.includes(id));
+  if(fresh.length){ fresh.forEach(id=>{ const b=g.badges.find(x=>x.id===id); gToast(b.icon, `Badge unlocked: ${b.name}`, b.desc); }); confettiBurst(); localStorage.setItem(kB, JSON.stringify([...new Set([...seen, ...on])])); }
+}
+document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("#lvchip")){ if(VIEW!=="today") setView("today"); setTimeout(()=>{ const c=document.getElementById("c-game"); if(c) c.scrollIntoView({behavior:REDUCED?"auto":"smooth", block:"center"}); }, 60); } });
 
 // 10. Check-in
 card("check","s4","Check-in",()=>{
@@ -2167,7 +2386,7 @@ document.addEventListener("pointerdown", e=>{
 let tipEl=null, xcHov=null, dnHov=null;
 function tipShow(html, x, y){
   if(!tipEl){ tipEl=document.createElement("div"); tipEl.id="tip"; document.body.appendChild(tipEl); }
-  tipEl.innerHTML=html; tipEl.classList.add("on");
+  tipEl.innerHTML=html; tipEl.classList.remove("trend"); tipEl.classList.add("on");
   const w=tipEl.offsetWidth, h=tipEl.offsetHeight; let L=x+16, T=y-h-14;
   if(L+w > innerWidth-8) L=x-w-16; if(T < 8) T=y+18;
   tipEl.style.left=L+"px"; tipEl.style.top=T+"px";
@@ -2215,44 +2434,125 @@ document.addEventListener("scroll", ()=>{ xcLeave(); dnLeave(); }, {passive:true
     const max=document.documentElement.scrollHeight-innerHeight; bar.style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`;
     if(hero) hero.style.setProperty("--sc", Math.min(600, scrollY).toFixed(0)); }); }, {passive:true});
 })();
-// --- light motes drifting up behind the cards; near the cursor they draw faint threads to each other
+// --- flowing particles: hundreds of particles ride a slowly changing current and leave soft trails; near the cursor they swirl around it
 (function(){
   const host=document.getElementById("aurora"); if(!host || REDUCED) return;
   const cv=document.createElement("canvas"), cx=cv.getContext("2d"); host.appendChild(cv);
-  let W=0, H=0, dpr=1, P=[], mx=-1e4, my=-1e4, px=0, py=0, col="255,255,255", colAt=0;
-  const size=()=>{ dpr=Math.min(2, devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
-    const n=Math.round(Math.min(70, Math.max(24, W*H/26000)));
-    while(P.length<n) P.push(mk(true)); P.length=n; };
-  const mk = any => ({x:Math.random()*W, y:any?Math.random()*H:H+10, r:.6+Math.random()*1.9, vy:-(.08+Math.random()*.28), vx:(Math.random()-.5)*.12, a:.12+Math.random()*.38, ph:Math.random()*6.3, z:.3+Math.random()*.9});
-  const accent=()=>{ const v=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(); const m=v.match(/^#?([\da-f]{6})$/i);
-    if(m){ const h=m[1]; col=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).join(","); } };
-  addEventListener("resize", size); size(); accent();
+  // smooth 3D value noise (x, y, time) for the current
+  const perm=new Uint8Array(512); { const p=[...Array(256).keys()]; for(let i=255;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [p[i],p[j]]=[p[j],p[i]]; } for(let i=0;i<512;i++) perm[i]=p[i&255]; }
+  const hsh=(x,y,z)=>perm[(perm[(perm[x&255]+y)&255]+z)&255]/255, sm=t=>t*t*(3-2*t), lr=(a,b,t)=>a+(b-a)*t;
+  const noise=(x,y,z)=>{ const X=Math.floor(x), Y=Math.floor(y), Z=Math.floor(z), u=sm(x-X), v=sm(y-Y), w=sm(z-Z);
+    return lr(lr(lr(hsh(X,Y,Z),hsh(X+1,Y,Z),u), lr(hsh(X,Y+1,Z),hsh(X+1,Y+1,Z),u), v), lr(lr(hsh(X,Y,Z+1),hsh(X+1,Y,Z+1),u), lr(hsh(X,Y+1,Z+1),hsh(X+1,Y+1,Z+1),u), v), w); };
+  let W=0, H=0, dpr=1, P=[], mx=-1e4, my=-1e4, T=Math.random()*100, cols=["255,255,255"], colAt=0, dark=false;
+  const spawn = p => { p.x=Math.random()*W; p.y=Math.random()*H; p.px=p.x; p.py=p.y; p.life=80+Math.random()*320; p.c=Math.floor(Math.random()*cols.length); p.s=.7+Math.random()*.9; p.w=.6+Math.random()*1.3; return p; };
+  const size=()=>{ dpr=Math.min(1.5, devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(Math.min(950, Math.max(260, W*H/2300))); while(P.length<n) P.push(spawn({})); P.length=n; };
+  const palette=()=>{ const cs=getComputedStyle(document.documentElement), rgb=v=>{ const m=String(v).trim().match(/^#?([\da-f]{6})$/i); return m?[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)).join(","):null; };
+    dark = cs.colorScheme==="dark" || document.documentElement.style.colorScheme==="dark";
+    const c=["--accent","--accent2","--good"].map(k=>rgb(cs.getPropertyValue(k))).filter(Boolean); if(dark) c.push("235,240,255"); if(c.length) cols=c; };
+  addEventListener("resize", size); size(); palette();
   addEventListener("pointermove", e=>{ mx=e.clientX; my=e.clientY; }, {passive:true});
+  document.documentElement.addEventListener("mouseleave", ()=>{ mx=my=-1e4; });
   let last=performance.now();
   const frame=now=>{ requestAnimationFrame(frame); if(document.visibilityState!=="visible") return;
-    const dt=Math.min(3,(now-last)/16.7); last=now; if(now-colAt>2000){ colAt=now; accent(); }
-    px += ((mx>-1e3 ? (mx/W-.5) : 0) - px)*.04; py += ((my>-1e3 ? (my/H-.5) : 0) - py)*.04;
-    cx.clearRect(0,0,W,H);
-    const near=[];
-    P.forEach((p,i)=>{ p.x+=p.vx*dt; p.y+=p.vy*dt*p.z; p.ph+=.02*dt;
-      if(p.y<-10){ P[i]=mk(false); return; } if(p.x<-10) p.x=W+10; if(p.x>W+10) p.x=-10;
-      const x=p.x - px*40*p.z, y=p.y - py*30*p.z, a=p.a*(.65+.35*Math.sin(p.ph));
-      cx.beginPath(); cx.arc(x,y,p.r*3.2,0,6.283); cx.fillStyle=`rgba(${col},${(a*.18).toFixed(3)})`; cx.fill();
-      cx.beginPath(); cx.arc(x,y,p.r,0,6.283); cx.fillStyle=`rgba(${col},${a.toFixed(3)})`; cx.fill();
-      if(Math.hypot(x-mx,y-my)<170) near.push([x,y]); });
-    for(let i=0;i<near.length;i++) for(let j=i+1;j<near.length;j++){ const d=Math.hypot(near[i][0]-near[j][0], near[i][1]-near[j][1]); if(d>140) continue;
-      cx.strokeStyle=`rgba(${col},${(.22*(1-d/140)).toFixed(3)})`; cx.lineWidth=1; cx.beginPath(); cx.moveTo(near[i][0],near[i][1]); cx.lineTo(near[j][0],near[j][1]); cx.stroke(); }
+    const dt=Math.min(2.5,(now-last)/16.7); last=now; T+=.0016*dt; if(now-colAt>2000){ colAt=now; palette(); }
+    // fade old trails
+    cx.globalCompositeOperation="destination-out"; cx.fillStyle=`rgba(0,0,0,${(.055*dt).toFixed(3)})`; cx.fillRect(0,0,W,H); cx.globalCompositeOperation="source-over";
+    const paths=cols.map(()=>new Path2D()), sc=.0021;
+    for(const p of P){
+      const a=noise(p.x*sc, p.y*sc, T)*Math.PI*4;
+      let vx=Math.cos(a)*p.s, vy=Math.sin(a)*p.s;
+      const dx=p.x-mx, dy=p.y-my, d2=dx*dx+dy*dy;
+      if(d2<40000){ const d=Math.sqrt(d2)||1, f=(1-d/200); vx += (-dy/d*2.6 + dx/d*.9)*f; vy += (dx/d*2.6 + dy/d*.9)*f; }   // swirl + gentle push
+      p.px=p.x; p.py=p.y; p.x+=vx*dt*1.15; p.y+=vy*dt*1.15; p.life-=dt;
+      if(p.life<=0 || p.x<-20 || p.x>W+20 || p.y<-20 || p.y>H+20){ spawn(p); continue; }
+      const path=paths[p.c%paths.length]; path.moveTo(p.px,p.py); path.lineTo(p.x,p.y);
+    }
+    cx.lineCap="round";
+    paths.forEach((path,i)=>{ cx.strokeStyle=`rgba(${cols[i]},${dark?.6:.5})`; cx.lineWidth=dark?1.4:1.6; cx.stroke(path); });
   };
   requestAnimationFrame(frame);
 })();
+// --- hover a health number to see its trend: 30-day line, averages, this week against last week, range
+const TRENDS = [
+  [/body battery/i, {label:"Body Battery (daily high)", get:d=>gd(d).bbHigh, better:1}],
+  [/hrv/i, {label:"HRV overnight", get:d=>gd(d).hrvNight, u:"ms", better:1}],
+  [/sleep score/i, {label:"Sleep score", get:d=>gd(d).sleepScore, better:1}],
+  [/^slept$|time asleep|^sleep$/i, {label:"Sleep", get:d=>gd(d).sleepSec!=null?gd(d).sleepSec/3600:null, u:"h", dec:1, better:1}],
+  [/resting hr/i, {label:"Resting heart rate", get:d=>gd(d).restingHR, u:"bpm", better:-1}],
+  [/stress/i, {label:"Stress (daily average)", get:d=>gd(d).stressAvg, better:-1}],
+  [/^steps?$/i, {label:"Steps", get:d=>gd(d).steps, better:1}],
+  [/^load$/i, {label:"Training load", get:d=>gd(d).load}],
+  [/weight/i, {label:"Weight", get:d=>(gd(d).ah||{}).weightKg, u:"kg", dec:1, better:-1}],
+  [/body fat/i, {label:"Body fat", get:d=>(gd(d).ah||{}).bodyFat, u:"%", dec:1, better:-1}],
+  [/calories|^kcal|eaten/i, {label:"Calories eaten", get:d=>(gd(d).food||{}).kcal, u:"kcal"}],
+  [/protein/i, {label:"Protein", get:d=>(gd(d).food||{}).protein, u:"g", better:1}],
+  [/^carbs/i, {label:"Carbs", get:d=>(gd(d).food||{}).carbs, u:"g"}],
+  [/^fat$/i, {label:"Fat", get:d=>(gd(d).food||{}).fat, u:"g"}],
+  [/distance/i, {label:"Distance moved", get:d=>gd(d).distanceM!=null?gd(d).distanceM/1000:null, u:"km", dec:1, better:1}],
+  [/intensity/i, {label:"Intensity minutes", get:d=>gd(d).intensityMin, better:1}],
+  [/respiration|breathing/i, {label:"Breathing rate", get:d=>gd(d).respiration, u:"/min", dec:1}],
+];
+function trendOf(el){
+  if(!G || el.closest("#c-game")) return null;
+  const lbl=el.dataset.trend ? null : el.querySelector(".lbl"); if(!lbl && !el.dataset.trend) return null;
+  const txt=(el.dataset.trend || lbl.textContent).replace(/\s*\u00b7.*$/,"").trim(); const hit=TRENDS.find(([re])=>re.test(txt)); if(!hit) return null;
+  const m=hit[1], days=lastNDays(30), vals=days.map(d=>{ const v=m.get(d); return v==null||!isFinite(v)?null:+v; });
+  if(vals.filter(v=>v!=null).length<3) return null;
+  return {m, days, vals};
+}
+function trendHtml(t){
+  const {m, days, vals}=t, dec=m.dec||0, f=v=>v==null?"\u2013":(dec?(+v).toFixed(dec):fmt0(v))+(m.u?` ${m.u}`:"");
+  const have=vals.map((v,i)=>[i,v]).filter(x=>x[1]!=null), last=have[have.length-1];
+  const avg=a=>{ const v=a.filter(x=>x!=null); return v.length?v.reduce((s,x)=>s+x,0)/v.length:null; };
+  const a7=avg(vals.slice(-7)), p7=avg(vals.slice(-14,-7)), a30=avg(vals);
+  const lo=Math.min(...have.map(x=>x[1])), hi=Math.max(...have.map(x=>x[1])), loI=have.find(x=>x[1]===lo)[0], hiI=have.find(x=>x[1]===hi)[0];
+  const Wd=260, Hd=70, pad=6, X=i=>i/(days.length-1)*Wd, Y=v=>pad+(1-(v-lo)/((hi-lo)||1))*(Hd-pad*2);
+  const line=have.map((x,k)=>(k?"L":"M")+X(x[0]).toFixed(1)+" "+Y(x[1]).toFixed(1)).join(" ");
+  const area=`${line} L${X(last[0]).toFixed(1)} ${Hd} L${X(have[0][0]).toFixed(1)} ${Hd}Z`;
+  let ch="";
+  if(a7!=null && p7!=null && p7!==0){ const pc=(a7-p7)/Math.abs(p7)*100, up=pc>=0, good=m.better? (up===(m.better>0)) : null;
+    ch=`<span style="color:${Math.abs(pc)<1?"var(--muted)":good==null?"var(--accent)":good?"var(--good)":"var(--warn)"}">${Math.abs(pc)<1?"\u2248 same":(up?"\u25b2":"\u25bc")+" "+Math.abs(pc).toFixed(0)+"%"}</span> vs the week before`; }
+  const dn=i=>fmtDate(days[i],{day:"numeric",month:"short"});
+  return `<div class="tt-h"><b>${esc(m.label)}</b><span>${f(last[1])}<small> \u00b7 ${dn(last[0])}</small></span></div>
+    <svg class="tt-s" viewBox="0 0 ${Wd} ${Hd}" preserveAspectRatio="none"><defs><linearGradient id="ttg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area}" fill="url(#ttg)"/>${a30!=null?`<line x1="0" x2="${Wd}" y1="${Y(a30).toFixed(1)}" y2="${Y(a30).toFixed(1)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 3"/>`:""}
+      <path class="tt-l" d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" pathLength="1"/>
+      <circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="3.5" fill="var(--accent)"/></svg>
+    <div class="tt-x"><span>${dn(0)}</span><span>30 days \u00b7 dashed = average</span><span>today</span></div>
+    <div class="tt-g"><div><small>7-day avg</small><b>${f(a7)}</b></div><div><small>30-day avg</small><b>${f(a30)}</b></div><div><small>Low</small><b>${f(lo)}</b><small>${dn(loI)}</small></div><div><small>High</small><b>${f(hi)}</b><small>${dn(hiI)}</small></div></div>
+    ${ch?`<div class="tt-c">${ch}</div>`:""}`;
+}
+let tipOwner=null, trendTimer=null;
+function trendShow(el, t){
+  if(!tipEl){ tipEl=document.createElement("div"); tipEl.id="tip"; document.body.appendChild(tipEl); }
+  tipEl.innerHTML=trendHtml(t); tipEl.classList.add("trend","on");
+  const r=el.getBoundingClientRect(), w=tipEl.offsetWidth, h=tipEl.offsetHeight;
+  let L=Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2)), T=r.top-h-10; if(T<8) T=r.bottom+10;
+  tipEl.style.left=L+"px"; tipEl.style.top=T+"px";
+}
+function tipFor(e){
+  const t=e.target; if(!t || !t.closest || t.closest(".xc")) return;
+  const dt=t.closest("[data-tip]");
+  if(dt){ tipOwner=dt; clearTimeout(trendTimer); if(tipEl) tipEl.classList.remove("trend"); tipShow(dt.dataset.tip, e.clientX, e.clientY); return; }
+  const tile=t.closest(".tile,.kpi,[data-trend]");
+  if(tile){ if(tipOwner===tile) return; const tr=trendOf(tile);
+    if(tr){ tipOwner=tile; clearTimeout(trendTimer); if(e.pointerType==="touch") trendShow(tile,tr); else trendTimer=setTimeout(()=>{ if(tipOwner===tile && tile.isConnected) trendShow(tile,tr); }, 140); return; } }
+  if(tipOwner){ tipOwner=null; clearTimeout(trendTimer); tipHide(); }
+}
+document.addEventListener("pointermove", tipFor, {passive:true});
+document.addEventListener("pointerdown", e=>{ if(e.pointerType==="touch") tipFor(e); }, {passive:true});
+document.addEventListener("scroll", ()=>{ if(tipOwner){ tipOwner=null; clearTimeout(trendTimer); tipHide(); } }, {passive:true, capture:true});
 // --- confetti when the last of today's five prayers, or the last habit of the day, is ticked
 function celebrate(el){
   if(REDUCED) return; const t=today(), a=el.dataset.a;
   let all=false;
   if(a==="salahTog" && el.dataset.d===t){ const x=(S.daily[t]||{}).salah||{}; all=["f","d","a","m","i"].every(k=>x[k]); }
   if(a==="habTog" && el.dataset.d===t){ const hs=S.habits||[]; all=hs.length>0 && hs.every(h=>h.log && h.log[t]); }
-  if(!all) return;
-  const box=document.createElement("div"); box.className="confetti";
+  if(all) confettiBurst();
+}
+function confettiBurst(){
+  if(REDUCED) return; const box=document.createElement("div"); box.className="confetti";
   const cols=["var(--accent)","var(--good)","var(--warn)","var(--accent2)","#ffffff","#ffd166"];
   for(let i=0;i<110;i++){ const s=document.createElement("i");
     s.style.setProperty("--dx", ((Math.random()-.5)*innerWidth*1.1).toFixed(0)+"px"); s.style.setProperty("--r", ((Math.random()-.5)*1400).toFixed(0)+"deg");
@@ -2295,6 +2595,7 @@ function drawSky(){
 setInterval(()=>{ if(document.visibilityState==="visible") drawSky(); }, 60000);
 // Line icons for each card's title
 const ICON_PATHS = {
+  game:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
   brief:'<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v3M4.9 8.9l2.1 2.1M19.1 8.9 17 11"/>',
   today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
@@ -2320,7 +2621,7 @@ const ICON_PATHS = {
 const cardIcon = id => ICON_PATHS[id] ? `<span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[id]}</svg></span>` : "";
 
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["brief","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","workout","trends","salah","quran","read","year"];
+const DEFAULT_ORDER = ["brief","game","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","workout","trends","salah","quran","read","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
@@ -2332,6 +2633,7 @@ sortCards();
 function render(){
   const keepY = window.scrollY, keepView = VIEW, snapView = VIEW, snap = liveSnap(document.getElementById(VIEW==="today"?"grid":"pane"));
   applyTheme();
+  try{ GAME = gameCompute(); }catch(e){ console.error(e); GAME = null; }
   const h=new Date().getHours(), name=S.profile.name?`, ${esc(S.profile.name)}`:"";
   setGreet(`${h<5?"Good night":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}${S.profile.name?`, ${S.profile.name}`:""}`);
   document.getElementById("subline").textContent = new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric",year:"numeric"});
@@ -2366,7 +2668,7 @@ function render(){
     [...pane.children].forEach((c,i)=>c.style.setProperty("--i",i));
     masonry(pane);
     revealSetup(pane, ANIM); ANIM=false; liveApply(pane, snap, snapView); }
-  moveTabInd();
+  moveTabInd(); gameAfterRender();
   if(rec && recIds){ const b=document.getElementById(recIds.b); if(b) b.classList.add("rec"); }
   if(dumpVal) document.getElementById("dumpText").value=dumpVal;
   for(const id in keepVals){ const el=document.getElementById(id); if(el && !el.value) el.value=keepVals[id]; }
