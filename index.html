@@ -927,6 +927,7 @@ async function pull(){
     applyData(d); LOADED = true; SYNC_STATE = "saved";
     const done = (d.workout && Array.isArray(d.workout.applied)) ? d.workout.applied : [];   // body changes the app has applied
     if(done.length && (S.bodyOps||[]).some(o=>done.includes(o.o))){ S.bodyOps = S.bodyOps.filter(o=>!done.includes(o.o)); save(); }
+    if(bodyAutoSync()) save();   // Apple Health / scale weigh-ins -> RVSHworkout check-ins
     render(); if(document.getElementById("meDlg").open) renderMe();
     if(!d.state || DIRTY) pushNow();
   } catch(e){ SYNC_STATE = GS ? "offline" : "local"; render(); }
@@ -2146,7 +2147,7 @@ function compEntries(){
   ((RW && RW.bodyLog) || []).forEach(b=>{ const dt=swDate(b.date); if(!dt || isNaN(dt) || !b.id) return;
     byId[String(b.id).toUpperCase()] = {id:String(b.id).toUpperCase(), date:ymd(dt), w:b.weightKg??null, bf:b.bodyFat??null, sm:b.muscleKg??null, src:"RVSHworkout"}; });
   (S.comp||[]).forEach(e=>{ const id="OLD-"+e.date; byId[id]={id, date:e.date, w:e.w??null, bf:e.bf??null, sm:e.sm??null, src:"Planner", pending:true}; });   // from before the queue existed
-  (S.bodyOps||[]).forEach(o=>{ if(o.op==="del") delete byId[o.id]; else byId[o.id]={id:o.id, date:o.date, w:o.w??null, bf:o.bf??null, sm:o.sm??null, src:"Planner", pending:true}; });
+  (S.bodyOps||[]).forEach(o=>{ if(o.op==="del") delete byId[o.id]; else byId[o.id]={id:o.id, date:o.date, w:o.w??null, bf:o.bf??null, sm:o.sm??null, src:"Planner", pending:true, auto:o.auto||null}; });
   Object.values(byId).forEach(e=>out.push(e));
   const have = new Set(out.map(e=>e.date));
   // Apple Health (weight + body fat from the phone's scale app) on days with no check-in; a Garmin scale after that. Muscle only comes from check-ins.
@@ -2154,12 +2155,42 @@ function compEntries(){
   if(G && G.days) for(const [k,v] of Object.entries(G.days)) if(v.scale && !have.has(k)) out.push({id:"scale-"+k, date:k, w:v.scale.weightKg??null, bf:v.scale.bodyFat??null, sm:v.scale.muscleKg??null, src:"Garmin scale"});
   return out.sort((a,b)=>a.date.localeCompare(b.date));
 }
+// Empty check-in boxes: use that day's reading (Apple Health, a scale, or an earlier check-in that day), otherwise the last
+// value you had on or before that day.
+function bodyFill(date, e){
+  const all=compEntries(), same=all.filter(x=>x.date===date), before=all.filter(x=>x.date<=date);
+  const pick=k=>{ for(let i=same.length-1;i>=0;i--) if(same[i][k]!=null) return same[i][k]; for(let i=before.length-1;i>=0;i--) if(before[i][k]!=null) return before[i][k]; return null; };
+  return {w:e.w??pick("w"), bf:e.bf??pick("bf"), sm:e.sm??pick("sm")};
+}
+// Readings from Apple Health or a Garmin scale on days with no check-in are sent to RVSHworkout as check-ins too, once
+// per day (S.bodyAuto remembers which days were sent, so one you delete isn't sent again). What the reading doesn't
+// measure (muscle, for Apple Health) takes your last known value, like an empty box in a check-in.
+const autoBodyId = d => `B0D70000-0000-4000-8000-00${d.replace(/-/g,"")}00`;
+function bodyAutoSync(){
+  if(!RW || !G || !G.days) return false;
+  const done=S.bodyAuto||(S.bodyAuto={}), ops=S.bodyOps||(S.bodyOps=[]), t=today();
+  const has=new Set(((RW.bodyLog)||[]).map(b=>{ const dt=swDate(b.date); return dt && !isNaN(dt) ? ymd(dt) : null; }).filter(Boolean));
+  ops.forEach(o=>{ if(o.op==="add" && o.date) has.add(o.date); });
+  let n=0;
+  Object.keys(G.days).sort().forEach(d=>{ const v=G.days[d], r=v.ah||v.scale; if(!r || done[d] || d>t) return;
+    if(has.has(d)){
+      // a check-in you logged here that day with empty boxes: swap the filled-in numbers for this reading, once it arrives
+      const ty=Object.entries(S.bodyTyped||{}).find(([,x])=>x.d===d); if(!ty) return;
+      const [id,x]=ty, cur=compEntries().find(e=>e.id===id); done[d]=1; if(!cur) return;
+      const nw={w:x.k.includes("w")?cur.w:(r.weightKg??cur.w), bf:x.k.includes("bf")?cur.bf:(r.bodyFat??cur.bf), sm:x.k.includes("sm")?cur.sm:(r.muscleKg??cur.sm)};
+      if(nw.w!==cur.w || nw.bf!==cur.bf || nw.sm!==cur.sm){ S.bodyOps=(S.bodyOps||[]).filter(o=>!(o.op==="add" && o.id===id)); S.bodyOps.push({o:uid(), op:"add", id, date:d, w:nw.w, bf:nw.bf, sm:nw.sm, t:new Date().toISOString()}); }
+      n++; return; }
+    const f=bodyFill(d, {w:r.weightKg??null, bf:r.bodyFat??null, sm:r.muscleKg??null});
+    if(f.w==null && f.bf==null) return;
+    S.bodyOps.push({o:uid(), op:"add", id:autoBodyId(d), date:d, w:f.w, bf:f.bf, sm:f.sm, t:new Date().toISOString(), auto:v.ah?"ah":"scale"}); done[d]=1; has.add(d); n++; });
+  return n>0;
+}
 const COMP = [["w","Weight","kg"],["bf","Body fat","%"],["sm","Skeletal muscle","kg"]];
 const r1 = v => v==null ? null : Math.round(v*10)/10;
 let compOpen = false;   // keeps "Log a check-in" open across redraws
 document.addEventListener("toggle", e=>{ if(e.target.id==="compLog") compOpen=e.target.open; }, true);
 function compHtml(){
-  const all = compEntries();
+  const all = compEntries(), fillT = bodyFill(today(), {}), ph = v => v!=null ? ` placeholder="${r1(v)}"` : "";
   const latest = k => { for(let i=all.length-1;i>=0;i--) if(all[i][k]!=null) return {e:all[i], i}; return null; };
   const tiles = [["w","Weight","kg"],["bf","Body fat","%"],["sm","Muscle","kg"]].map(([k,label,unit])=>{
     const L = latest(k); let prev = null;
@@ -2170,19 +2201,19 @@ function compHtml(){
   const last = all[all.length-1];
   const recent = all.slice(-4).reverse().map(e=>`<li class="item"><span class="tm">${fmtDate(e.date,{month:"short",day:"numeric"})}</span>
     <span class="t tiny">${e.w!=null?`${r1(e.w)} kg`:"\u2013"} \u00b7 ${e.bf!=null?`${r1(e.bf)}%`:"\u2013"} \u00b7 ${e.sm!=null?`${r1(e.sm)} kg`:"\u2013"}</span>
-    <span class="tiny muted" title="${e.pending?"Logged here; goes to RVSHworkout next time you open the app":""}">${e.src==="Garmin scale"?"scale":e.src==="Apple Health"?"Apple Health":e.pending?"syncing":"synced"}</span>
+    <span class="tiny muted" title="${e.pending?(e.auto?"From "+(e.auto==="ah"?"Apple Health":"your scale")+"; goes to RVSHworkout next time you open the app":"Logged here; goes to RVSHworkout next time you open the app"):""}">${e.src==="Garmin scale"?"scale":e.src==="Apple Health"?"Apple Health":e.pending?(e.auto?(e.auto==="ah"?"Apple Health \u00b7 ":"scale \u00b7 ")+"syncing":"syncing"):"synced"}</span>
     ${e.src!=="Garmin scale"&&e.src!=="Apple Health"?`<button class="x" data-a="compDel" data-id="${e.id}" title="Delete here and in RVSHworkout">\u2715</button>`:""}</li>`).join("");
   return `<div class="kv3" style="margin-top:8px">${tiles}</div>
     <div class="tiny muted" style="margin-top:4px">${last?`Last check-in ${fmtDate(last.date,{month:"short",day:"numeric"})}. Change is since the one before.`:"No check-ins yet."}</div>
     <details class="opt" id="compLog" style="margin-top:8px" ${compOpen?"open":""}><summary>Log a check-in</summary>
       <div class="complog">
         <label class="tiny muted">Date<input type="date" id="compDate" value="${today()}" max="${today()}"></label>
-        <label class="tiny muted">Weight kg<input type="number" id="compW" step="0.1" min="20" max="300" inputmode="decimal"></label>
-        <label class="tiny muted">Body fat %<input type="number" id="compBF" step="0.1" min="2" max="70" inputmode="decimal"></label>
-        <label class="tiny muted">Skeletal muscle kg<input type="number" id="compSM" step="0.1" min="5" max="120" inputmode="decimal"></label>
+        <label class="tiny muted">Weight kg<input type="number" id="compW" step="0.1" min="20" max="300" inputmode="decimal"${ph(fillT.w)}></label>
+        <label class="tiny muted">Body fat %<input type="number" id="compBF" step="0.1" min="2" max="70" inputmode="decimal"${ph(fillT.bf)}></label>
+        <label class="tiny muted">Skeletal muscle kg<input type="number" id="compSM" step="0.1" min="5" max="120" inputmode="decimal"${ph(fillT.sm)}></label>
         <button class="btn pri sm" data-a="compAdd">Log</button></div>
       ${recent?`<ul class="list" style="margin-top:8px">${recent}</ul>`:""}
-      <div class="tiny muted" style="margin-top:6px">Synced both ways with RVSHworkout. Changes made here reach the app the next time you open it.</div></details>`;
+      <div class="tiny muted" style="margin-top:6px">Leave a box empty to use that day's Apple Health or scale reading, or your last value (shown greyed in the box). Apple Health and scale weigh-ins also go to RVSHworkout by themselves. Synced both ways with RVSHworkout; changes reach the app the next time you open it.</div></details>`;
 }
 
 // 16. Trends: body composition, sleep, nutrition
@@ -3953,8 +3984,9 @@ const A = {
     const old = compEntries().find(x=>x.date===date && x.src!=="Garmin scale" && x.src!=="Apple Health");
     const id = old && !String(old.id).startsWith("OLD-") ? old.id : newId();
     if(old && String(old.id).startsWith("OLD-")) S.comp=(S.comp||[]).filter(x=>x.date!==date);
-    S.bodyOps = (S.bodyOps||[]).filter(o=>!(o.op==="add" && o.id===id)).concat([{o:uid(), op:"add", id, date,
-      w:e.w??(old?old.w:null), bf:e.bf??(old?old.bf:null), sm:e.sm??(old?old.sm:null), t:new Date().toISOString()}]);
+    const f = bodyFill(date, e), ty = S.bodyTyped || (S.bodyTyped = {}), cut = ymd(addDays(fromYmd(today()), -14));
+    ty[id] = {d:date, k:["w","bf","sm"].filter(k=>e[k]!=null)}; for(const k in ty) if(ty[k].d < cut) delete ty[k];
+    S.bodyOps = (S.bodyOps||[]).filter(o=>!(o.op==="add" && o.id===id)).concat([{o:uid(), op:"add", id, date, w:f.w, bf:f.bf, sm:f.sm, t:new Date().toISOString()}]);
     compOpen = true; commit(); },
   compDel(el){ const id=el.dataset.id; if(!confirm("Delete this check-in here and in RVSHworkout?")) return;
     if(id.startsWith("OLD-")) S.comp=(S.comp||[]).filter(x=>"OLD-"+x.date!==id);
