@@ -459,12 +459,14 @@ body.resizing.rzv,body.resizing.rzv *{cursor:ns-resize!important}
   background:linear-gradient(135deg,rgba(8,14,32,.62),rgba(8,14,32,.34));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 18px 44px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);
   transform:translate(calc(var(--hx,0) * -10px), calc(var(--hy,0) * -5px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.hwins[hidden]{display:none}
+.hwins[hidden]{display:none}.hwins>*{flex-shrink:0}header.hero .hwins.note{padding:11px 15px 9px}.hwins.note .hwh{margin-bottom:6px}.hwins.note .hwh b{font-size:calc(19px * var(--fs,1))}.hwins.note .hq{font-size:calc(13px * var(--fs,1));line-height:1.35}.hwins.note .hft{margin-top:6px;padding-top:5px}.hwins.note .hmot{margin-top:6px}.hwins.note .hwhy{margin-bottom:4px}.hq.c2{-webkit-line-clamp:2}
 .hwc{max-height:calc(2 * (1.9em + 10px));overflow:hidden}
 .hq{font-size:calc(14px * var(--fs,1));line-height:1.4;font-style:italic;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .hq.ins{font-style:normal;color:rgba(255,255,255,.92)}
 .hqc{font-size:calc(11.5px * var(--fs,1));color:#ffd79a;margin-top:5px;font-weight:600}
 .hnote{font-size:calc(11.5px * var(--fs,1));color:rgba(255,255,255,.7);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hwhy{font-size:calc(12.5px * var(--fs,1));color:rgba(255,255,255,.85);margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hwhy b{color:#ffd79a}
+.hsong{color:#ffd79a;text-decoration:none;font-weight:700;font-size:calc(11px * var(--fs,1));white-space:nowrap}.hsong:hover{text-decoration:underline}
 .hmot{font-size:calc(12.5px * var(--fs,1));font-weight:700;color:#ffd79a;margin-top:8px;line-height:1.35}
 .hft{font-size:calc(11px * var(--fs,1));color:rgba(255,255,255,.62);margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14)}
 .jprompt.wheelp{border-left:3px solid var(--accent)}.wtag{display:block;font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:3px;font-style:normal}
@@ -1198,7 +1200,7 @@ card("dump","s4","Clear your head",()=>{
 const clipTxt = (t,n) => { t=String(t||""); return t.length>n ? t.slice(0,n-1).trimEnd()+"\u2026" : t; };
 
 // 2b. Journal: quick entry here, everything else on the Journal tab
-const JPROMPTS = ["What's one thing you're grateful for today?","What drained you today, and what gave you energy?","What would make tomorrow a good day?",
+const JPROMPTS = ["Why did you start? Write the reason down again, as if for the first time.","What would the person who started this say to you today?","What's one thing you're grateful for today?","What drained you today, and what gave you energy?","What would make tomorrow a good day?",
   "What did you learn about yourself this week?","What's weighing on your mind right now?","Who made your day better, and how?",
   "What are you proud of today, however small?","Where did you feel close to Allah today?","What would you tell yourself from a year ago?",
   "What do you want to let go of?","What went better than you expected?","What's one small step you can take tomorrow?"];
@@ -1923,6 +1925,29 @@ const MONEY_QUOTES = [
   ["The habit of saving is itself an education; it fosters every virtue.","T. T. Munger"],
   ["Wealth is like sea-water; the more we drink, the thirstier we become.","Arthur Schopenhauer"],
 ];
+// "Remember why you started": the theme of a song you like (Fearless Motivation). These lines are written for the
+// planner in that spirit, not taken from the song. Your own lines (Me > Motivation) are mixed in, and your "why" leads.
+const WHY_SONG = "https://www.youtube.com/watch?v=HoFizLtAZMo";
+const WHY_LINES = [
+  "Remember why you started. The reason hasn't gone anywhere, even on the days the feeling has.",
+  "Motivation gets you going. Your reason keeps you going when it doesn't.",
+  "The version of you that started this was counting on today.",
+  "Tired is temporary. The reason you started is not.",
+  "You didn't come this far to only come this far.",
+  "Nobody sees the early mornings. That's fine. You do.",
+  "The hard days are the ones that count the most.",
+  "Every rep, every page, every prayer is a vote for who you're becoming.",
+  "Discipline is remembering what you want most, not what you want now.",
+  "When it gets heavy, don't drop the weight. Drop the doubt.",
+  "Progress you can't see yet is still progress.",
+  "One more day of showing up. That's the whole secret.",
+  "You don't have to feel like it. You only have to start.",
+  "The comeback is always stronger than the setback.",
+  "Think of the person you'll be when you finish. Go and meet them.",
+  "Quitting lasts much longer than the pain of pushing through.",
+];
+function whyLines(){ const own=String(S.settings.motLines||"").split("\n").map(x=>x.trim()).filter(Boolean); return own.concat(WHY_LINES); }
+const whyPick = (salt=0) => { const L=whyLines(), n=Math.floor(fromYmd(today()).getTime()/864e5)+salt; return L[((n%L.length)+L.length)%L.length]; };
 const MOTIV = ["Consistency beats intensity. Show up again tomorrow.","You don't need a perfect week, just another good day.","Rest is part of the plan, not a break from it.",
   "Small sessions, stacked for weeks, become a different body.","Fitness is built in the sessions you almost skipped.","Train for the person you'll be in twelve weeks.",
   "Easy days done easy make hard days count.","The streak is the point. Keep it honest."];
@@ -1938,17 +1963,24 @@ function trainingNote(){
     const verdict=paras.slice(1).find(x=>!/^[-\u2022*]/.test(x) && !/^(next|the fix|tomorrow|today|if you)/i.test(x) && x.length<260);
     if(verdict) push=sents(verdict, 1, 160);
   }
-  if(!push) push=MOTIV[dayNo()%MOTIV.length];
+  push=whyPick(0);
   const mv=GAME&&GAME.streaks.find(s=>s.id==="move");
   const foot=[p&&p.week&&p.weeks?`${esc(p.name||"Plan")} \u00b7 week ${p.week} of ${p.weeks}`:"", mv?`${mv.thisWeek} active day${mv.thisWeek===1?"":"s"} this week`:""].filter(Boolean).join(" \u00b7 ");
   return `<div class="hwh"><b>Coach says</b><span>${esc(lab||"Your training")}</span></div>
-    ${ins?`<div class="hq ins">${esc(ins)}</div>`:""}<div class="hmot">\ud83d\udcaa ${esc(push)}</div>${foot?`<div class="hft">${foot}</div>`:""}`;
+    ${ins?`<div class="hq ins">${esc(ins)}</div>`:""}<div class="hmot">\ud83d\udcaa ${esc(push)}</div><div class="hft">${foot?foot+" \u00b7 ":""}<a class="hsong" href="${WHY_SONG}" target="_blank" rel="noopener">\u25b6 Remember why you started</a></div>`;
 }
 function moneyNote(){
   const q=MONEY_QUOTES[dayNo()%MONEY_QUOTES.length], f=S.finance||{}, t=today(), pay=nextPayday(), days=Math.round((fromYmd(pay)-fromYmd(t))/864e5);
   const due=billsBetween(t, pay).filter(b=>!isInsurance(b)).reduce((a,b)=>a+b.amt,0), left=f.balance!=null?f.balance-due:null;
   return `<div class="hwh"><b>A thought on money</b><span>payday in ${days} day${days===1?"":"s"}</span></div>
     <div class="hq">\u201c${esc(q[0])}\u201d</div><div class="hqc">\u2014 ${esc(q[1])}</div>${left!=null&&days>0?`<div class="hft">About ${money(Math.max(0,left)/days)} a day to live on until payday</div>`:""}`;
+}
+function healthNote(){
+  const why=(S.profile.why||"").trim(), days=Object.keys(S.daily||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort(), first=days[0];
+  const n=first?Math.round((fromYmd(today())-fromYmd(first))/864e5)+1:0;
+  return `<div class="hwh"><b>Remember why</b><a class="hsong" href="${WHY_SONG}" target="_blank" rel="noopener" title="Remember Why You Started \u00b7 Fearless Motivation">\u25b6 the song</a></div>
+    ${why?`<div class="hwhy">Your why: <b>${esc(why)}</b></div>`:`<div class="hwhy muted">Add your reason in Me \u2192 Motivation, and it will show here.</div>`}
+    <div class="hq c2">${esc(whyPick(3))}</div>${n>1?`<div class="hft">Day ${fmt0(n)} of the journey \u00b7 since ${fmtDate(first,{day:"numeric",month:"short",year:"numeric"})}</div>`:""}`;
 }
 function faithNote(){
   const sp=BRIEF&&BRIEF.data&&BRIEF.data.spirit;
@@ -1959,7 +1991,7 @@ function faithNote(){
 let winsSeen=null;
 function heroWins(){
   const el=document.getElementById("hwins"), g=GAME; if(!el) return;
-  const other = {faith:faithNote, training:trainingNote, money:moneyNote}[VIEW];
+  const other = {faith:faithNote, training:trainingNote, money:moneyNote, health:healthNote}[VIEW];
   el.classList.toggle("note", !!other);
   if(other){ el.hidden=false; el.innerHTML=other(); return; }
   if(VIEW!=="today" || !g){ el.hidden=true; return; } el.hidden=false;
@@ -1976,7 +2008,7 @@ function heroWins(){
   const foot = newB.length ? `<div class="hwb"><span>New badge${newB.length===1?"":"s"}</span>${newB.slice(0,6).map(b=>`<i data-tip="${esc(`<b>${b.icon} ${esc(b.name)}</b><div>${esc(b.desc)}</div><div>Unlocked ${fmtDate(at[b.id],{weekday:"short",day:"numeric",month:"short"})}</div>`)}">${b.icon}</i>`).join("")}${newB.length>6?`<span>+${newB.length-6}</span>`:""}</div>`
     : nb ? `<div class="hwb"><span>Next badge</span><i>${nb.icon}</i><span class="nbn">${esc(nb.name)} \u00b7 ${fmt0(nb.cur)}/${fmt0(nb.goal)}</span><span class="nbb"><b style="width:${(nb.cur/nb.goal*100).toFixed(0)}%"></b></span></div>` : "";
   el.innerHTML=`<div class="hwh"><b>Today's wins</b><span>${g.todayParts.length?`${g.todayParts.length} win${g.todayParts.length===1?"":"s"} \u00b7 `:""}+${fmt0(g.today)} XP</span></div>
-    ${items.length?`<div class="hwc">${chips}</div>`:`<div class="hwe">Nothing ticked yet today. Every prayer, page and to-do counts.</div>`}${foot}`;
+    ${items.length?`<div class="hwc">${chips}</div>`:`<div class="hwe">Nothing ticked yet today. ${esc(whyPick(5))}</div>`}${foot}`;
   winsFit();
 }
 // The wins panel sits top-right of the banner; when it would run into the greeting or the buttons, it drops below the greeting.
@@ -3210,9 +3242,9 @@ async function wxLoad(){
 }
 wxLoad(); setInterval(wxLoad, 30*60e3);
 
-// --- 3D banner: an open-world landscape. You glide low along a winding river through meadows and forest, with
-// mountains on the horizon. The sun and moon follow the real time of day (sunrise and sunset from the forecast),
-// and the sky, clouds, fog, rain and lightning follow the current weather. Fireflies at night, birds by day.
+// --- 3D banner: an open-world Singapore. You glide low along a winding river through park land, palms, rain trees and
+// HDB blocks, with the city skyline (Marina Bay Sands, the Flyer, the Supertrees, the CBD) on the horizon. The sun and moon follow the real time of day (sunrise and sunset from the forecast),
+// and the sky, clouds, fog, rain and lightning follow the current weather. The city lights up at night.
 (function(){
   if(REDUCED) return;
   const hero=document.querySelector("header.hero"); if(!hero) return;
@@ -3224,6 +3256,7 @@ wxLoad(); setInterval(wxLoad, 30*60e3);
     const flashEl=document.createElement("div"); flashEl.className="wxflash"; hero.insertBefore(flashEl, cv.nextSibling);
     const C=(h)=>new THREE.Color(h), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), sst=(a,b,v)=>{ const t=clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); };
     const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(46, 4, .1, 2000);
+    const tex=(w,h,draw)=>{ const c=document.createElement("canvas"); c.width=w; c.height=h; draw(c.getContext("2d"),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
     scene.fog=new THREE.Fog(0x9fb8d8, 80, 420);
     // ---------- noise
     const perm=new Uint8Array(512); { const p=[...Array(256).keys()]; let s=71; const r=()=>{ s=(s*16807)%2147483647; return s/2147483647; }; for(let i=255;i>0;i--){ const j=Math.floor(r()*(i+1)); [p[i],p[j]]=[p[j],p[i]]; } for(let i=0;i<512;i++) perm[i]=p[i&255]; }
@@ -3238,14 +3271,14 @@ wxLoad(); setInterval(wxLoad, 30*60e3);
       const zw=zr-off, d=Math.abs(x-riverX(zw)), bank=sst(4, 26, d);
       let h = -2.2 + bank*(3 + fbm(x*.02+3, zw*.02)*15 + n2(x*.09, zw*.09)*1.6);
       const far=clamp((-zr-90)/230, 0, 1), side=clamp((Math.abs(x)-60)/200, 0, 1);
-      const m=Math.pow(ridge(x*.009+7, zw*.009), 2.2); h += m*(far*far*150 + side*55)*bank;
+      const m=Math.pow(ridge(x*.009+7, zw*.009), 2.2); h += m*(far*far*26 + side*22)*bank;
       return h;
     };
     const small=innerWidth<760, SX=small?90:160, SZ=small?44:76, W=640, D=360;
     const geo=new THREE.PlaneGeometry(W, D, SX, SZ); geo.rotateX(-Math.PI/2); geo.translate(0,0,-D/2+24);
     const pos=geo.attributes.position, N=pos.count, X0=Float32Array.from({length:N},(_,i)=>pos.getX(i)), Z0=Float32Array.from({length:N},(_,i)=>pos.getZ(i));
     const col=new Float32Array(N*3); geo.setAttribute("color", new THREE.BufferAttribute(col,3));
-    const cSand=C("#cdb98a"), cMud=C("#8f7c55"), cG1=C("#3f7f2c"), cG2=C("#79ae3c"), cDry=C("#a9a24f"), cR1=C("#59606c"), cR2=C("#857f78"), cSnow=C("#f1f5fb"), tmp=new THREE.Color();
+    const cSand=C("#c4ad84"), cMud=C("#8a7458"), cG1=C("#2f7a2e"), cG2=C("#6fb043"), cDry=C("#9fae4a"), cR1=C("#3e6e36"), cR2=C("#5c8a3c"), cSnow=C("#4f8a3a"), tmp=new THREE.Color();
     const paint=(i,h,x,zw)=>{ const n=n2(x*.06, zw*.06);
       if(h<.7) tmp.copy(cMud).lerp(cSand, clamp((h+1.2)/1.9,0,1));
       else if(h<26){ tmp.copy(cG1).lerp(cG2, n); if(n2(x*.014+9, zw*.014)>.66) tmp.lerp(cDry, .55); }
@@ -3261,43 +3294,75 @@ wxLoad(); setInterval(wxLoad, 30*60e3);
     const waterM=new THREE.MeshStandardMaterial({color:0x2a5d8a, roughness:.18, metalness:.35, flatShading:true, transparent:true, opacity:.92});
     const water=new THREE.Mesh(wg, waterM); scene.add(water);
     // trees: pines and round broadleaf trees, scattered in forest patches
-    const NT=small?160:380, trunkG=new THREE.CylinderGeometry(.32,.45,2.4,5).translate(0,1.2,0), pineG=new THREE.ConeGeometry(2.3,7.2,6).translate(0,5.6,0), roundG=new THREE.IcosahedronGeometry(2.7,0).translate(0,5,0);
-    const trunks=new THREE.InstancedMesh(trunkG, new THREE.MeshStandardMaterial({color:0x5a3d26, flatShading:true, roughness:1}), NT);
+    const mergeG=parts=>{ const arr=parts.map(g=>(g.index?g.toNonIndexed():g).attributes.position.array), out=new Float32Array(arr.reduce((a,b)=>a+b.length,0)); let o=0; arr.forEach(a=>{ out.set(a,o); o+=a.length; });
+      const g=new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(out,3)); g.computeVertexNormals(); return g; };
+    // palm: a leaning trunk with a crown of drooping fronds; rain tree: short trunk, wide flat canopy
+    const NT=small?160:380, trunkG=mergeG([new THREE.CylinderGeometry(.2,.34,8.4,5).translate(0,4.2,0).rotateZ(.12)]);
+    const pineG=mergeG(Array.from({length:7},(_,k)=>new THREE.ConeGeometry(.55,5.4,3).scale(1,1,.22).rotateZ(-Math.PI/2+.55).translate(2.4,-.6,0).rotateY(k*Math.PI*2/7+.3).translate(-1,8.3,0)));
+    const roundG=mergeG([new THREE.IcosahedronGeometry(2.7,0).scale(2,.62,2).translate(0,5.2,0)]);
+    const trunks=new THREE.InstancedMesh(trunkG, new THREE.MeshStandardMaterial({color:0x8a6a48, flatShading:true, roughness:1}), NT);
     const pines=new THREE.InstancedMesh(pineG, new THREE.MeshStandardMaterial({flatShading:true, roughness:.9}), NT);
     const rounds=new THREE.InstancedMesh(roundG, new THREE.MeshStandardMaterial({flatShading:true, roughness:.9}), NT);
     let sd=13; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
-    const trees=Array.from({length:NT},()=>({x:(rnd()*2-1)*(W/2-20), z:rnd()*D, s:.75+rnd()*.8, pine:rnd()<.55, ph:rnd()*6.28}));
-    const greens=["#2f6b2a","#3d7d2f","#4e8a34","#2c5e33","#5c9a3a"];
+    const trees=Array.from({length:NT},()=>({x:(rnd()*2-1)*(W/2-20), z:rnd()*D, s:.75+rnd()*.7, pine:rnd()<.5, ph:rnd()*6.28}));
+    const greens=["#2f7a2a","#3d8a2f","#4f9a36","#2b6a33","#61a83c"];
     trees.forEach((t,i)=>{ const c=C(greens[i%greens.length]); pines.setColorAt(i,c); rounds.setColorAt(i,c.clone().offsetHSL(.02,0,.04)); });
-    scene.add(trunks, pines, rounds);
+    const rtrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.35,.6,4.6,5).translate(0,2.3,0), trunks.material, NT);
+    scene.add(trunks, pines, rounds, rtrunks);
     const dummy=new THREE.Object3D(), ZERO=new THREE.Matrix4().makeScale(0,0,0);
     let windK=.3;
     const placeTrees=T=>{ for(let i=0;i<NT;i++){ const t=trees[i], zr=((t.z+off)%D)-(D-24), zw=zr-off, h=heightAt(t.x, zr);
         const ok = h>1.3 && h<30 && (n2(t.x*.03+5, zw*.03)>.5 || n2(t.x*.2, zw*.2)>.86) && Math.abs(t.x-cam.position.x)>4;
-        if(!ok){ trunks.setMatrixAt(i,ZERO); pines.setMatrixAt(i,ZERO); rounds.setMatrixAt(i,ZERO); continue; }
+        if(!ok){ trunks.setMatrixAt(i,ZERO); pines.setMatrixAt(i,ZERO); rounds.setMatrixAt(i,ZERO); rtrunks.setMatrixAt(i,ZERO); continue; }
         dummy.position.set(t.x, h-.3, zr); dummy.rotation.set(0, t.ph, Math.sin(T*1.6+t.ph)*.035*windK); const sc=t.s*(1+clamp(-zr/300,0,1)*.6); dummy.scale.set(sc,sc,sc); dummy.updateMatrix();
-        trunks.setMatrixAt(i, dummy.matrix); if(t.pine){ pines.setMatrixAt(i, dummy.matrix); rounds.setMatrixAt(i, ZERO); } else { rounds.setMatrixAt(i, dummy.matrix); pines.setMatrixAt(i, ZERO); } }
-      trunks.instanceMatrix.needsUpdate=pines.instanceMatrix.needsUpdate=rounds.instanceMatrix.needsUpdate=true; };
-    // landmarks: cottages whose windows light up at night, and windmills turning in the wind
-    const NH=small?6:12, houseB=new THREE.InstancedMesh(new THREE.BoxGeometry(5,3.2,4).translate(0,1.6,0), new THREE.MeshStandardMaterial({color:0xe9dcc4, flatShading:true, roughness:.9}), NH);
-    const houseR=new THREE.InstancedMesh(new THREE.ConeGeometry(4.2,2.8,4).rotateY(Math.PI/4).translate(0,4.6,0), new THREE.MeshStandardMaterial({color:0x9a3f2e, flatShading:true, roughness:.85}), NH);
-    const winM=new THREE.MeshBasicMaterial({color:0xffc66b, transparent:true, opacity:0}), houseW=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,1,.15).translate(0,1.7,2.05), winM, NH);
-    const houses=Array.from({length:NH},()=>({x:(rnd()*2-1)*170, z:rnd()*D, r:rnd()*6.28, s:.9+rnd()*.4})); scene.add(houseB, houseR, houseW);
-    const mills=Array.from({length:small?2:3},()=>{ const g=new THREE.Group(), m=new THREE.MeshStandardMaterial({color:0xd9cbb0, flatShading:true, roughness:.9});
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.1,2,11,6).translate(0,5.5,0), m), new THREE.Mesh(new THREE.ConeGeometry(1.7,2.2,6).translate(0,12,0), new THREE.MeshStandardMaterial({color:0x7d3a2a, flatShading:true})));
-      const bl=new THREE.Group(); bl.position.set(0,10.6,1.6); const bm=new THREE.MeshStandardMaterial({color:0xf3ead8, flatShading:true, side:THREE.DoubleSide});
-      for(let k=0;k<4;k++){ const b=new THREE.Mesh(new THREE.BoxGeometry(.5,7,.12).translate(0,3.6,0), bm); b.rotation.z=k*Math.PI/2; bl.add(b); }
-      g.add(bl); g.userData={x:(rnd()*2-1)*150, z:rnd()*D, bl}; scene.add(g); return g; });
+        if(t.pine){ trunks.setMatrixAt(i, dummy.matrix); pines.setMatrixAt(i, dummy.matrix); rounds.setMatrixAt(i, ZERO); rtrunks.setMatrixAt(i, ZERO); } else { trunks.setMatrixAt(i, ZERO); rounds.setMatrixAt(i, dummy.matrix); rtrunks.setMatrixAt(i, dummy.matrix); pines.setMatrixAt(i, ZERO); } }
+      trunks.instanceMatrix.needsUpdate=pines.instanceMatrix.needsUpdate=rounds.instanceMatrix.needsUpdate=rtrunks.instanceMatrix.needsUpdate=true; };
+    // window textures: facade by day, lit windows by night (shared by HDB blocks and the city)
+    const facade=(w,h,cols,rows,base,frame)=>tex(w,h,(x)=>{ x.fillStyle=base; x.fillRect(0,0,w,h); x.fillStyle=frame; for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) x.fillRect(c*w/cols+1, r*h/rows+1, w/cols-2, h/rows*.55); });
+    const lights=(w,h,cols,rows,p)=>tex(w,h,(x)=>{ x.fillStyle="#000"; x.fillRect(0,0,w,h); for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) if(Math.random()<p){ x.fillStyle=`hsl(${36+Math.random()*14},100%,${62+Math.random()*20}%)`; x.fillRect(c*w/cols+1, r*h/rows+1, w/cols-2, h/rows*.55); } });
+    // HDB blocks along the river: tall slabs with a grid of windows, pastel bands, lit at night
+    const NH=small?6:12, hdbM=new THREE.MeshStandardMaterial({map:facade(64,128,6,16,"#efe9dd","#8a9aa8"), emissiveMap:lights(64,128,6,16,.5), emissive:0xffd391, emissiveIntensity:0, flatShading:true, roughness:.85});
+    const houseB=new THREE.InstancedMesh(new THREE.BoxGeometry(9,26,6).translate(0,13,0), hdbM, NH), houseR=new THREE.InstancedMesh(new THREE.BoxGeometry(9.6,1.6,6.6).translate(0,26.8,0), new THREE.MeshStandardMaterial({color:0xb5483a, flatShading:true}), NH);
+    const pastel=["#f4efe4","#e8f0f4","#f6ead8","#e6f1e4","#f3e4e4"]; for(let i=0;i<NH;i++) houseB.setColorAt(i, C(pastel[i%pastel.length]));
+    const winM={opacity:0};
+    const houses=Array.from({length:NH},()=>({x:(rnd()*2-1)*170, z:rnd()*D, r:(rnd()*2-1)*.5, s:.8+rnd()*.5})); scene.add(houseB, houseR);
     const placeProps=T=>{
-      const ok=(x,zr)=>{ const h=heightAt(x,zr), zw=zr-off; return h>1.6 && h<15 && Math.abs(x-riverX(zw))>16 && Math.abs(x-cam.position.x)>10 ? h : null; };
-      houses.forEach((u,i)=>{ const zr=((u.z+off)%D)-(D-24), h=ok(u.x,zr); if(h==null){ houseB.setMatrixAt(i,ZERO); houseR.setMatrixAt(i,ZERO); houseW.setMatrixAt(i,ZERO); return; }
-        dummy.position.set(u.x,h-.4,zr); dummy.rotation.set(0,u.r,0); dummy.scale.setScalar(u.s); dummy.updateMatrix(); houseB.setMatrixAt(i,dummy.matrix); houseR.setMatrixAt(i,dummy.matrix); houseW.setMatrixAt(i,dummy.matrix); });
-      houseB.instanceMatrix.needsUpdate=houseR.instanceMatrix.needsUpdate=houseW.instanceMatrix.needsUpdate=true;
-      mills.forEach(g=>{ const u=g.userData, zr=((u.z+off)%D)-(D-24), h=ok(u.x,zr); g.visible=h!=null; if(h==null) return; g.position.set(u.x,h-.4,zr); g.rotation.y=-.35; u.bl.rotation.z=T*(.6+windK*1.4); });
+      houses.forEach((u,i)=>{ const zr=((u.z+off)%D)-(D-24), h=heightAt(u.x,zr), zw=zr-off;
+        if(!(h>1.4 && h<12 && Math.abs(u.x-riverX(zw))>20 && Math.abs(u.x-cam.position.x)>14)){ houseB.setMatrixAt(i,ZERO); houseR.setMatrixAt(i,ZERO); return; }
+        dummy.position.set(u.x,h-.5,zr); dummy.rotation.set(0,u.r,0); dummy.scale.set(u.s,u.s*(.8+((i*7)%5)/10),u.s); dummy.updateMatrix(); houseB.setMatrixAt(i,dummy.matrix); houseR.setMatrixAt(i,dummy.matrix); });
+      houseB.instanceMatrix.needsUpdate=houseR.instanceMatrix.needsUpdate=true;
+      city.position.set(cam.position.x*.85, -1, -440); city.scale.setScalar(1.35); flyer.rotation.z=-T*.05;
+      if(S0.night>.05) superM.forEach((m,k)=>m.emissive.setHSL((T*.05+k*.13)%1, .9, .55));
     };
+    // the skyline: CBD towers, Marina Bay Sands, the Esplanade, the Flyer and the Supertrees, beyond the bay
+    const city=new THREE.Group(); scene.add(city);
+    const towerM=new THREE.MeshStandardMaterial({map:facade(64,256,8,48,"#9fb4c6","#5f7c95"), emissiveMap:lights(64,256,8,48,.45), emissive:0xffd391, emissiveIntensity:0, flatShading:true, roughness:.7, metalness:.05, fog:false});
+    const stoneM=new THREE.MeshStandardMaterial({color:0xd9d4c8, flatShading:true, roughness:.7, fog:false, emissive:0xfff0d0, emissiveIntensity:0});
+    const cityMats=[towerM, stoneM];
+    let cs=97; const cr=()=>{ cs=(cs*16807)%2147483647; return cs/2147483647; };
+    for(let i=0;i<26;i++){ const w=9+cr()*10, h=38+Math.pow(cr(),.7)*90, x=-250+i*7.6+cr()*6, z=-cr()*50;
+      const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*.8).translate(0,h/2,0), towerM); b.position.set(x,0,z); city.add(b); }
+    // Marina Bay Sands: three towers and the SkyPark across the top
+    const mbs=new THREE.Group(); [-15,0,15].forEach(x=>{ const t=new THREE.Mesh(new THREE.BoxGeometry(8,74,6).translate(0,37,0), towerM); t.position.x=x; mbs.add(t); });
+    const park=new THREE.Mesh(new THREE.BoxGeometry(58,3,8).translate(6,75.5,0), stoneM); mbs.add(park); mbs.position.set(-10,0,14); city.add(mbs);
+    // the Esplanade's two spiky domes
+    [[-62,0],[-48,6]].forEach(([x,z],k)=>{ const d=new THREE.Mesh(new THREE.IcosahedronGeometry(9-k*2,1).scale(1.25,.62,1), new THREE.MeshStandardMaterial({color:0xb79d6e, flatShading:true, roughness:.8, fog:false})); d.position.set(x,0,z+20); city.add(d); cityMats.push(d.material); });
+    // the Flyer
+    const flyer=new THREE.Group(), fm=new THREE.MeshStandardMaterial({color:0xe8edf2, flatShading:true, fog:false, emissive:0x9fd0ff, emissiveIntensity:0}); cityMats.push(fm);
+    flyer.add(new THREE.Mesh(new THREE.TorusGeometry(24,.7,4,48), fm)); for(let k=0;k<12;k++){ const sp=new THREE.Mesh(new THREE.BoxGeometry(.25,48,.25), fm); sp.rotation.z=k*Math.PI/12; flyer.add(sp); }
+    for(let k=0;k<28;k++){ const c=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.4,1.4), fm), a=k/28*Math.PI*2; c.position.set(Math.cos(a)*24.6, Math.sin(a)*24.6, 0); flyer.add(c); }
+    flyer.position.set(70,30,6); city.add(flyer);
+    const legs=new THREE.Mesh(new THREE.CylinderGeometry(.6,1.2,30,5).translate(0,15,0), fm); legs.position.set(70,0,8); city.add(legs);
+    // Gardens by the Bay: the Supertrees glow and slowly shift colour at night
+    const superM=[];
+    [[112,26],[122,32],[131,22],[140,30],[150,18],[159,24],[118,14],[146,40]].forEach(([x,h],k)=>{ const m=new THREE.MeshStandardMaterial({color:0x6b4f6f, flatShading:true, roughness:.8, fog:false, emissive:0xff4fd8, emissiveIntensity:0}); superM.push(m); cityMats.push(m);
+      const t=new THREE.Group(); t.add(new THREE.Mesh(new THREE.CylinderGeometry(.9,1.8,h,6).translate(0,h/2,0), m), new THREE.Mesh(new THREE.ConeGeometry(6.5,4.5,10).rotateX(Math.PI).translate(0,h+1.6,0), m));
+      t.position.set(x,0,(k%3)*8+22); city.add(t); });
+    // the bay in front of the skyline
+    const bay=new THREE.Mesh(new THREE.PlaneGeometry(2400,500).rotateX(-Math.PI/2), waterM); bay.position.set(0,-.6,-560); scene.add(bay);
+    cityMats.forEach(m=>{ m.userData.base=m.color.clone(); });
     // ---------- sky: gradient, sun, moon, stars, clouds
     const skyC=document.createElement("canvas"); skyC.width=2; skyC.height=256; const skyT=new THREE.CanvasTexture(skyC); skyT.colorSpace=THREE.SRGBColorSpace; scene.background=skyT;
-    const tex=(w,h,draw)=>{ const c=document.createElement("canvas"); c.width=w; c.height=h; draw(c.getContext("2d"),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; };
     const radial=(stops)=>tex(128,128,(x)=>{ const g=x.createRadialGradient(64,64,0,64,64,64); stops.forEach(([o,c])=>g.addColorStop(o,c)); x.fillStyle=g; x.fillRect(0,0,128,128); });
     const spr=(t, add)=>new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false, fog:false, blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));
     const sunDisc=spr(radial([[0,"rgba(255,255,255,1)"],[.45,"rgba(255,250,235,1)"],[.55,"rgba(255,240,200,.0)"],[1,"rgba(255,240,200,0)"]]), true);
@@ -3358,7 +3423,12 @@ wxLoad(); setInterval(wxLoad, 30*60e3);
       if(night>.5) hemi.color.set("#8ea8e8");
       amb.intensity = .12 + night*.35; if(wet){ hemi.intensity*=1-wet*.4; sunL.intensity*=1-wet*.3; }
       waterM.color.copy(top.clone().lerp(mid,.45).lerp(C("#2f74b0"), .35*(1-night))); waterM.emissive.copy(mid).multiplyScalar(.12*(1-night)); waterM.opacity=.94;
-      winM.opacity = clamp(night*1.2 + grey*.35*(1-clamp(elev/20,0,1)), 0, 1);
+      const lit = clamp(night*1.2 + grey*.35*(1-clamp(elev/20,0,1)), 0, 1);
+      hdbM.emissiveIntensity = lit*1.1; towerM.emissiveIntensity = lit*1.4; stoneM.emissiveIntensity = lit*.35; fm.emissiveIntensity = lit*.9;
+      superM.forEach(m=>{ m.emissiveIntensity = lit*1.3; if(lit<.05) m.emissive.set(0x000000); });
+      // haze the skyline toward the horizon colour (more in rain and fog)
+      const haze = clamp(.22 + grey*.5 + (kind==="fog"?.3:0) + wet*.2, 0, .92);
+      cityMats.forEach(m=>{ if(m.userData.base) m.color.copy(m.userData.base).lerp(hor, haze).multiplyScalar(1-night*.55); });
       starsM.opacity = night*(1-cloud*.85)*(1-wet);
       // moon: rises a little after sunset, crosses during the night
       const mElev = day ? -20 : Math.sin(g*Math.PI)*46, mAz = day ? 0 : -70+140*g;
@@ -3817,6 +3887,12 @@ function renderMe(){
     <details><summary class="small muted" style="cursor:pointer">Change the athletedata key</summary>`:`<p class="small">Paste your athletedata API key (athletedata.health/dashboard/mcp, starts with sk_soma_):</p>`}
   <div class="row"><input type="password" id="adKey" placeholder="sk_soma_\u2026" autocomplete="off"><button class="btn sm pri" data-a="saveAdKey">Save &amp; sync</button></div>
   ${SERVER.hasKey?`</details>`:""}
+  <h3>Motivation</h3>
+  <label class="small muted" for="whyIn">Why you started (shows on the Health banner)</label>
+  <input type="text" id="whyIn" value="${esc(S.profile.why||"")}" data-c="why" placeholder="e.g. to run 5K under 30 min and be strong for my family" style="width:100%;margin:4px 0 10px">
+  <label class="small muted" for="motIn">Your own lines, one per line (mixed into the Health, Training and Today banners)</label>
+  <textarea id="motIn" data-c="motLines" rows="4" style="width:100%;margin-top:4px" placeholder="Paste lines that keep you going">${esc(S.settings.motLines||"")}</textarea>
+  <p class="small muted">The banners also use lines written in the spirit of <a href="https://www.youtube.com/watch?v=HoFizLtAZMo" target="_blank" rel="noopener">Remember Why You Started</a>.</p>
   <h3>This device</h3>
   <p class="small muted">${PKEY?"Linked to your planner data.":"Not linked yet."} To add another device (your phone), scan this code with its camera, or open the setup link there. Treat the link like a password.</p>
   <div class="row"><button class="btn sm" data-a="showQR">Show QR code</button><button class="btn sm" data-a="copySetup">Copy setup link</button><button class="btn sm ghost" data-a="unlinkDevice">Unlink this device</button></div>
@@ -4026,6 +4102,8 @@ const CHANGE = {
   pagesSet(el){ const dd=dayOf(today()), v=Math.max(0,Math.round(num(el.value)||0)), d=v-(dd.pages||0); if(!d) return; dd.pages=v; (dd.plog||(dd.plog=[])).push(d); commit(); },
   wheel(el){ wheelLog(); S.wheel[el.dataset.k]=+el.value; wheelSnap(); commit(); },
   name(el){ S.profile.name=el.value.trim(); commit(); },
+  why(el){ S.profile.why=el.value.trim(); commit(); },
+  motLines(el){ S.settings.motLines=el.value.replace(/\r/g,"").trim(); commit(); },
   goalYear(el){ const v=num(el.value); if(v) { S.profile.goalYear=v; commit(); } },
   set(el){ const v=num(el.value); if(v!=null && v>=0){ S.settings[el.dataset.k]=v; commit(); } },
   accent(el){ S.settings.accent=el.value; commit(); },
