@@ -4109,7 +4109,7 @@ function renderMe(){
   ${SERVER.hasClaude?`<p class="small">On. After you speak into a journal box or Clear your head, Claude fixes punctuation, misheard words and filler, keeping your words. <b>Undo tidy</b> brings back exactly what you said.</p>
     <label class="row small" style="gap:8px;cursor:pointer"><input type="checkbox" data-a="autoTidyT" ${S.settings.autoTidy!==false?"checked":""}> Tidy automatically when I stop speaking (otherwise tap \u2728 Tidy)</label>
     <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">Change or remove the Claude API key</summary>`
-   :`<p class="small">Paste a Claude API key to have Claude tidy what you dictate. Create one at platform.claude.com \u203a API keys (it starts with sk-ant-). It's kept in your private Apps Script settings, never in this page. Each tidy-up costs a fraction of a cent.</p>`}
+   :`<p class="small">Paste a Claude API key to have Claude tidy what you dictate. Create one at platform.claude.com \u203a API keys (it starts with sk-ant-). It's kept in your private Apps Script settings, never in this page. Each tidy-up costs about 1 US cent on Claude Opus 5.5, billed to your Claude API account.</p>`}
   <div class="row"><input type="password" id="clKey" placeholder="sk-ant-\u2026" autocomplete="off"><button class="btn sm pri" data-a="saveClaudeKey">Save key</button>${SERVER.hasClaude?`<button class="btn sm ghost" data-a="removeClaudeKey">Remove</button>`:""}</div>
   ${SERVER.hasClaude?`</details>`:""}
   <h3>Motivation</h3>
