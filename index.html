@@ -448,6 +448,8 @@ body.resizing.rzv,body.resizing.rzv *{cursor:ns-resize!important}
 .card.hfix{display:flex;flex-direction:column}
 .card.hfix>.cbody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;margin-right:-6px;padding-right:6px}
 #c-week.hfix>.cbody{display:flex;flex-direction:column}
+.card.hfix>.cbody.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+.card.hfix>.cbody{overscroll-behavior:contain}
 /* sidebar reordering */
 #snav .sn.lifting{z-index:3;transform:scale(1.04);box-shadow:0 10px 30px rgba(0,0,0,.35);background:rgba(255,255,255,.12)}
 #snav.reordering .sn{transition:transform .2s}
@@ -2876,6 +2878,24 @@ function cardBody(c){ let b=c.querySelector(":scope > .cbody"); if(b) return b;
   b=document.createElement("div"); b.className="cbody";
   [...c.children].filter(k=>!k.matches(".ch,.ph,.rzh")).forEach(k=>b.appendChild(k));
   const h=c.querySelector(":scope > .ch,:scope > .ph"); if(h) h.after(b); else c.prepend(b); return b; }
+// Expanding something inside a card (a "\u25b6 section", Read more, Show all) keeps the card the size it was, empty space
+// included; if the content then doesn't fit, it scrolls inside the card. Closing it again lets the card shrink back.
+const XLOCK = {};
+const xlockKey = c => VIEW + ":" + cardKey(c);
+document.addEventListener("click", e=>{
+  const t=e.target.closest && e.target.closest("summary, .admf .btn, [data-a=adAll], [data-a=finAll]"); if(!t) return;
+  const card=t.closest(".card"); if(!card || !card.parentNode || !/^(grid|pane)$/.test(card.parentNode.id) || cardH(card)) return;
+  const k=xlockKey(card); if(!XLOCK[k]) XLOCK[k]=Math.round(card.getBoundingClientRect().height);
+  setTimeout(()=>{ if(XLOCK[k]) masSchedule(); }, 60);   // re-check after it opens or closes (a closed card shrinks back)
+  const det=t.tagName==="SUMMARY" ? t.parentNode : t.closest(".adm");
+  setTimeout(()=>{ const b=card.isConnected && card.querySelector(":scope > .cbody"); if(!b || !det || !b.contains(det)) return;
+    if(det.tagName==="DETAILS" && !det.open) return;
+    b.scrollTo({top:Math.max(0, det.offsetTop - b.offsetTop - 10), behavior:REDUCED?"auto":"smooth"}); }, 140);
+}, true);
+// a soft fade at the bottom while there's more to scroll
+function scrollFade(c){ const b=c.querySelector(":scope > .cbody"); if(!b) return;
+  const upd=()=>b.classList.toggle("more", b.scrollTop + b.clientHeight < b.scrollHeight - 4);
+  if(!b._fade){ b._fade=1; b.addEventListener("scroll", upd, {passive:true}); } requestAnimationFrame(upd); }
 function cardBucket(c, px){ const nw = px / (+S.settings.textScale||1.5); c.dataset.w = nw<380 ? "1" : nw<580 ? "2" : nw<820 ? "3" : "4"; }
 function masLayout(root){
   const cards=[...root.children].filter(c=>c.classList.contains("card")); if(!cards.length) return;
@@ -2884,8 +2904,12 @@ function masLayout(root){
   root.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   root.classList.toggle("rz-off", lanes<2);
   cards.forEach(c=>{ if(!c.querySelector(":scope > .rzh")) c.insertAdjacentHTML("beforeend", '<i class="rzh l" title="Drag to change the width \u00b7 double-click to reset"></i><i class="rzh r" title="Drag to change the width \u00b7 double-click to reset"></i><i class="rzh b" title="Drag to change the height \u00b7 double-click to reset"></i>'); });
-  cards.forEach(c=>{ const h=lanes>1 ? cardH(c) : null;
-    if(h){ cardBody(c); c.style.height=h+"px"; c.classList.add("hfix"); } else if(c.classList.contains("hfix")){ c.style.height=""; c.classList.remove("hfix"); } });
+  cards.forEach(c=>{ let h=lanes>1 ? cardH(c) : null; const xk=lanes>1 && !h ? xlockKey(c) : null;
+    if(xk && XLOCK[xk]){   // something inside was expanded: keep the card's size if the content no longer fits
+      c.style.height=""; c.classList.remove("hfix","xlock","fill"); c.style.gridRow="";
+      if(c.offsetHeight > XLOCK[xk]+4) h=XLOCK[xk]; else delete XLOCK[xk]; }
+    if(h){ cardBody(c); c.style.height=h+"px"; c.classList.add("hfix"); c.classList.toggle("xlock", !!(xk && XLOCK[xk])); scrollFade(c); }
+    else if(c.classList.contains("hfix")){ c.style.height=""; c.classList.remove("hfix","xlock"); } });
   const fixed = cards.map(c=>lanes>1 && cardW(c)!=null);
   const base = cards.map((c,i)=>fixed[i] ? Math.max(G.minK, Math.min(cols, Math.round(cardW(c)*cols))) : masSpan(c, lanes)*MAS_Q), wide = {};
   let plan = null;
