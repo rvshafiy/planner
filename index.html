@@ -465,6 +465,15 @@ body.resizing.rzv,body.resizing.rzv *{cursor:ns-resize!important}
 .hq.ins{font-style:normal;color:rgba(255,255,255,.92)}
 .hqc{font-size:calc(11.5px * var(--fs,1));color:#ffd79a;margin-top:5px;font-weight:600}
 .hnote{font-size:calc(11.5px * var(--fs,1));color:rgba(255,255,255,.7);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kxi{display:inline-grid;place-items:center;width:1.25em;height:1.25em;margin-left:5px;border-radius:50%;font-style:normal;font-weight:700;font-size:.78em;line-height:1;
+  background:color-mix(in srgb,var(--accent2) 18%,transparent);color:var(--accent2);cursor:help;vertical-align:1px;text-transform:none;letter-spacing:0}
+.kx{font-size:calc(11.5px * var(--fs,1));line-height:1.35;color:var(--text);opacity:.82;margin-top:6px}
+details.explain{margin-top:10px;font-size:calc(12px * var(--fs,1))}details.explain>summary{cursor:pointer;color:var(--accent2);font-weight:600;list-style:none}
+details.explain>summary::-webkit-details-marker{display:none}details.explain>div{margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(var(--card),.05);line-height:1.45}
+details.explain p{margin:0 0 6px}details.explain p:last-child{margin:0}
+.kguide{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}.kguide dt{font-weight:700}.kguide dd{margin:0}
+@media (max-width:720px){.kguide{grid-template-columns:1fr}.kguide dd{margin-bottom:6px}}
+.tr-solo{display:grid;gap:14px}
 .hwhy{font-size:calc(12.5px * var(--fs,1));color:rgba(255,255,255,.85);margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hwhy b{color:#ffd79a}
 .hsong{color:#ffd79a;text-decoration:none;font-weight:700;font-size:calc(11px * var(--fs,1));white-space:nowrap}.hsong:hover{text-decoration:underline}
 .hmot{font-size:calc(12.5px * var(--fs,1));font-weight:700;color:#ffd79a;margin-top:8px;line-height:1.35}
@@ -1291,7 +1300,10 @@ card("workout","s3","Workout",()=>{
       <div class="gr" title="${rn.map(a=>`${esc(a.name)} \u00b7 ${a.durationMin} min${a.distanceKm?` \u00b7 ${a.distanceKm} km`:""}`).join("&#10;")}">${rn.length?`<b>\ud83c\udfc3${rn.length>1?rn.length:""}</b>`:""}</div></div>`; }).join("");
   const wkRuns = Array.from({length:7},(_,k)=>runsOn(ymd(addDays(mon,k)))).flat();
   const wkKm = Math.round(wkRuns.reduce((a,r)=>a+(r.distanceKm||0),0)*10)/10, wkMin = wkRuns.reduce((a,r)=>a+(r.durationMin||0),0);
-  const body = (RW.bodyLog||[]).slice().sort((a,b)=>a.date-b.date), lb = body[body.length-1], pb = body[body.length-2];
+  // body numbers: the same as Health (latest of each from check-ins, Apple Health and the scale)
+  const ce = compEntries(), lastOf = k => { for(let i=ce.length-1;i>=0;i--) if(ce[i][k]!=null) return {e:ce[i], i}; return null; };
+  const Lw = lastOf("w"), Lf = lastOf("bf"), Lm = lastOf("sm"); let pw = null; if(Lw) for(let i=Lw.i-1;i>=0;i--) if(ce[i].w!=null){ pw=ce[i]; break; }
+  const lb = (Lw||Lf||Lm) ? {weightKg:Lw&&Lw.e.w, bodyFat:Lf&&r1(Lf.e.bf), muscleKg:Lm&&Lm.e.sm, date:(Lw||Lf||Lm).e.date} : null, pb = pw ? {weightKg:pw.w} : null;
   const conv = kg => kg==null ? null : unit==="lb" ? Math.round(kg*2.20462*10)/10 : Math.round(kg*10)/10;
   const delta = (a,b) => a==null||b==null ? "" : ` <span class="tiny ${a-b>0?"":"muted"}">${a-b>0?"+":""}${Math.round((a-b)*10)/10}</span>`;
   const recent = RW_LIST.filter(rwDone).sort((a,b)=>b.log.completedAt-a.log.completedAt).slice(0,3);
@@ -1305,7 +1317,7 @@ card("workout","s3","Workout",()=>{
         <div style="font-weight:650;font-size:calc(15.5px * var(--fs,1))">${esc(o.title)}</div><div class="tiny" style="color:var(--good)">${rwStatus(o)}</div></div>
       <button class="btn sm ghost" data-a="rwStep" data-d="1">\u203a</button></div>
       <details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">Exercises (${o.plan.s.filter(z=>!z.opt).reduce((a,z)=>a+z.e.length,0)})</summary>${exList(o)}</details>`:`<div class="empty">No workouts scheduled.</div>`}
-    ${lb?`<div class="sect row between small"><span>Weight <b>${conv(lb.weightKg)??"\u2013"}</b>${delta(conv(lb.weightKg),conv(pb&&pb.weightKg))} ${unit}</span><span>Fat <b>${lb.bodyFat??"\u2013"}</b>%</span><span>Muscle <b>${conv(lb.muscleKg)??"\u2013"}</b> ${unit}</span></div>`:""}
+    ${lb?`<div class="sect row between small"><span>Weight <b>${conv(lb.weightKg)??"\u2013"}</b>${delta(conv(lb.weightKg),conv(pb&&pb.weightKg))} ${unit}</span><span>Fat <b>${lb.bodyFat??"\u2013"}</b>%</span><span>Muscle <b>${conv(lb.muscleKg)??"\u2013"}</b> ${unit}</span></div><div class="tiny muted">Same as Health \u00b7 latest ${fmtDate(lb.date,{day:"numeric",month:"short"})}</div>`:""}
     ${recent.length?`<div class="sect"><div class="tiny muted" style="margin-bottom:4px">LAST DONE</div>${recent.map(r=>`<div class="row between small" style="padding:2px 0"><span>${esc(r.title)}</span><span class="muted">${fmtDate(ymd(swDate(r.log.completedAt)),{month:"short",day:"numeric"})}</span></div>`).join("")}</div>`:""}`;
 },()=>RW_SRC==="app" ? `<span class="tiny muted">from the app</span>` : `<button class="btn sm" data-a="rwImport" title="Import userdata.json from the app">Import</button>`);
 
@@ -2251,7 +2263,7 @@ function tchart(pts, o={}){
   if(o.goal!=null) g += `<line x1="0" x2="${W}" y1="${Y(o.goal).toFixed(2)}" y2="${Y(o.goal).toFixed(2)}" stroke="var(--accent2)" stroke-dasharray="4 3" stroke-width="1.2" ${ns}><title>Goal ${f(o.goal)}</title></line>`;
   return `<div class="tc" style="height:${o.h||88}px"><div class="axl">${labels}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">${g}</svg></div>`;
 }
-card("trends","s12","Trends",()=>{
+function trendParts(){
   const n = (TR_RANGES.find(r=>r[0]===S.settings.trendRange) || TR_RANGES[2])[1];
   const B = trBuckets(n), N = B.length, weekly = n >= 90;
   const xb = i => (i+0.5)/N;
@@ -2293,20 +2305,24 @@ card("trends","s12","Trends",()=>{
     ${wLast?`<div class="wtr">${AREAS.map(a=>{ const v=wLast.v[a]??5, b0=wBase&&wBase!==wLast?(wBase.v[a]??5):null, d=b0==null?0:v-b0;
       return `<div><span>${esc(a.split(" ")[0])}</span><b>${v}</b>${d?`<i class="wd ${d>0?"up":"dn"}">${d>0?"\u25b2":"\u25bc"}${Math.abs(d)}</i>`:"<i></i>"}</div>`; }).join("")}</div>
       <div class="tiny muted" style="margin-top:4px">Latest check-in ${fmtDate(wLast.d)}${wBase&&wBase!==wLast?`; arrows compare with ${fmtDate(wBase.d)}`:""}.</div>`:`<div class="tiny muted">Move a Life wheel slider to save your first check-in.</div>`}</div>`;
-  return `<div class="tr-grid five">
-    <div class="tr-p"><div class="row between"><b>Salah</b><span class="tiny muted">${weekly?"weekly":"daily"}</span></div>
+  const foot = `<div class="tiny muted" style="margin-top:8px">Averages count only days with data. ${weekly?"Each bar is a week.":"Each bar is a day."} Hover a bar or dot for its value.</div>`;
+  const salahP = `<div class="tr-p"><div class="row between"><b>Salah</b><span class="tiny muted">${weekly?"weekly":"daily"}</span></div>
       <div class="tr-m"><div class="row between small"><span>Prayed</span><span><b>${spAll==null?"\u2013":spAll+"%"}</b> \u00b7 ${fullDays} full day${fullDays===1?"":"s"}</span></div>${tchart(sp,{kind:"bar",zero:true,max:100,fmt:v=>Math.round(v)+"%",color:"var(--accent)"})}</div>
-      <div class="tr-m"><div class="row between small"><span>Missed prayers made up</span><span><b>${qadaN}</b></span></div>${tchart(qp,{kind:"bar",zero:true,h:64,color:"var(--accent2)"})}</div></div>
-    <div class="tr-p"><div class="row between"><b>Body composition</b><span class="tiny muted">${ents.length} check-in${ents.length===1?"":"s"}</span></div>${body}</div>
+      <div class="tr-m"><div class="row between small"><span>Missed prayers made up</span><span><b>${qadaN}</b></span></div>${tchart(qp,{kind:"bar",zero:true,h:64,color:"var(--accent2)"})}</div></div>`;
+  const health = `<div class="tr-p"><div class="row between"><b>Body composition</b><span class="tiny muted">${ents.length} check-in${ents.length===1?"":"s"}</span></div>${body}</div>
     <div class="tr-p"><div class="row between"><b>Sleep</b><span class="tiny muted">${span}</span></div>
       <div class="tr-m"><div class="row between small"><span>Time asleep</span><span>avg <b>${hmH(slAvg)}</b></span></div>${tchart(lab(sl,hmH),{kind:"bar",zero:true,goal:S.settings.sleepGoal,fmt:v=>Math.round(v)+"h",color:"#7a8cff"})}</div>
       <div class="tr-m"><div class="row between small"><span>Sleep score</span><span>avg <b>${scAvg==null?"\u2013":Math.round(scAvg)}</b></span></div>${tchart(lab(sc,v=>Math.round(v)),{kind:"line",h:64,color:"#b58cff"})}</div></div>
     <div class="tr-p"><div class="row between"><b>Nutrition</b><span class="tiny muted">${span} \u00b7 ${logged} of ${n} days logged</span></div>
       <div class="tr-m"><div class="row between small"><span>Calories</span><span>avg <b>${kAvg==null?"\u2013":Math.round(kAvg).toLocaleString()}</b> kcal</span></div>${tchart(lab(kc,v=>Math.round(v).toLocaleString()+" kcal"),{kind:"bar",zero:true,goal:nGoal("kcal"),color:"var(--accent)"})}</div>
       <div class="tr-m"><div class="row between small"><span>Protein</span><span>avg <b>${pAvg==null?"\u2013":Math.round(pAvg)}</b> g</span></div>${tchart(lab(pr,v=>Math.round(v)+" g"),{kind:"line",h:64,goal:nRange("protein")?null:nGoal("protein"),band:nRange("protein"),color:"var(--good)"})}</div></div>
-    ${wheelP}
-  </div><div class="tiny muted" style="margin-top:8px">Averages count only days with data. ${weekly?"Each bar is a week.":"Each bar is a day."} Hover a bar or dot for its value.</div>`;
-},()=>`<div class="seg">${TR_RANGES.map(([k])=>`<button class="${(S.settings.trendRange||"90D")===k?"on":""}" data-a="trRange" data-r="${k}">${k}</button>`).join("")}</div>`);
+`;
+  return {salahP, health, wheelP, foot};
+}
+const trSeg = ()=>`<div class="seg">${TR_RANGES.map(([k])=>`<button class="${(S.settings.trendRange||"90D")===k?"on":""}" data-a="trRange" data-r="${k}">${k}</button>`).join("")}</div>`;
+card("trends","s12","Trends",()=>{ const p=trendParts(); return `<div class="tr-grid">${p.health}</div>${p.foot}`; }, trSeg);
+card("salahTr","s6","Salah trends",()=>{ const p=trendParts(); return `<div class="tr-solo">${p.salahP}</div>${p.foot}`; }, trSeg);
+card("wheelTr","s6","Life wheel trends",()=>{ const p=trendParts(); return `<div class="tr-solo">${p.wheelP}</div>${p.foot}`; }, trSeg);
 
 /* ================================================================ Tabs: Health and Money
    Two insight pages beside the dashboard. Charts are small SVGs that stretch to their panel; every chart and number
@@ -2334,6 +2350,10 @@ function runCountUps(root){
     show(0); requestAnimationFrame(step);
   });
 }
+// A stat with a plain-English line under it ("what this means right now") and an \u24d8 with the full explanation.
+const kpiX = (label, val, sub, what, tip, extraCls="") => `<div class="kpi ${extraCls}"><div class="lbl">${label}<i class="kxi" data-tip="${esc(tip)}" tabindex="0">i</i></div><div class="kv">${val}</div><div class="tiny muted">${sub||"&nbsp;"}</div>${what?`<div class="kx">${what}</div>`:""}</div>`;
+const explain = (html, label="What this shows") => `<details class="explain"><summary>\u24d8 ${label}</summary><div>${html}</div></details>`;
+const kpiGuide = items => explain(`<dl class="kguide">${items.map(([t,x])=>`<dt>${t}</dt><dd>${x}</dd>`).join("")}</dl>`, "What these numbers mean");
 const kpi = (label, val, sub="", style="") => `<div class="kpi"><div class="lbl">${label}</div><div class="kv" style="${style}">${val}</div><div class="tiny muted">${sub||"&nbsp;"}</div></div>`;
 const panel = (cls, title, body, right="") => `<section class="card ${cls}"><div class="ph"><h2>${title}</h2><div class="r">${right}</div></div>${body}</section>`;
 const legend = items => `<div class="lgd">${items.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>`;
@@ -2594,8 +2614,8 @@ function journalPage(){
       ${jDayPick?`<div class="tiny" style="margin-bottom:8px">Showing ${fmtDate(jDayPick)} \u00b7 <button class="btn sm ghost" data-a="jDay" data-d="${jDayPick}">Show all</button></div>`:""}
       ${list || `<div class="empty">${E.length?"Nothing matches.":"No entries yet. Write your first one above, or put a thought into Clear your head on the Today tab."}</div>`}`,
       `<span class="small muted">${F.length} of ${E.length}</span>`);
-  const wc=cards.find(c=>c.id==="wheel");
-  return kpis + write + (wc?cardHtml(wc,1):"") + side + entries;
+  const wc=cards.find(c=>c.id==="wheel"), wt=cards.find(c=>c.id==="wheelTr");
+  return kpis + write + (wc?cardHtml(wc,1):"") + (wt?cardHtml(wt,2):"") + side + entries;
 }
 // athletedata coach messages (Telegram). Morning check-ins and notes go to "Coach insights"; post-workout ones sit with the session.
 const AD_TG = "https://t.me/athletedata_bot";
@@ -2632,14 +2652,60 @@ function healthPage(mode){
   const R=I.readiness, P=I.pmc, L=I.load, F=I.flag;
   const verdict={go_hard:"Go hard",steady:"Steady",easy:"Easy",rest:"Rest"}[R&&R.verdict]||"\u2013";
   const formTxt=P?(P.tsb>5?"Fresh":P.tsb<-10?"Tired":"Neutral"):"\u2013";
-  const head = `<section class="card s12"><div class="kpis k6">
+  const head0 = `<section class="card s12"><div class="kpis k6">
     <div class="kpi ringk">${ring(R?R.score/100:0,74,9,R?`<tspan class="cu" data-v="${R.score}" data-f="int">${R.score}</tspan>`:"\u2013")}<div><div class="lbl">Readiness</div><b>${verdict}</b><div class="tiny muted">${R&&R.asOf?`from ${fmtDate(R.asOf,{day:"numeric",month:"short"})}`:""}</div></div></div>
     ${kpi("Form (TSB)", P?cu(P.tsb):"\u2013", P?`${formTxt} \u00b7 fitness ${fmt0(P.ctl)}, fatigue ${fmt1(P.atl)}`:"")}
     <div class="kpi"><div class="lbl">Load ratio</div>${L?gauge(L.acwr,.8,1.3,0,2,`<b>${L.acwr}</b> <span class="tiny muted">${L.zone==="sweet_spot"?"sweet spot":esc(String(L.zone||"").replace(/_/g," "))}</span>`):"\u2013"}</div>
     ${kpi("HRV", R&&R.hrv!=null?cu(R.hrv)+"<small> ms</small>":"\u2013", R&&R.hrvBase?`your average ${fmt0(R.hrvBase)} ms`:"")}
     ${kpi("Sleep debt", R&&R.sleepDebt!=null?(R.sleepDebt>=60?`${Math.floor(R.sleepDebt/60)}h ${R.sleepDebt%60}m`:`${R.sleepDebt}m`):"\u2013", "catch-up needed")}
     ${kpi("Load warning", F?cu(F.index)+"<small>/100</small>":"\u2013", F?(F.index>=50?"worth a look":F.index>=25?"keep an eye on it":"nothing unusual"):"")}
-  </div><div class="tiny muted" style="margin-top:8px">From athletedata${I.at?`, ${fmtDate(ymd(new Date(I.at)),{day:"numeric",month:"short"})} ${new Date(I.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`:""}. Readiness, form and load are athletedata's own scores, measured against your own normal.</div></section>`;
+  </div></section>`;
+  const asOf = `From athletedata${I.at?`, ${fmtDate(ymd(new Date(I.at)),{day:"numeric",month:"short"})} ${new Date(I.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`:""}. These are measured against your own normal, not other people's.`;
+  const t0d=today(), lastWith=k=>{ for(const d of lastNDays(10).reverse()) if(g(d)[k]!=null) return d; return null; };
+  // ----- Health: how recovered you are
+  const T={
+    ready:`<b>Readiness (0\u2013100)</b><div>athletedata's daily score for how ready your body is to train. It weighs last night's HRV and resting heart rate against your own normal, your sleep, and how much training you've done lately. The word under the ring is its advice for today: Go hard, Steady, Easy or Rest.</div>`,
+    hrv:`<b>HRV (heart-rate variability)</b><div>The tiny variation in time between heartbeats while you sleep, in milliseconds. A relaxed, recovered body varies more, so higher is better. It's very personal: compare it only with your own average. One low night means little; several low nights in a row are a sign to ease off.</div>`,
+    rhr:`<b>Resting heart rate</b><div>Your lowest steady heart rate, measured overnight. It drops slowly as you get fitter. 3 or more beats above your normal for a few days is an early sign of fatigue, poor sleep, dehydration or getting sick.</div>`,
+    sleep:`<b>Sleep</b><div>How long you slept last night, and Garmin's sleep score (0\u2013100), which rates how long, how deep (deep and REM sleep) and how restless it was. 80+ is good, 60\u201379 fair, under 60 poor.</div>`,
+    debt:`<b>Sleep debt</b><div>How much sleep you're short of what you need, added up over recent nights (from athletedata). It shrinks when you sleep longer than you need. Your sleep goal in Me is ${S.settings.sleepGoal||8} h.</div>`,
+    bb:`<b>Body Battery (0\u2013100)</b><div>Garmin's estimate of your energy reserve. It charges while you rest and sleep, and drains with stress and activity. Shown as today's highest (usually when you wake) and lowest so far.</div>`,
+    form:`<b>Form (TSB, training stress balance)</b><div>Fitness minus fatigue. It goes negative while you're training hard, which is normal; positive means you're rested. Roughly: above +5 fresh, \u221210 to +5 productive training, \u221230 to \u221210 tired, below \u221230 overdoing it.</div>`,
+    ctl:`<b>Fitness (CTL, chronic training load)</b><div>Your average daily training load over the last 42 days: how much training your body is used to. It builds slowly; a safe climb is about 3\u20136 points a week. It measures how much you train, not how fast you are.</div>`,
+    atl:`<b>Fatigue (ATL, acute training load)</b><div>Your average daily training load over the last 7 days. It jumps after hard days and drops quickly when you rest. Fitness minus fatigue is your form.</div>`,
+    acwr:`<b>Load ratio (acute:chronic workload ratio)</b><div>Your last 7 days of training load divided by your usual load over the last 28 days. 1.0 means this week matches your normal. 0.8\u20131.3 is the "sweet spot" where fitness builds safely. Under 0.8 you're doing less than usual (fine for a recovery week, but fitness fades if it stays low). Over 1.5 you've ramped up fast, which is when injuries tend to happen.</div>`,
+    flag:`<b>Load warning (0\u2013100)</b><div>athletedata's flag for risky training patterns: sudden spikes in load, too many hard days back to back, or training that's the same day after day${L&&L.monotony!=null?` (your monotony this week: ${L.monotony}; above 2 is very samey)`:""}. Under 25 nothing unusual, 25\u201350 keep an eye on it, 50+ worth easing off.</div>`,
+    load:`<b>Training load</b><div>Garmin gives every session a load score from how long and how hard (by heart rate) it was. A 30-minute easy run might be 40\u201360; a hard interval session 100+. These are added up for the week.</div>`,
+  };
+  const hrvV=R&&R.hrv, hrvB=R&&R.hrvBase, hrvP=hrvV!=null&&hrvB?Math.round((hrvV-hrvB)/hrvB*100):null;
+  const rd=lastWith("restingHR"), rhrV=rd?g(rd).restingHR:null, rhrB=avgN(lastNDays(30).map(d=>g(d).restingHR)), rhrD=rhrV!=null&&rhrB!=null?rhrV-Math.round(rhrB):null;
+  const sd=lastWith("sleepSec"), slH=sd?g(sd).sleepSec/3600:null, slS=sd?g(sd).sleepScore:null;
+  const bd=(g(t0d).bbHigh!=null)?t0d:lastWith("bbHigh"), bbH=bd?g(bd).bbHigh:null, bbL=bd?g(bd).bbLow:null;
+  const debt=R&&R.sleepDebt;
+  const healthHead = `<section class="card s12"><div class="kpis k6">
+    <div class="kpi ringk">${ring(R?R.score/100:0,74,9,R?`<tspan class="cu" data-v="${R.score}" data-f="int">${R.score}</tspan>`:"\u2013")}<div><div class="lbl">Readiness<i class="kxi" data-tip="${esc(T.ready)}" tabindex="0">i</i></div><b>${verdict}</b><div class="tiny muted">${R&&R.asOf?`from ${fmtDate(R.asOf,{day:"numeric",month:"short"})}`:""}</div>
+      ${R?`<div class="kx">${({go_hard:"Recovered well: a good day for a hard session.",steady:"A normal day: train as planned, nothing extreme.",easy:"Still recovering: keep it easy or short.",rest:"Take a rest day or just light movement."})[R.verdict]||""}</div>`:""}</div></div>
+    ${kpiX("HRV", hrvV!=null?cu(hrvV)+"<small> ms</small>":"\u2013", hrvB?`your average ${fmt0(hrvB)} ms`:"", hrvP==null?"":hrvP>5?`${hrvP}% above your normal: you've recovered well.`:hrvP<-5?`${-hrvP}% below your normal: stress, short sleep or hard training can do this.`:"Right on your normal.", T.hrv)}
+    ${kpiX("Resting HR", rhrV!=null?cu(rhrV)+"<small> bpm</small>":"\u2013", rhrB!=null?`your 30-day average ${fmt0(rhrB)}`:"", rhrD==null?"":rhrD>=3?`${rhrD} beats above normal: could be fatigue, poor sleep or a bug coming.`:rhrD<=-2?"Below your normal: a good sign.":"Right on your normal.", T.rhr)}
+    ${kpiX("Sleep", slH!=null?`${Math.floor(slH)}h ${pad(Math.round(slH%1*60))}m`:"\u2013", slS!=null?`score ${slS}${sd!==t0d?` \u00b7 ${fmtDate(sd,{day:"numeric",month:"short"})}`:""}`:"", slS==null?"":slS>=80?"A good night: long and deep enough.":slS>=60?"Fair: OK, but not fully restoring.":"Short or broken: expect less energy today.", T.sleep)}
+    ${kpiX("Sleep debt", debt!=null?(debt>=60?`${Math.floor(debt/60)}h ${debt%60}m`:`${debt}m`):"\u2013", "short of what you need", debt==null?"":debt<30?"You're caught up.":debt<120?"A small debt: one earlier night clears it.":"A big debt: a few earlier nights will help recovery and mood.", T.debt)}
+    ${kpiX("Body Battery", bbH!=null?cu(bbH)+"<small>/100</small>":"\u2013", bbH!=null?`high today \u00b7 low ${bbL??"\u2013"}${bd!==t0d?` \u00b7 ${fmtDate(bd,{day:"numeric",month:"short"})}`:""}`:"", bbH==null?"":bbH>=75?"You woke well charged.":bbH>=50?"Moderately charged.":"Low charge: go easy today.", T.bb)}
+  </div>${kpiGuide([["Readiness",T.ready],["HRV",T.hrv],["Resting heart rate",T.rhr],["Sleep",T.sleep],["Sleep debt",T.debt],["Body Battery",T.bb]].map(([a,b])=>[a,b.replace(/^<b>.*?<\/b>/,"")]))}
+    <div class="tiny muted" style="margin-top:6px">${asOf}</div></section>`;
+  // ----- Training: how much you've been training
+  const monT=monday(new Date()), Aa=(G.activities||[]), wkN=(s,e)=>Aa.filter(x=>x.date>=ymd(s)&&x.date<ymd(e)).length, wkL=(s,e)=>sumN(lastNDays(400).filter(d=>d>=ymd(s)&&d<ymd(e)).map(d=>g(d).load));
+  const nT=wkN(monT,addDays(monT,7)), nL=wkN(addDays(monT,-7),monT), ldT=wkL(monT,addDays(monT,7)), ldL=wkL(addDays(monT,-7),monT);
+  const tsb=P&&P.tsb, acwr=L&&L.acwr;
+  const trainHead = `<section class="card s12"><div class="kpis k6">
+    ${kpiX("Form (TSB)", P?cu(tsb):"\u2013", P?formTxt:"", tsb==null?"":tsb>5?"Fresh: a good time for a race, a test or a hard session.":tsb>=-10?"Normal training: fitness is building without too much fatigue.":tsb>=-30?"Carrying fatigue from recent training: plan an easier day soon.":"Very tired: rest, or you risk overdoing it.", T.form)}
+    ${kpiX("Fitness (CTL)", P?cu(P.ctl):"\u2013", P&&P.ramp!=null?`${P.ramp>0?"+":""}${fmt1(P.ramp)} a week`:"42-day load", P?(P.hold?`About ${fmt0(P.hold)} load a week keeps it where it is.`:""):"", T.ctl)}
+    ${kpiX("Fatigue (ATL)", P?cu(P.atl):"\u2013", "7-day load", P?(P.atl>P.ctl+10?"Higher than your fitness: you've trained hard lately.":P.atl<P.ctl-5?"Below your fitness: an easier spell, so you should feel fresh.":"In line with your fitness."):"", T.atl)}
+    <div class="kpi"><div class="lbl">Load ratio<i class="kxi" data-tip="${esc(T.acwr)}" tabindex="0">i</i></div>${L?gauge(acwr,.8,1.3,0,2,`<b>${acwr}</b> <span class="tiny muted">${L.zone==="sweet_spot"?"sweet spot":esc(String(L.zone||"").replace(/_/g," "))}</span>`):"\u2013"}
+      ${L?`<div class="kx">${acwr<.8?`Under 0.8: you've done less than usual this week. Fine for a recovery week; if it stays low, fitness slowly drops.`:acwr<=1.3?"In the sweet spot: training about as much as you're used to.":acwr<=1.5?"Above usual: you've stepped up, so watch for soreness.":"A big jump over your usual load: injury risk is higher. Ease off for a few days."}</div>`:""}</div>
+    ${kpiX("Load warning", F?cu(F.index)+"<small>/100</small>":"\u2013", F?(F.index>=50?"worth a look":F.index>=25?"keep an eye on it":"nothing unusual"):"", F?(F.index>=50?"Your recent pattern looks risky: add an easy or rest day.":F.index>=25?"Some unusual load: don't add extra hard days.":"No risky spikes or patterns in your training."):"", T.flag)}
+    ${kpiX("This week", cu(nT)+`<small> session${nT===1?"":"s"}</small>`, `load ${fmt0(ldT)} \u00b7 last week ${nL} sessions, ${fmt0(ldL)}`, ldL?(ldT>=ldL?"Already at or past last week's load.":`${Math.round(ldT/ldL*100)}% of last week's load so far.`):"", T.load)}
+  </div>${kpiGuide([["Form",T.form],["Fitness",T.ctl],["Fatigue",T.atl],["Load ratio",T.acwr],["Load warning",T.flag],["Training load",T.load]].map(([a,b])=>[a,b.replace(/^<b>.*?<\/b>/,"")]))}
+    <div class="tiny muted" style="margin-top:6px">${asOf}</div></section>`;
   // Fitness / fatigue / form
   const pm=pmcSeries().filter(p=>p.d>=days[0]), pmX=i=>(i+.5)/Math.max(1,pm.length);
   const pmc = panel("s12","Fitness, fatigue and form", pm.length ? xc({h:190,
@@ -2651,6 +2717,7 @@ function healthPage(mode){
       xl:[[0,fmtDate(pm[0].d,{day:"numeric",month:"short"})],[1,fmtDate(pm[pm.length-1].d,{day:"numeric",month:"short"})]]})
       + `<div class="row between" style="flex-wrap:wrap;gap:8px;margin-top:6px">${legend([["#4fa3e0","Fitness (42-day load)"],["#e86aa6","Fatigue (7-day load)"],["#5fbf6a","Form"],["var(--faint)","Daily load"]])}
         <span class="tiny muted">${P&&P.hold?`About ${P.hold} load a week holds your fitness where it is.`:""}</span></div>`
+      + explain(`<p><b>Blue (fitness)</b> is your 42-day average load: what your body is used to. <b>Pink (fatigue)</b> is your 7-day average: what you've done lately. <b>Green (form)</b> is fitness minus fatigue; below zero while you're building, above zero when you're rested. The grey bars are each day's training load.</p><p>A healthy build looks like blue rising slowly while green stays between about \u221210 and \u221230. Before a race you'd cut back so green climbs above zero.</p>`)
     : `<div class="empty">Training load appears after the next sync.</div>`);
   // This week vs last
   const mon=monday(new Date()), A=(G.activities||[]), wk=(s,e)=>{ const a=A.filter(x=>x.date>=ymd(s)&&x.date<ymd(e)), ld=sumN(lastNDays(400).filter(d=>d>=ymd(s)&&d<ymd(e)).map(d=>g(d).load));
@@ -2659,7 +2726,8 @@ function healthPage(mode){
   const dl=(a,b,f=fmt0,u="")=>{ const d=b?((a-b)/b*100):null; return `<div class="wv"><b>${a==null?"\u2013":f(a)+u}</b><span class="tiny muted">was ${b==null?"\u2013":f(b)+u}</span>${d!=null&&isFinite(d)?`<span class="tiny ${d>=0?"up":"dn"}">${d>=0?"\u25b2":"\u25bc"} ${Math.abs(Math.round(d))}%</span>`:""}</div>`; };
   const week = panel("s6","This week vs last",`<div class="wvs"><div><span class="lbl">Sessions</span>${dl(tw.n,lw.n)}</div><div><span class="lbl">Time</span>${dl(tw.h,lw.h,fmt1,"h")}</div>
     <div><span class="lbl">Load</span>${dl(tw.load,lw.load)}</div><div><span class="lbl">Distance</span>${dl(tw.km,lw.km,fmt1," km")}</div><div><span class="lbl">Avg HR</span>${dl(tw.hr,lw.hr,fmt0," bpm")}</div></div>
-    <div class="tiny muted" style="margin-top:6px">This week so far (from Monday) against all of last week.</div>`);
+    <div class="tiny muted" style="margin-top:6px">This week so far (from Monday) against all of last week.</div>`
+    + explain(`<p><b>Sessions</b> and <b>time</b> count every Garmin activity. <b>Load</b> is Garmin's training load (how long \u00d7 how hard by heart rate), added up. <b>Avg HR</b> is the average heart rate across those sessions; a lower number at the same kind of training means it's getting easier for you.</p>`));
   // Weekly volume by sport
   const nW=Math.max(4,Math.round(n/7)), weeks=Array.from({length:nW},(_,i)=>addDays(mon,-7*(nW-1-i)));
   const isRun=x=>/RUN/i.test(String(x.type||""));
@@ -2667,18 +2735,22 @@ function healthPage(mode){
     return {x:(i+.5)/nW, parts:[{v:r,color:"#4fa3e0",t:`Week of ${fmtDate(ymd(w),{day:"numeric",month:"short"})} \u00b7 run ${fmt1(r)}h`},{v:o,color:"#c9a227",t:`Week of ${fmtDate(ymd(w),{day:"numeric",month:"short"})} \u00b7 gym/other ${fmt1(o)}h`}]}; });
   const volP = panel("s6","Training time by week", xc({h:150,left:axisOf(vol.map(v=>sumN(v.parts.map(p=>p.v))),{zero:true,fmt:v=>fmt1(v)+"h"}),series:[{type:"stack",pts:vol,w:.62}],
     xl:[[vol[0].x,fmtDate(ymd(weeks[0]),{day:"numeric",month:"short"})],[vol[vol.length-1].x,"this wk"]]}) + legend([["#4fa3e0","Run"],["#c9a227","Gym / other"]]) +
-    (L&&L.split?`<div class="tiny muted" style="margin-top:4px">Load split: ${Object.entries(L.split).map(([k,v])=>`${esc(k)} ${Math.round(v*100)}%`).join(" \u00b7 ")}</div>`:""));
+    (L&&L.split?`<div class="tiny muted" style="margin-top:4px">Load split: ${Object.entries(L.split).map(([k,v])=>`${esc(k)} ${Math.round(v*100)}%`).join(" \u00b7 ")}</div>`:"")
+    + explain(`<p>Hours of training each week: blue is running, gold is gym and everything else. <b>Load split</b> is the share of your training load that came from each sport over the last month. For a 5K plan, steady weekly running time matters more than any single big week.</p>`));
   // Zones
   const Z=I.zones, zo=Z&&Z.overall;
   const zbar=(e,m,h)=>`<div class="zb"><i style="width:${e}%;background:#5fbf6a"></i><i style="width:${m}%;background:#f2b84b"></i><i style="width:${h}%;background:#e0503c"></i></div>`;
   const zones = panel("s4","Running intensity", zo ? `${zbar(zo.easy_pct,zo.moderate_pct,zo.hard_pct)}
     <div class="row between small" style="margin-top:6px"><span>Easy <b>${zo.easy_pct}%</b></span><span>Moderate <b>${zo.moderate_pct}%</b></span><span>Hard <b>${zo.hard_pct}%</b></span></div>
     <div class="tiny muted" style="margin:10px 0 4px">BY WEEK</div>${(Z.weekly||[]).map(w=>`<div class="zw"><span class="tiny muted">${fmtDate(w.week,{day:"numeric",month:"short"})}</span>${zbar(w.easy,w.moderate,w.hard)}<span class="tiny muted">${w.hours}h</span></div>`).join("")}
-    <div class="tiny muted" style="margin-top:6px">Last 12 weeks of runs, by heart-rate zone. Easy = Z1-2, moderate = Z3, hard = Z4+.</div>` : `<div class="empty">Appears after the next sync.</div>`);
+    <div class="kx" style="margin-top:8px">${zo.easy_pct>=75?`${zo.easy_pct}% easy: mostly easy, which is how most plans want it.`:zo.easy_pct>=60?`${zo.easy_pct}% easy: a bit more moderate and hard running than ideal. Slow your easy runs down.`:`Only ${zo.easy_pct}% easy: most of your running is moderate or hard. Slowing most runs down builds endurance with less fatigue.`}</div>
+    <div class="tiny muted" style="margin-top:6px">Last 12 weeks of runs, by heart-rate zone. Easy = Z1-2, moderate = Z3, hard = Z4+.</div>`
+    + explain(`<p>How your running time splits across heart-rate zones. <b>Easy</b> (zones 1\u20132) is a pace where you could talk in full sentences; <b>moderate</b> (zone 3) is comfortably hard; <b>hard</b> (zones 4\u20135) is where you can only say a few words.</p><p>The usual guide is about <b>80% easy and 20% moderate or hard</b>. Easy running builds your aerobic engine with little fatigue, which makes the hard sessions count. Run-walk sessions can push heart rate into moderate even at a slow pace; that's normal early in a plan.</p>`) : `<div class="empty">Appears after the next sync.</div>`);
   // Race estimates
   const RC=I.race, tfmt=s=>{ s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`; };
   const race = panel("s4","Race estimates", RC ? `<div class="races">${[["5k","5K"],["10k","10K"],["half","Half"],["marathon","Marathon"]].filter(([k])=>RC[k]).map(([k,l])=>`<div><span class="lbl">${l}</span><b>${esc(RC[k].centre||"")}</b><span class="tiny muted">${tfmt(RC[k].low)}\u2013${tfmt(RC[k].high)}</span><span class="tiny muted">${esc(RC[k].pace||"")}</span></div>`).join("")}</div>
-    <div class="tiny muted" style="margin-top:8px">From your recent runs' threshold pace. A real race time beats these.</div>` : `<div class="empty">Appears after the next sync.</div>`);
+    <div class="tiny muted" style="margin-top:8px">From your recent runs' threshold pace. A real race time beats these.</div>`
+    + explain(`<p>The finish time you'd likely run if you raced today, worked out from your <b>threshold pace</b> (the hardest pace you could hold for about an hour) as seen in your recent runs. The small range is how sure the estimate is. They get more accurate after a few faster or longer runs, and a real race result beats them.</p>`) : `<div class="empty">Appears after the next sync.</div>`);
   // Efficiency and pace
   const runs=A.filter(isRun).filter(x=>x.distanceKm>0.5&&x.date>=days[0]).sort((a,b)=>a.date.localeCompare(b.date));
   const EF=(I.efficiency||[]).filter(x=>x.date>=days[0]);
@@ -2689,7 +2761,9 @@ function healthPage(mode){
   const effP = panel("s4","Pace and efficiency", runs.length ? xc({h:130,left:pAxUp, right:EF.length?axisOf(EF.map(e=>e.ef),{fmt:v=>v.toFixed(2)}):null,
       series:[{type:"line",pts:pace,color:"#4fa3e0"}].concat(EF.length?[{type:"line",axis:"r",pts:EF.map(e=>({x:tx(e.date),v:e.ef,t:`${fmtDate(e.date)} \u00b7 efficiency ${e.ef} at ${e.hr} bpm`})),color:"#5fbf6a",dash:true}]:[]),
       xl:[[0,fmtDate(days[0],{day:"numeric",month:"short"})],[1,"today"]]}) + legend([["#4fa3e0","Pace (higher is faster)"],["#5fbf6a","Efficiency (higher is better)"]])
-      + `<div class="tiny muted" style="margin-top:4px">Efficiency is speed per heartbeat: it rises as your aerobic fitness improves.</div>` : `<div class="empty">No runs in this range.</div>`);
+      + (EF.length>1?`<div class="kx" style="margin-top:6px">${(()=>{ const a=EF[0].ef, b=EF[EF.length-1].ef, ch=Math.round((b-a)/a*100); return ch>=3?`Efficiency is up ${ch}% since ${fmtDate(EF[0].date,{day:"numeric",month:"short"})}: you're covering ground for fewer heartbeats.`:ch<=-3?`Efficiency is down ${-ch}% since ${fmtDate(EF[0].date,{day:"numeric",month:"short"})}: often heat, tiredness or more walking, not lost fitness.`:"Efficiency is about steady over this range."; })()}</div>`:"")
+      + `<div class="tiny muted" style="margin-top:4px">Efficiency is speed per heartbeat: it rises as your aerobic fitness improves.</div>`
+      + explain(`<p><b>Blue</b> is the average pace of each run (higher on the chart is faster). <b>Green dashed</b> is efficiency: how fast you move for each heartbeat (speed \u00f7 heart rate). If you run the same pace at a lower heart rate, efficiency goes up, which means your aerobic fitness is improving, even when your pace hasn't changed.</p><p>Heat, hills, tiredness and run-walk intervals all lower both lines, so compare runs of the same kind.</p>`) : `<div class="empty">No runs in this range.</div>`);
   // Recovery minis
   const ser=(k,f=v=>v)=>days.map((d,i)=>({x:xs(i), v:g(d)[k]!=null?f(g(d)[k]):null}));
   const hrv=ser("hrvNight"), hrv7=days.map((d,i)=>({x:xs(i), v:avgN(lastNDays(400).filter(k=>k<=d&&k>ymd(addDays(fromYmd(d),-7))).map(k=>g(k).hrvNight))}));
@@ -2698,7 +2772,7 @@ function healthPage(mode){
   const rhr=ser("restingHR"); rhr.forEach((p,i)=>p.t=`${fmtDate(days[i])} \u00b7 ${p.v??"\u2013"} bpm`);
   const st=ser("steps"); st.forEach((p,i)=>p.t=`${fmtDate(days[i])} \u00b7 ${p.v!=null?fmt0(p.v):"\u2013"} steps`);
   const mini=(t,sub,body)=>`<div class="mini"><div class="row between small"><b>${t}</b><span class="muted">${sub}</span></div>${body}</div>`;
-  const rec = panel("s12","Recovery",`<div class="minis">
+  const rec = panel("s12","Recovery",explain(`<p><b>HRV</b>: purple dots are each night, the dashed line is your 7-day average, the flat line your normal. <b>Sleep</b>: bars are hours asleep, the gold line the sleep score. <b>Resting heart rate</b>: lower is better; watch for rises. <b>Steps</b>: daily steps against your goal.</p>`)+`<div class="minis">
     ${mini("HRV",`avg ${avgN(hrv.map(p=>p.v))!=null?fmt0(avgN(hrv.map(p=>p.v))):"\u2013"} ms`, xc({h:110,left:axisOf(hrv.map(p=>p.v),{fmt:v=>fmt0(v)}),series:[{type:"line",pts:hrv,color:"#b58cff",dots:true},{type:"line",pts:hrv7,color:"#b58cff",dots:false,dash:true,sw:1.4}],refs:R&&R.hrvBase?[{v:R.hrvBase,label:`your average ${R.hrvBase} ms`}]:[],xl}))}
     ${mini("Sleep",`avg ${avgN(sl.map(p=>p.v))!=null?hm(avgN(sl.map(p=>p.v))*3600):"\u2013"}`, xc({h:110,left:axisOf(sl.map(p=>p.v),{zero:true,fmt:v=>fmt0(v)+"h"}),right:axisOf(ss.map(p=>p.v),{fmt:v=>fmt0(v)}),series:[{type:"bar",pts:sl,color:"#7a8cff",w:.6},{type:"line",axis:"r",pts:ss,color:"#f2b84b",dots:days.length<=60}],refs:[{v:S.settings.sleepGoal,label:"sleep goal"}],xl}))}
     ${mini("Resting heart rate",`avg ${avgN(rhr.map(p=>p.v))!=null?fmt0(avgN(rhr.map(p=>p.v))):"\u2013"} bpm`, xc({h:110,left:axisOf(rhr.map(p=>p.v),{fmt:v=>fmt0(v)}),series:[{type:"line",pts:rhr,color:"#e86aa6"}],xl}))}
@@ -2734,8 +2808,8 @@ function healthPage(mode){
   const cn=connections();
   const conn = panel("s12","How your numbers connect",`<div class="conns">${cn.map(c=>`<div class="conn ${c.weak?"weak":c.good?"pos":"neg"}"><div class="ci">${c.icon}</div><div><b>${esc(c.title)}</b><p>${c.text}</p>${c.n?`<span class="tiny muted">${c.n}</span>`:""}</div></div>`).join("")}</div>
     <div class="tiny muted" style="margin-top:8px">Worked out from all your history, not just this range. These are patterns in your own data, not proof of cause, and they firm up as more days come in.</div>`);
-  if(mode==="training") return {head, body: coachPanels() + pmc + week + volP + zones + race + effP};
-  return head + rec + sleepT + bbP + nut + conn;
+  if(mode==="training") return {head: trainHead, body: coachPanels() + pmc + week + volP + zones + race + effP};
+  return {head: healthHead, body: rec + sleepT + bbP + nut + conn};
 }
 function tabsRight(){ return (VIEW==="health"||VIEW==="training") ? `<div class="seg">${H_RANGES.map(([k])=>`<button class="${(S.settings.hRange||"12W")===k?"on":""}" data-a="hRange" data-r="${k}">${k}</button>`).join("")}</div>` : ""; }
 
@@ -3616,7 +3690,7 @@ const SEC_ICONS = {
 };
 const SECTIONS = [
   {id:"today", label:"Today", sub:"Your day at a glance", cards:["brief","game","today","dump","journal","check","list","week","habits","finance","salah"]},
-  {id:"faith", label:"Faith", sub:"Prayer, Quran and daily reminders", cards:["salah","quran"], page:()=>faithPage(), cardsFirst:true},
+  {id:"faith", label:"Faith", sub:"Prayer, Quran and daily reminders", cards:["salah","quran","salahTr"], page:()=>faithPage(), cardsFirst:true},
   {id:"health", label:"Health", sub:"Body, sleep, recovery and food", cards:["garmin","body","food","trends"], page:()=>healthPage("health")},
   {id:"training", label:"Training", sub:"Gym program, runs and Garmin Coach", cards:["workout"], page:()=>trainingPage(), cardsFirst:true},
   {id:"money", label:"Money", sub:"Budget, bills and bank balance", cards:["finance"], page:()=>moneyPage()},
