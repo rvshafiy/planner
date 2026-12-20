@@ -494,6 +494,11 @@ details.explain p{margin:0 0 6px}details.explain p:last-child{margin:0}
 .hw.new{animation:hwIn .6s calc(var(--d,0) * 70ms) cubic-bezier(.3,1.5,.5,1) both}
 @keyframes hwIn{from{opacity:0;transform:translateY(8px) scale(.8)}}
 .hwe{font-size:calc(12.5px * var(--fs,1));color:rgba(255,255,255,.78)}
+.remnx{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card,#fff));color:var(--text);font:800 16px/1 -apple-system,sans-serif;cursor:pointer;display:inline-grid;place-items:center;padding:0;transition:transform .35s,background .2s}
+.remnx:hover{background:color-mix(in srgb,var(--accent) 28%,transparent)}.remnx:active{transform:rotate(180deg)}
+.hwh .remnx{align-self:center;margin-left:auto;width:24px;height:24px;font-size:13px;color:#ffd79a;border-color:rgba(255,215,154,.5);background:rgba(255,215,154,.1)}.hwh .rsrc{margin-left:0}
+.bspirit{position:relative}.bspirit .remnx{position:absolute;top:9px;right:9px}.bspirit .q{padding-right:30px}.bspirit .src{display:block;font-size:calc(11px * var(--fs,1));color:var(--muted);margin-top:6px}
+.remin{animation:remIn .45s ease both}@keyframes remIn{from{opacity:0;transform:translateY(5px)}}
 .hwb{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.14);font-size:calc(11.5px * var(--fs,1));color:rgba(255,255,255,.75)}
 .hwb>span:first-child{white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;font-size:.85em;font-weight:700;color:rgba(255,255,255,.6)}
 .hwb i{font-style:normal;font-size:1.35em;filter:drop-shadow(0 0 8px rgba(255,215,154,.6));animation:hwIn .6s both}
@@ -1998,10 +2003,9 @@ function healthNote(){
     <div class="hq c2">${esc(whyPick(3))}</div>${n>1?`<div class="hft">Day ${fmt0(n)} of the journey \u00b7 since ${fmtDate(first,{day:"numeric",month:"short",year:"numeric"})}</div>`:""}`;
 }
 function faithNote(){
-  const sp=BRIEF&&BRIEF.data&&BRIEF.data.spirit;
-  if(!sp) return `<div class="hwh"><b>Today's reminder</b></div><div class="hwe">The morning brief adds a Quran or hadith reminder here each day.</div>`;
-  return `<div class="hwh"><b>Today's reminder</b><span>from your morning brief</span></div>
-    <div class="hq"${sp.note?` data-tip="${esc(`<div>${esc(sp.note)}</div>`)}"`:""}>\u201c${esc(sp.quote)}\u201d</div><div class="hqc">\u2014 ${esc(sp.ref)}</div>${sp.note?`<div class="hnote">${esc(sp.note)}</div>`:""}`;
+  const sp=remNow(), a=REM&&REM.fresh?" remin":"";
+  return `<div class="hwh"><b>Today's reminder</b><span class="rsrc">${remSrc(sp)}</span>${remBtn}</div>
+    <div class="hq${a}"${sp.note?` data-tip="${esc(`<div>${esc(sp.note)}</div>`)}"`:""}>\u201c${esc(sp.quote)}\u201d</div><div class="hqc${a}">\u2014 ${esc(sp.ref)}</div>${sp.note?`<div class="hnote${a}">${esc(sp.note)}</div>`:""}`;
 }
 let winsSeen=null;
 function heroWins(){
@@ -2816,6 +2820,86 @@ function healthPage(mode){
 function tabsRight(){ return (VIEW==="health"||VIEW==="training") ? `<div class="seg">${H_RANGES.map(([k])=>`<button class="${(S.settings.hRange||"12W")===k?"on":""}" data-a="hRange" data-r="${k}">${k}</button>`).join("")}</div>` : ""; }
 
 
+// Religious reminders: the morning brief's pick first, then \u21bb shows another from this collection.
+// [words, source, a line on living it]. Quran meanings in plain English; hadith from the major collections.
+const REMINDERS = [
+  ["Indeed, with hardship comes ease.","Quran 94:6","Whatever is heavy today has ease already written beside it."],
+  ["Allah does not burden a soul beyond what it can bear.","Quran 2:286","You were given today because you can carry it."],
+  ["So remember Me, and I will remember you.","Quran 2:152","A minute of dhikr between tasks is never wasted."],
+  ["Seek help through patience and prayer.","Quran 2:45","When the day gets tight, the next prayer is your reset."],
+  ["Do not despair of the mercy of Allah.","Quran 39:53","A missed day is not a lost path. Turn back and start again."],
+  ["Surely in the remembrance of Allah do hearts find rest.","Quran 13:28","If your mind is racing, slow down with remembrance before anything else."],
+  ["He is with you wherever you are.","Quran 57:4","At the desk, on the run, in the queue: you are never alone in it."],
+  ["Allah does not change the condition of a people until they change what is in themselves.","Quran 13:11","The change you want starts with one habit you own today."],
+  ["Whoever puts their trust in Allah, He is sufficient for them.","Quran 65:3","Do your part fully, then let the outcome go."],
+  ["Indeed, Allah is with the patient.","Quran 2:153","Patience is not waiting idle. It is staying steady while you work."],
+  ["Call upon Me; I will respond to you.","Quran 40:60","Ask for what you need today, small things included."],
+  ["If you are grateful, I will surely give you more.","Quran 14:7","Name three things you are thankful for before you sleep."],
+  ["When My servants ask you about Me, I am near.","Quran 2:186","Your du'a does not need the perfect words. Just ask."],
+  ["My Lord, increase me in knowledge.","Quran 20:114","Read one page today, of Quran or of something that grows you."],
+  ["Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.","Quran 2:201","A du'a for every plan on this page: good here, and good after."],
+  ["Repel evil with what is better.","Quran 41:34","Answer a sharp word with a kind one and watch it soften."],
+  ["Man will have nothing except what he strives for.","Quran 53:39","Effort is yours to give; results are Allah's to give."],
+  ["Allah loves those who do good.","Quran 2:195","Do one quiet good deed today that no one sees."],
+  ["Be patient, for Allah does not let the reward of those who do good be lost.","Quran 11:115","Nothing done well for His sake goes to waste, even unseen."],
+  ["Eat and drink, but do not waste. He does not love the wasteful.","Quran 7:31","Balance on the plate and in the wallet are the same lesson."],
+  ["Establish prayer. Prayer keeps one away from indecency and wrongdoing.","Quran 29:45","Guard the prayer and it guards the rest of your day."],
+  ["Speak to people with good words.","Quran 2:83","Choose the kinder way to say the true thing."],
+  ["Which of the favours of your Lord will you deny?","Quran 55:13","Your breath, your health, this morning: count them."],
+  ["The most noble of you in the sight of Allah is the most mindful of Him.","Quran 49:13","Status is measured by taqwa, not by titles or numbers."],
+  ["Every soul will taste death.","Quran 3:185","Live today the way you would want it to be remembered."],
+  ["Do not walk on the earth with arrogance.","Quran 17:37","Every win is a gift. Carry it with humility."],
+  ["Hold firmly to the rope of Allah all together, and do not be divided.","Quran 3:103","Reach out to family or a friend today and keep the bond."],
+  ["Truly my prayer, my sacrifice, my life and my death are for Allah, Lord of the worlds.","Quran 6:162","Set an intention for the work ahead so it counts as worship."],
+  ["Actions are judged by their intentions.","Bukhari & Muslim","Before you start, ask why. The same act weighs more with the right intention."],
+  ["The most beloved deeds to Allah are the most consistent, even if small.","Bukhari & Muslim","Small and daily beats big and rare, in prayer and in training."],
+  ["The strong believer is better and more beloved to Allah than the weak believer, and there is good in both.","Muslim","Train the body and the will. Strength is part of faith."],
+  ["None of you truly believes until he loves for his brother what he loves for himself.","Bukhari & Muslim","Wish someone else the good you are working for."],
+  ["Whoever believes in Allah and the Last Day, let him say what is good or stay silent.","Bukhari & Muslim","If the words won't help, keep them."],
+  ["The strong one is not the one who overpowers others, but the one who controls himself when angry.","Bukhari & Muslim","Anger is a rep. Hold it and you get stronger."],
+  ["Take advantage of five before five: youth before old age, health before sickness, wealth before poverty, free time before busyness, and life before death.","Al-Hakim","The healthy, free hours you have today are the capital. Spend them well."],
+  ["There are two blessings many people lose out on: health and free time.","Bukhari","Protect a block of time today for what matters most."],
+  ["Smiling in the face of your brother is charity.","Tirmidhi","Charity can be as light as a smile."],
+  ["Allah does not look at your appearance or your wealth, but at your hearts and your deeds.","Muslim","Work on what He looks at."],
+  ["Be in this world as if you were a stranger or a traveller.","Bukhari","Hold the world in your hand, not in your heart."],
+  ["Richness is not having many possessions; true richness is the richness of the soul.","Bukhari & Muslim","Contentment is the wealth no budget can buy."],
+  ["Charity does not decrease wealth.","Muslim","Give something today, however small, and trust the maths of Allah."],
+  ["Make things easy and do not make them hard; give good news and do not drive people away.","Bukhari & Muslim","Be the easy one to work with today."],
+  ["The best of you are those who learn the Quran and teach it.","Bukhari","Learn one verse today, and share it with someone."],
+  ["Tie your camel, then put your trust in Allah.","Tirmidhi","Plan, prepare, then rely on Him."],
+  ["Part of a person's good Islam is leaving what does not concern him.","Tirmidhi","Close the tab that isn't yours to worry about."],
+  ["The two rak'ahs before Fajr are better than the world and all it contains.","Muslim","Tomorrow's sunnah before Fajr is worth more than anything on this page."],
+  ["Whoever takes a path in search of knowledge, Allah makes easy for him a path to Paradise.","Muslim","Your learning is part of your worship."],
+  ["Allah is beautiful and loves beauty.","Muslim","Do your work with care. Excellence is a form of worship."],
+  ["Be mindful of Allah and He will protect you.","Tirmidhi","Guard His limits today, and He guards you."],
+  ["How wonderful is the affair of the believer: all of it is good for him.","Muslim","In ease, be thankful. In hardship, be patient. Both are good."],
+  ["The son of Adam fills no vessel worse than his stomach.","Tirmidhi","A third for food, a third for drink, a third for breath."],
+  ["The first thing a servant will be asked about on the Day of Judgement is the prayer.","Tirmidhi","Put salah first on the list, and the rest follows."],
+  ["Purity is half of faith.","Muslim","Fresh wudu, a clean space, a clear mind."],
+  ["Fear Allah wherever you are, follow a bad deed with a good one to wipe it out, and treat people with good character.","Tirmidhi","Slipped up? Answer it with a good deed right away."],
+  ["Allah loves that when one of you does a job, he does it with excellence.","Al-Bayhaqi","Do today's task as if He is watching, because He is."],
+  ["Whoever relieves a believer of a hardship in this world, Allah will relieve him of a hardship on the Day of Judgement.","Muslim","Help someone with their load today."],
+];
+let REM = (()=>{ try{ const r=JSON.parse(localStorage.getItem(KEY+".rem")||"null"); return r&&r.d===today()?r:null; }catch(e){ return null; } })();
+function remNow(){
+  if(REM && REM.d!==today()) REM=null;
+  const sp=BRIEF&&BRIEF.data&&BRIEF.data.spirit;
+  if(REM && REM.i!=null && REMINDERS[REM.i]){ const r=REMINDERS[REM.i]; return {quote:r[0], ref:r[1], note:r[2], src:"set", i:REM.i}; }
+  if(sp && sp.quote) return {quote:sp.quote, ref:sp.ref||"", note:sp.note||"", src:"brief"};
+  const r=REMINDERS[Math.floor(fromYmd(today()).getTime()/864e5) % REMINDERS.length];
+  return {quote:r[0], ref:r[1], note:r[2], src:"day"};
+}
+function remNext(){
+  const cur=remNow(), seen=(REM&&REM.seen)||[];
+  let pool=REMINDERS.map((_,i)=>i).filter(i=>i!==cur.i && !seen.includes(i) && REMINDERS[i][0]!==cur.quote);
+  if(!pool.length) pool=REMINDERS.map((_,i)=>i).filter(i=>i!==cur.i);
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  REM={d:today(), i, seen:[...seen, i].slice(-40), fresh:1};
+  try{ localStorage.setItem(KEY+".rem", JSON.stringify({d:REM.d, i:REM.i, seen:REM.seen})); }catch(e){}
+}
+const remBtn = `<button class="remnx" data-a="remNext" title="Show another reminder" aria-label="Show another reminder">\u21bb</button>`;
+const remSrc = r => r.src==="brief" ? "from your morning brief" : "from your reminders";
+
 // 0. Morning brief: written each morning by a Claude task from your sleep, readiness, training and food, sent through the Inbox.
 let BRIEF = cacheGet("brief");
 let ADMSGS = cacheGet("coachmsgs");  // athletedata coach messages copied from Telegram Web by the "planner-athletedata" task: {messages:[{id,at,kind,text,photos,session}]}
@@ -2830,11 +2914,12 @@ card("brief","s12","Morning brief",()=>{
       return a ? `<span title="Garmin Coach workout \u00b7 recorded on Garmin as ${esc(a.name)}">\ud83c\udfc3 ${esc(w.title)}${a.distanceKm?` \u00b7 ${a.distanceKm} km`:""} \u2713</span>` : `<span title="Garmin Coach workout planned for today">\ud83c\udfc3 Coach: ${esc(w.title)}</span>`; })
     .concat(left.map(a=>`<span>\ud83c\udfc3 ${esc(a.name)}${a.distanceKm?` \u00b7 ${a.distanceKm} km`:""} \u2713</span>`));
   const chips=[...runChips, ...rw.map(x=>`<span>\ud83c\udfcb\ufe0f ${esc(x.title)}${rwDone(x)?" \u2713":""}</span>`), ...due.map(x=>`<span>\ud83d\udcb3 ${esc(x.name)} ${money(x.amt)}</span>`)];
-  if(!b) return `<div class="small muted">Your first brief arrives tomorrow morning. It reads your sleep, readiness, training load and food, and tells you in plain words how to play the day.</div>${chips.length?`<div class="bchips">${chips.join("")}</div>`:""}`;
+  const rm=remNow(), remBox=`<div class="bspirit">${remBtn}<div class="q${REM&&REM.fresh?" remin":""}">\u201c${esc(rm.quote)}\u201d<span class="ref">${esc(rm.ref)}</span></div>${rm.note?`<p>${esc(rm.note)}</p>`:""}<span class="src">${remSrc(rm)} \u00b7 \u21bb for another</span></div>`;
+  if(!b) return `<div class="small muted">Your first brief arrives tomorrow morning. It reads your sleep, readiness, training load and food, and tells you in plain words how to play the day.</div>${remBox}${chips.length?`<div class="bchips">${chips.join("")}</div>`:""}`;
   const old = b.date !== t;
   return `${old?`<div class="tiny muted" style="margin-bottom:4px">From ${fmtDate(b.date)}; today's arrives in the morning.</div>`:""}<div class="bhead">${esc(b.headline||"")}</div>
     <div class="brief">${(b.items||[]).slice(0,4).map(x=>`<div><b>${BRIEF_ICON[x.k]||"\u2022"} ${esc(x.title||"")}</b><p>${esc(x.text||"")}</p></div>`).join("")}</div>
-    ${b.spirit&&b.spirit.quote?`<div class="bspirit"><div class="q">\u201c${esc(b.spirit.quote)}\u201d<span class="ref">${esc(b.spirit.ref||"")}</span></div>${b.spirit.note?`<p>${esc(b.spirit.note)}</p>`:""}</div>`:""}
+    ${remBox}
     ${b.focus?`<div class="small" style="margin-top:10px">\ud83c\udfaf <b>${esc(b.focus)}</b></div>`:""}
     ${chips.length?`<div class="bchips">${chips.join("")}</div>`:""}`;
 },()=>{ const a=BRIEF&&BRIEF.at; return a?`<span class="small muted">${new Date(a).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} \u00b7 from Claude</span>`:""; });
@@ -4129,6 +4214,7 @@ const A = {
   jEditSave(el){ const e=(S.journal||[]).find(x=>x.id===jEdit), ta=document.getElementById("jEditText"); if(e&&ta&&ta.value.trim()){ e.text=ta.value.trim(); e.edited=new Date().toISOString(); } jEdit=null; commit(); },
   jEditCancel(){ jEdit=null; render(); },
   jPromptNext(){ jPromptShift++; jWheelI=null; const t=today(); if(jWheelActive()) jWheelI=-1; render(); },
+  remNext(){ remNext(); render(); heroWins(); setTimeout(()=>{ if(REM) REM.fresh=0; }, 600); },
   jWheelP(){ const W=wheelPrompts(); if(!W.length) return; jWheelI = (jWheelI==null||jWheelI<0) ? (jWheelActive()?1:0) : jWheelI+1; render(); },
   wheelWrite(){ jWheelI=0; if(VIEW!=="journal") setView("journal"); else render();
     setTimeout(()=>{ const ta=document.getElementById("jMain"); if(ta){ ta.scrollIntoView({behavior:REDUCED?"auto":"smooth", block:"center"}); ta.focus({preventScroll:true}); } }, 120); },
