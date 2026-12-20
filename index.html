@@ -455,13 +455,21 @@ body.resizing.rzv,body.resizing.rzv *{cursor:ns-resize!important}
 /* badges behind "see all" */
 .bmore{margin-top:4px;grid-column:1/-1;flex-basis:100%;width:100%}.bmore summary{cursor:pointer;font-size:calc(12px * var(--fs,1));color:var(--accent2)}.bmore .bdgs{margin-top:8px}
 /* Today's wins, in the banner */
-.hwins{position:absolute;top:22px;right:26px;width:min(440px,38%);max-height:calc(100% - 96px);overflow:hidden;padding:14px 16px 12px;border-radius:18px;color:#fff;z-index:1;
+.hwins{position:relative;width:min(460px,36vw);align-self:stretch;overflow:hidden;padding:14px 16px 12px;border-radius:18px;color:#fff;z-index:1;display:flex;flex-direction:column;justify-content:center;
   background:linear-gradient(135deg,rgba(8,14,32,.62),rgba(8,14,32,.34));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 18px 44px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);
   transform:translate(calc(var(--hx,0) * -10px), calc(var(--hy,0) * -5px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .hwins[hidden]{display:none}
-body:not([data-view="today"]) .hwins{display:none}
-body[data-view="today"] header.hero{min-height:300px}
+.hwc{max-height:calc(2 * (1.9em + 10px));overflow:hidden}
+.hq{font-size:calc(14px * var(--fs,1));line-height:1.4;font-style:italic;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hq.ins{font-style:normal;color:rgba(255,255,255,.92)}
+.hqc{font-size:calc(11.5px * var(--fs,1));color:#ffd79a;margin-top:5px;font-weight:600}
+.hnote{font-size:calc(11.5px * var(--fs,1));color:rgba(255,255,255,.7);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hmot{font-size:calc(12.5px * var(--fs,1));font-weight:700;color:#ffd79a;margin-top:8px;line-height:1.35}
+.hft{font-size:calc(11px * var(--fs,1));color:rgba(255,255,255,.62);margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14)}
+.jprompt.wheelp{border-left:3px solid var(--accent)}.wtag{display:block;font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:3px;font-style:normal}
+.wwrite{margin-top:10px}
+@media (max-width:760px){.sn .lx{display:none}}
 .hwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px}
 .hwh b{font:400 calc(22px * var(--fs,1))/1 "Bebas Neue",-apple-system,sans-serif;letter-spacing:.07em;color:#ffd79a;text-shadow:0 0 18px rgba(242,169,59,.45)}
 .hwh span{font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--accent);white-space:nowrap}
@@ -478,7 +486,8 @@ body[data-view="today"] header.hero{min-height:300px}
 .hwb i{font-style:normal;font-size:1.35em;filter:drop-shadow(0 0 8px rgba(255,215,154,.6));animation:hwIn .6s both}
 .hwb .nbn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hwb .nbb{flex:1;min-width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}.hwb .nbb b{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffd79a)}
-header.hero.wstack .hwins{position:static;width:100%;max-height:none;order:1;transform:none}header.hero.wstack .hbtns{order:2}
+@media (min-width:1001px){.hwins{max-height:200px}.hq.ins{-webkit-line-clamp:3}.hmot{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+
 @media (max-width:720px){.hwins{padding:10px 12px;border-radius:14px}.hwc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.hwc::-webkit-scrollbar{display:none}
   .hwh b{font-size:calc(17px * var(--fs,1))}body[data-view="today"] header.hero{min-height:210px}}
 .rz-off>.card>.rzh,body.dragging .rzh{display:none}
@@ -585,9 +594,9 @@ body{font:calc(16px * var(--fs,1))/1.42 var(--fb);letter-spacing:.004em}
 .tabs{margin:-2px 2px 18px;align-items:flex-end}
 .sechead h2{margin:0;font:400 clamp(36px,3.2vw,50px)/.95 "Bebas Neue",sans-serif;letter-spacing:.04em}
 .sechead .small{margin-top:4px}
-body:not([data-view="today"]) header.hero{min-height:118px;padding:20px 26px}
-body:not([data-view="today"]) header.hero h1{font-size:clamp(34px,3.4vw,50px)}
-body:not([data-view="today"]) .dayline{display:none}
+header.hero{padding:22px 26px}
+header.hero h1{font-size:clamp(34px,3.4vw,50px)}
+header.hero .sub{display:inline-block;margin-right:16px;vertical-align:middle}header.hero .dayline{display:inline-flex;vertical-align:middle;margin-top:6px}
 @media (max-width:1180px){:root{--sw:72px}.sbrand div,.sn .sl,.sxr,.sxp i,.sme .sl{display:none}.sbrand{justify-content:center;padding:2px 0 12px}.sn{justify-content:center;padding:9px 0}
   .sb{position:absolute;top:1px;right:3px;font-size:calc(10px * var(--fs,1));padding:2px 5px}.sxp{grid-template-columns:1fr;justify-items:center;padding:8px 0}}
 @media (max-width:760px){
@@ -781,7 +790,9 @@ header.hero .brand{transform:translate(calc(var(--hx,0) * -14px), calc(var(--sc,
 header.hero h1{text-shadow:0 1px 0 rgba(0,0,0,.3),0 2px 0 rgba(0,0,0,.26),0 3px 0 rgba(0,0,0,.22),0 4px 0 rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.5)}
 header.hero h1 .gl{background:linear-gradient(180deg,#fff 30%,#ffd79a);-webkit-background-clip:text;background-clip:text}
 header.hero .hbtns{transform:translate(calc(var(--hx,0) * -6px), calc(var(--hy,0) * -3px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-body:not([data-view="today"]) header.hero{min-height:160px}
+header.hero{min-height:244px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand panel" "btns panel";column-gap:24px;row-gap:14px;align-items:end}
+header.hero .brand{grid-area:brand;align-self:start}header.hero .hbtns{grid-area:btns}header.hero .hwins{grid-area:panel}
+@media (max-width:1000px){header.hero{min-height:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "panel" "btns"}header.hero .hwins{width:100%;transform:none}}
 @media (max-width:720px){header.hero{min-height:210px;transform:none}}
 @media (max-width:760px){#side .sn{font-size:12.5px}#side .sb{font-size:10px;padding:1px 5px}
   header.hero h1{font-size:calc(29px * var(--fs,1))}.ch h2,.card .ph h2{font-size:calc(18px * var(--fs,1))}}
@@ -1191,7 +1202,24 @@ const JPROMPTS = ["What's one thing you're grateful for today?","What drained yo
   "What did you learn about yourself this week?","What's weighing on your mind right now?","Who made your day better, and how?",
   "What are you proud of today, however small?","Where did you feel close to Allah today?","What would you tell yourself from a year ago?",
   "What do you want to let go of?","What went better than you expected?","What's one small step you can take tomorrow?"];
-let jPromptShift = 0;
+let jPromptShift = 0, jWheelI = null;   // jWheelI: which life-wheel prompt is showing in Write (null = none chosen)
+// Journal prompts from your latest life wheel check-in: what moved since last time, your lowest and your strongest area
+function wheelPrompts(){
+  const L=(S.wheelLog||[]).filter(x=>x.d).sort((a,b)=>a.d.localeCompare(b.d)), last=L[L.length-1]; if(!last) return [];
+  const v=a=>last.v[a]??5, prev=L[L.length-2], out=[];
+  if(prev){ AREAS.map(a=>[a, v(a)-(prev.v[a]??5)]).filter(x=>x[1]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,2).forEach(([a,d])=>{
+    out.push(d>0 ? `${a} went up from ${v(a)-d} to ${v(a)} since ${fmtDate(prev.d,{day:"numeric",month:"short"})}. What made the difference?`
+                 : `${a} dropped from ${v(a)-d} to ${v(a)} since ${fmtDate(prev.d,{day:"numeric",month:"short"})}. What has been weighing on it?`); }); }
+  const lo=Math.min(...AREAS.map(v)), hi=Math.max(...AREAS.map(v)), los=AREAS.filter(a=>v(a)===lo), his=AREAS.filter(a=>v(a)===hi);
+  if(lo<hi){ out.push(`${los[0]} is your lowest at ${lo}/10. What is one small thing that would lift it by a point this week?`);
+    out.push(`${his[0]} is your strongest at ${hi}/10. What are you doing there that you could bring to ${los[0]}?`); }
+  out.push(`Look at your life wheel as a whole. If a friend showed you this shape, what would you tell them?`);
+  return out.map(t=>({t, d:last.d}));
+}
+// show a wheel prompt by default on a day you did a check-in and haven't written about it yet
+function jWheelActive(){ const W=wheelPrompts(); if(!W.length) return null;
+  if(jWheelI!=null) return jWheelI<0 ? null : W[jWheelI % W.length];
+  const t=today(); return W[0].d===t && !(S.journal||[]).some(e=>e.d===t && e.wheel) ? W[0] : null; }
 const jPrompt = () => JPROMPTS[((Math.floor(fromYmd(today()).getTime()/864e5)+jPromptShift)%JPROMPTS.length+JPROMPTS.length)%JPROMPTS.length];
 const jEntries = () => (S.journal||[]).slice().sort((a,b)=>(b.at||b.d).localeCompare(a.at||a.d));
 const jTime = e => e.at ? new Date(e.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "";
@@ -1871,10 +1899,70 @@ function gameAfterRender(){
 }
 // when each badge was unlocked on this device (for "new badges" in the banner)
 function badgeAt(){ try{ return JSON.parse(localStorage.getItem(KEY+".badgeAt")||"{}")||{}; }catch(e){ return {}; } }
-// ---- Today's wins, in the banner: everything that earned XP today, streaks kept alive, and new or next badges
+// ---- The panel on the right of the banner: Today = your wins, Faith = today's reminder, Training = a coach insight
+// and a push, Money = a thought about money. Other pages have none.
+const MONEY_QUOTES = [
+  ["It is not the man who has too little, but the man who craves more, that is poor.","Seneca"],
+  ["Wealth consists not in having great possessions, but in having few wants.","Epictetus"],
+  ["Richness is not having many possessions, but richness is being content with oneself.","Prophet Muhammad \ufdfa \u00b7 Bukhari & Muslim"],
+  ["Charity does not decrease wealth.","Prophet Muhammad \ufdfa \u00b7 Muslim"],
+  ["Beware of little expenses; a small leak will sink a great ship.","Benjamin Franklin"],
+  ["If you would be wealthy, think of saving as well as getting.","Benjamin Franklin"],
+  ["Wealth is not his that has it, but his that enjoys it.","Benjamin Franklin"],
+  ["Buy what thou hast no need of, and ere long thou shalt sell thy necessaries.","Benjamin Franklin"],
+  ["He who is contented is rich.","Lao Tzu"],
+  ["He who knows that enough is enough will always have enough.","Lao Tzu"],
+  ["Contentment is natural wealth; luxury is artificial poverty.","Socrates"],
+  ["That man is the richest whose pleasures are the cheapest.","Henry David Thoreau"],
+  ["Riches either serve or govern the possessor.","Horace"],
+  ["Money is a good servant but a bad master.","Francis Bacon"],
+  ["Never spend your money before you have it.","Thomas Jefferson"],
+  ["No one is free who is not master of himself.","Epictetus"],
+  ["Eat and drink, but do not waste; He does not love the wasteful.","Quran 7:31"],
+  ["Do not keep your hand chained to your neck, nor stretch it out completely.","Quran 17:29"],
+  ["The habit of saving is itself an education; it fosters every virtue.","T. T. Munger"],
+  ["Wealth is like sea-water; the more we drink, the thirstier we become.","Arthur Schopenhauer"],
+];
+const MOTIV = ["Consistency beats intensity. Show up again tomorrow.","You don't need a perfect week, just another good day.","Rest is part of the plan, not a break from it.",
+  "Small sessions, stacked for weeks, become a different body.","Fitness is built in the sessions you almost skipped.","Train for the person you'll be in twelve weeks.",
+  "Easy days done easy make hard days count.","The streak is the point. Keep it honest."];
+const dayNo = () => Math.floor(fromYmd(today()).getTime()/864e5);
+const sents = (t, n, max) => { const p=String(t||"").replace(/\s+/g," ").trim(), m=p.match(/[^.!?]+[.!?]+["\u201d\u2019)]*/g)||[p]; let o="";
+  for(const x of m.slice(0,n)){ if(o && (o+x).length>max) break; o+=x; } return (o||p.slice(0,max)).trim(); };
+function trainingNote(){
+  const L=adList().filter(m=>m.kind==="workout"||m.kind==="morning"), m=L[0], C=COACH&&COACH.data, p=C&&C.plan;
+  let ins="", lab="", push="";
+  if(m && (Date.now()-new Date(m.at))/864e5 < 4){
+    const paras=m.text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean), l=adLocal(m.at);
+    ins=sents(paras[0], 2, 230); lab=(m.kind==="workout"?"After your session":"Morning check-in")+" \u00b7 "+fmtDate(l.day,{weekday:"short"});
+    const verdict=paras.slice(1).find(x=>!/^[-\u2022*]/.test(x) && !/^(next|the fix|tomorrow|today|if you)/i.test(x) && x.length<260);
+    if(verdict) push=sents(verdict, 1, 160);
+  }
+  if(!push) push=MOTIV[dayNo()%MOTIV.length];
+  const mv=GAME&&GAME.streaks.find(s=>s.id==="move");
+  const foot=[p&&p.week&&p.weeks?`${esc(p.name||"Plan")} \u00b7 week ${p.week} of ${p.weeks}`:"", mv?`${mv.thisWeek} active day${mv.thisWeek===1?"":"s"} this week`:""].filter(Boolean).join(" \u00b7 ");
+  return `<div class="hwh"><b>Coach says</b><span>${esc(lab||"Your training")}</span></div>
+    ${ins?`<div class="hq ins">${esc(ins)}</div>`:""}<div class="hmot">\ud83d\udcaa ${esc(push)}</div>${foot?`<div class="hft">${foot}</div>`:""}`;
+}
+function moneyNote(){
+  const q=MONEY_QUOTES[dayNo()%MONEY_QUOTES.length], f=S.finance||{}, t=today(), pay=nextPayday(), days=Math.round((fromYmd(pay)-fromYmd(t))/864e5);
+  const due=billsBetween(t, pay).filter(b=>!isInsurance(b)).reduce((a,b)=>a+b.amt,0), left=f.balance!=null?f.balance-due:null;
+  return `<div class="hwh"><b>A thought on money</b><span>payday in ${days} day${days===1?"":"s"}</span></div>
+    <div class="hq">\u201c${esc(q[0])}\u201d</div><div class="hqc">\u2014 ${esc(q[1])}</div>${left!=null&&days>0?`<div class="hft">About ${money(Math.max(0,left)/days)} a day to live on until payday</div>`:""}`;
+}
+function faithNote(){
+  const sp=BRIEF&&BRIEF.data&&BRIEF.data.spirit;
+  if(!sp) return `<div class="hwh"><b>Today's reminder</b></div><div class="hwe">The morning brief adds a Quran or hadith reminder here each day.</div>`;
+  return `<div class="hwh"><b>Today's reminder</b><span>from your morning brief</span></div>
+    <div class="hq"${sp.note?` data-tip="${esc(`<div>${esc(sp.note)}</div>`)}"`:""}>\u201c${esc(sp.quote)}\u201d</div><div class="hqc">\u2014 ${esc(sp.ref)}</div>${sp.note?`<div class="hnote">${esc(sp.note)}</div>`:""}`;
+}
 let winsSeen=null;
 function heroWins(){
-  const el=document.getElementById("hwins"), g=GAME; if(!el) return; if(!g){ el.hidden=true; return; } el.hidden=false;
+  const el=document.getElementById("hwins"), g=GAME; if(!el) return;
+  const other = {faith:faithNote, training:trainingNote, money:moneyNote}[VIEW];
+  el.classList.toggle("note", !!other);
+  if(other){ el.hidden=false; el.innerHTML=other(); return; }
+  if(VIEW!=="today" || !g){ el.hidden=true; return; } el.hidden=false;
   const at=badgeAt(), wk=ymd(addDays(fromYmd(today()),-6));
   const newB=g.badges.filter(b=>b.on && at[b.id] && at[b.id]>=wk).sort((a,b)=>at[b.id].localeCompare(at[a.id]));
   const lit=g.streaks.filter(s=>s.n>0 && s.today);
@@ -1892,7 +1980,7 @@ function heroWins(){
   winsFit();
 }
 // The wins panel sits top-right of the banner; when it would run into the greeting or the buttons, it drops below the greeting.
-function winsFit(){
+function winsFit(){ return;
   const hero=document.querySelector("header.hero"), el=document.getElementById("hwins"), gr=document.getElementById("greet"), hb=hero && hero.querySelector(".hbtns");
   if(!hero || !el || el.hidden || !gr || !hb) return;
   hero.classList.remove("wstack");
@@ -1978,6 +2066,7 @@ card("wheel","s4","Life wheel",()=>{
   return `<div class="wheel-wrap"><div id="radar">${radar(vals,220,prev&&AREAS.map(a=>prev.v[a]??5))}</div>
     <div>${AREAS.map(a=>`<div class="wl"><span>${a}</span><input type="range" min="1" max="10" value="${S.wheel[a]??5}" data-c="wheel" data-k="${esc(a)}"><b id="wv-${a.replace(/\W/g,"")}">${S.wheel[a]??5}</b><span id="wdl-${a.replace(/\W/g,"")}">${wheelDelta(a,prev)}</span></div>`).join("")}</div></div>
     <div class="tiny muted" style="margin-top:6px">${status} ${cmp}</div>
+    ${last?`<button class="btn sm wwrite" data-a="wheelWrite">\u270e Write about this in your journal</button>`:""}
     ${ideas}${hist}`;
 });
 function radar(vals, size=220, ghost=null){
@@ -2160,9 +2249,10 @@ card("trends","s12","Trends",()=>{
    Two insight pages beside the dashboard. Charts are small SVGs that stretch to their panel; every chart and number
    animates in when you open a tab (bars grow, lines draw, rings fill, numbers count up). */
 let VIEW = (location.hash.match(/^#(faith|health|training|money|insurance|journal|life)$/) || [])[1] || "today", ANIM = false;
+if(VIEW==="life") VIEW="journal";   // Life now lives inside Journal
 function setView(v){ const from = VIEW; VIEW = v; ANIM = v !== "today"; if(v==="today") INTRO = true; history.replaceState(null, "", v === "today" ? location.pathname + location.search : "#" + v);
   window.scrollTo({top:0}); render(); if(from!==v) slideIn(navIds().indexOf(v) >= navIds().indexOf(from) ? "r" : "l"); }
-window.addEventListener("hashchange", ()=>{ const m=location.hash.match(/^#(faith|health|training|money|insurance|journal|life)$/); const v=m?m[1]:"today"; if(v!==VIEW){ VIEW=v; ANIM=v!=="today"; render(); } });
+window.addEventListener("hashchange", ()=>{ const m=location.hash.match(/^#(faith|health|training|money|insurance|journal|life)$/); const v=m?(m[1]==="life"?"journal":m[1]):"today"; if(v!==VIEW){ VIEW=v; ANIM=v!=="today"; render(); } });
 
 // ---------- small building blocks
 const fmt0 = n => Math.round(n).toLocaleString();
@@ -2418,7 +2508,8 @@ function journalPage(){
   const E=jEntries(), t=today(), q=jQuery.trim().toLowerCase(), moods=["\ud83d\ude23","\ud83d\ude41","\ud83d\ude10","\ud83d\ude42","\ud83d\ude04"];
   const words=E.reduce((a,e)=>a+jWords(e.text),0), mo=t.slice(0,7), daysMo=new Set(E.filter(e=>e.d.startsWith(mo)).map(e=>e.d)).size, st=jStreak();
   const kpis = `<section class="card s12"><div class="kpis k4">${kpi("Entries",cu(E.length))}${kpi("Days this month",cu(daysMo),`of ${fromYmd(t).getDate()} so far`)}${kpi("Streak",cu(st),st===1?"day":"days in a row")}${kpi("Words",cu(words),E.length?`about ${Math.round(words/E.length)} per entry`:"")}</div></section>`;
-  const write = panel("s8","Write", `<div class="row between" style="gap:10px"><div class="jprompt" style="margin:0">${esc(jPrompt())}</div><button class="btn sm ghost" data-a="jPromptNext" title="Another prompt">\u21bb</button></div>
+  const wp=jWheelActive(), hasW=wheelPrompts().length;
+  const write = panel("s8","Write", `<div class="row between" style="gap:10px"><div class="jprompt${wp?" wheelp":""}" style="margin:0">${wp?`<span class="wtag">\ud83c\udfa1 From your life wheel</span>`:""}${esc(wp?wp.t:jPrompt())}</div><span class="row" style="gap:4px;flex:none">${hasW?`<button class="btn sm ${wp?"pri":"ghost"}" data-a="jWheelP" title="${wp?"Another life wheel prompt":"Write about your life wheel"}">\ud83c\udfa1</button>`:""}<button class="btn sm ghost" data-a="jPromptNext" title="Another prompt">\u21bb</button></span></div>
       <textarea id="jMain" class="jta big" placeholder="Write freely, or tap Speak and just talk. Nobody is grading this."></textarea>
       <div class="row between" style="margin-top:8px;gap:10px"><button class="btn speak" id="jMicM" data-a="jMic" data-b="jMicM" data-t="jMain" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><span class="tiny muted" style="flex:1">Your words appear as you talk; tap again to stop, then Save. Thoughts from Clear your head land here too.</span><button class="btn pri sm" data-a="jSave" data-src="jMain">Save entry</button></div>`);
   // 12-week grid of days written
@@ -2435,12 +2526,13 @@ function journalPage(){
   const list = Object.keys(byDay).sort().reverse().map(d=>{ const dd=S.daily[d]||{};
     return `<div class="jday"><div class="jdh"><b>${fmtDate(d,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</b><span class="tiny muted">${dd.mood?moods[dd.mood-1]:""}${dd.energy?` \u26a1${dd.energy}`:""}</span></div>
       ${byDay[d].map(e=>`<div class="jent">${jEdit===e.id?`<textarea id="jEditText" class="jta">${esc(e.text)}</textarea><div class="row" style="gap:6px;margin-top:6px"><button class="btn pri sm" data-a="jEditSave">Save</button><button class="btn sm ghost" data-a="jEditCancel">Cancel</button></div>`
-        :`<div class="row between"><span class="tiny muted">${jTime(e)}${e.src==="dump"?" \u00b7 from Clear your head":""}${e.edited?" \u00b7 edited":""}</span><span class="row" style="gap:2px"><button class="btn sm ghost" data-a="jEditOpen" data-id="${e.id}">Edit</button><button class="btn sm ghost" data-a="jDel" data-id="${e.id}" title="Delete">\u2715</button></span></div><div class="jtext">${esc(e.text)}</div>`}</div>`).join("")}</div>`; }).join("");
+        :`<div class="row between"><span class="tiny muted">${jTime(e)}${e.src==="dump"?" \u00b7 from Clear your head":""}${e.wheel?` \u00b7 <span data-tip="${esc(esc(e.prompt||"Written from your life wheel"))}">\ud83c\udfa1 life wheel</span>`:""}${e.edited?" \u00b7 edited":""}</span><span class="row" style="gap:2px"><button class="btn sm ghost" data-a="jEditOpen" data-id="${e.id}">Edit</button><button class="btn sm ghost" data-a="jDel" data-id="${e.id}" title="Delete">\u2715</button></span></div><div class="jtext">${esc(e.text)}</div>`}</div>`).join("")}</div>`; }).join("");
   const entries = panel("s12","Entries", `<input type="text" id="jSearch" autocomplete="off" placeholder="Search your journal" value="${esc(jQuery)}" style="margin-bottom:10px">
       ${jDayPick?`<div class="tiny" style="margin-bottom:8px">Showing ${fmtDate(jDayPick)} \u00b7 <button class="btn sm ghost" data-a="jDay" data-d="${jDayPick}">Show all</button></div>`:""}
       ${list || `<div class="empty">${E.length?"Nothing matches.":"No entries yet. Write your first one above, or put a thought into Clear your head on the Today tab."}</div>`}`,
       `<span class="small muted">${F.length} of ${E.length}</span>`);
-  return kpis + write + side + entries;
+  const wc=cards.find(c=>c.id==="wheel");
+  return kpis + write + (wc?cardHtml(wc,1):"") + side + entries;
 }
 // athletedata coach messages (Telegram). Morning check-ins and notes go to "Coach insights"; post-workout ones sit with the session.
 const AD_TG = "https://t.me/athletedata_bot";
@@ -3291,8 +3383,7 @@ const SECTIONS = [
   {id:"training", label:"Training", sub:"Gym program, runs and Garmin Coach", cards:["workout"], page:()=>trainingPage(), cardsFirst:true},
   {id:"money", label:"Money", sub:"Budget, bills and bank balance", cards:["finance"], page:()=>moneyPage()},
   {id:"insurance", label:"Insurance", sub:"What each of you is covered for, and when premiums are due", page:()=>insurancePage()},
-  {id:"journal", label:"Journal", sub:"Your writing and how each day went", page:()=>journalPage()},
-  {id:"life", label:"Life", sub:"Goals, balance, books and the year", cards:["goals","wheel","read","quit","year"]},
+  {id:"journal", label:"Journal", lx:" & Life", sub:"Your writing, your life wheel, goals, books and the year", cards:["goals","read","quit","year"], page:()=>journalPage()},
 ];
 const SEC_IDS = SECTIONS.map(s=>s.id), TAB_ORDER = SEC_IDS;
 // The sidebar in your own order (S.settings.navOrder); any section missing from it keeps its usual place.
@@ -3312,7 +3403,7 @@ function secBadge(id){
 }
 // What the little number beside each section means, shown when you hover the section
 function secTip(s, b){
-  const t=today(), dd=S.daily[t]||{}, head=`<b>${esc(s.label)}</b><div class="muted">${esc(s.sub||"")}</div>`;
+  const t=today(), dd=S.daily[t]||{}, head=`<b>${esc(s.label+(s.lx||""))}</b><div class="muted">${esc(s.sub||"")}</div>`;
   let why="";
   if(s.id==="today"){ const n=(S.todos||[]).filter(x=>!x.done).length; why = n ? `<b>${n}</b> = to-do${n===1?"":"s"} still open on Your list` : "Your list is clear"; }
   if(s.id==="faith"){ const n=dd.salah?Object.keys(dd.salah).filter(k=>dd.salah[k]).length:0; why = `<b>${n}/5</b> = prayers ticked off today`; }
@@ -3326,11 +3417,11 @@ function renderSide(){
   const nav=document.getElementById("snav"); if(!nav) return;
   const img=document.querySelector("#side .sbrand img"), src=document.querySelector("header.hero .brand img"); if(img && src && !img.src) img.src=src.src;
   nav.innerHTML = `<span class="sind" aria-hidden="true"></span>` + secList().map(s=>{ const b=secBadge(s.id);
-    return `<button class="sn${s.id===VIEW?" on":""}" data-a="view" data-v="${s.id}"${FINE?` data-tip="${esc(secTip(s, b))}"`:` title="${esc(s.label)}"`}><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SEC_ICONS[s.id]}</svg></span><span class="sl">${s.label}</span>${b?`<span class="sb">${b}</span>`:""}</button>`; }).join("");
+    return `<button class="sn${s.id===VIEW?" on":""}" data-a="view" data-v="${s.id}"${FINE?` data-tip="${esc(secTip(s, b))}"`:` title="${esc(s.label)}"`}><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SEC_ICONS[s.id]}</svg></span><span class="sl">${esc(s.label)}${s.lx?`<span class="lx">${esc(s.lx)}</span>`:""}</span>${b?`<span class="sb">${b}</span>`:""}</button>`; }).join("");
   const f=document.getElementById("sfoot");
   if(f && GAME) f.innerHTML = `<button class="sxp" id="sxp" title="${fmt0(GAME.need-GAME.into)} XP to level ${GAME.L+1}"><span class="sxl">Lv ${GAME.L}</span><span class="sxr">${esc(GAME.rank)}</span><i><b style="width:${(GAME.into/GAME.need*100).toFixed(1)}%"></b></i></button>
     <button class="sn sme" data-a="openMe" title="Me"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="sl">Me &amp; settings</span></button>`;
-  const s=secOf(VIEW); document.getElementById("secT").textContent = s.label; document.getElementById("secS").textContent = s.sub || "";
+  const s=secOf(VIEW); document.getElementById("secT").textContent = s.label + (s.lx||""); document.getElementById("secS").textContent = s.sub || "";
   document.body.dataset.view = VIEW;
   requestAnimationFrame(moveSideInd);
 }
@@ -3351,7 +3442,7 @@ function todayGoals(){
   out.push({icon:"\ud83d\udcd6", label:"Quran", cur:dd.qp||0, goal:st.quranGoal||4, txt:`${dd.qp||0} / ${st.quranGoal||4} pages`, v:"faith"});
   out.push({icon:"\ud83d\udca7", label:"Water", cur:dd.water||0, goal:st.waterGoal, txt:`${dd.water||0} / ${st.waterGoal} glasses`});
   if(gs) out.push({icon:"\ud83d\udc5f", label:"Steps", cur:gs.steps, goal:gs.goal, txt:`${gs.steps.toLocaleString()} / ${gs.goal.toLocaleString()}`, v:"health"});
-  out.push({icon:"\ud83d\udcda", label:"Reading", cur:dd.pages||0, goal:st.pagesGoal, txt:`${dd.pages||0} / ${st.pagesGoal} pages`, v:"life"});
+  out.push({icon:"\ud83d\udcda", label:"Reading", cur:dd.pages||0, goal:st.pagesGoal, txt:`${dd.pages||0} / ${st.pagesGoal} pages`, v:"journal"});
   const rw=rwOn(t).filter(o=>!o.plan.rest), cw=(typeof coachOn==="function"?coachOn(t):[]).filter(w=>w.status!=="tbd" && w.status!=="skipped");
   if(rw.length || cw.length){ const n=rw.length+cw.length, d=rw.filter(rwDone).length+cw.filter(w=>w.status==="completed").length;
     out.push({icon:"\ud83c\udfcb\ufe0f", label:"Training", cur:d, goal:n, txt:[...rw.map(o=>o.title.replace(/^W\d+D\d+ \u00b7 /,"")), ...cw.map(w=>w.title)].join(" + "), v:"training"}); }
@@ -3405,11 +3496,11 @@ function faithPage(){
   const qP=panel("s4","Quran pages a day", xc({h:150,left:axisOf(qp.map(p=>p.v).concat([st.quranGoal||4]),{zero:true}),series:[{type:"bar",pts:qp,color:"var(--good)"}],refs:[{v:st.quranGoal||4,label:"Your daily goal",color:"var(--accent2)"}],xl:[[0,fmtDate(q30[0],{day:"numeric",month:"short"})],[1,"today"]]})
     + `<div class="row" style="gap:14px;margin-top:10px;align-items:center">${ring((q.page||0)/QPAGES,64,8,`${Math.round((q.page||0)/QPAGES*100)}%`)}<div class="small">Page <b>${q.page||0}</b> of ${QPAGES}.<br><span class="muted">At ${st.quranGoal||4} a day: about ${Math.ceil((QPAGES-(q.page||0))/(st.quranGoal||4))} days to finish.</span></div></div>`);
   const sp=BRIEF&&BRIEF.data&&BRIEF.data.spirit;
-  const remP=panel("s6","Today's reminder", sp ? `<blockquote class="fq">\u201c${esc(sp.quote)}\u201d<cite>${esc(sp.ref)}</cite></blockquote>${sp.note?`<p class="small" style="margin:8px 0 0">${esc(sp.note)}</p>`:""}` : `<div class="empty">The morning brief adds a Quran or hadith reminder here each day.</div>`, `<span class="tiny muted">from your morning brief</span>`);
+  const remP=0&&panel("s6","Today's reminder", sp ? `<blockquote class="fq">\u201c${esc(sp.quote)}\u201d<cite>${esc(sp.ref)}</cite></blockquote>${sp.note?`<p class="small" style="margin:8px 0 0">${esc(sp.note)}</p>`:""}` : `<div class="empty">The morning brief adds a Quran or hadith reminder here each day.</div>`, `<span class="tiny muted">from your morning brief</span>`);
   const qd=S.qada||{}, qmax=Math.max(1,...SALAH_K.map(([k])=>+qd[k]||0));
   const qadaP=panel("s6","Missed prayers made up", `<div class="qbars">${SALAH_K.map(([k,l])=>`<div class="qb"><span>${l}</span><i><b style="width:${((+qd[k]||0)/qmax*100).toFixed(0)}%"></b></i><b>${+qd[k]||0}</b></div>`).join("")}</div>
     <div class="tiny muted" style="margin-top:8px">Add one each time you make up a prayer on the Salah card.</div>`);
-  return {head, body: pgP + qP + remP + qadaP};
+  return {head, body: pgP + qP + qadaP};
 }
 
 /* ---------- Training */
@@ -3524,7 +3615,7 @@ function render(){
     [...pane.children].forEach((c,i)=>c.style.setProperty("--i",i));
     masonry(pane);
     revealSetup(pane, ANIM); ANIM=false; liveApply(pane, snap, snapView); }
-  moveTabInd(); gameAfterRender(); renderSide();
+  moveTabInd(); gameAfterRender(); if(!GAME) heroWins(); renderSide();
   if(rec && recIds){ const b=document.getElementById(recIds.b); if(b) b.classList.add("rec"); }
   if(dumpVal) document.getElementById("dumpText").value=dumpVal;
   for(const id in keepVals){ const el=document.getElementById(id); if(el && !el.value) el.value=keepVals[id]; }
@@ -3687,12 +3778,16 @@ const A = {
     const txt=lastSorted.items.map(i=>i.raw).join("\n"); lastSorted=null; commit();
     document.getElementById("dumpText").value=txt; },
   jSave(el){ if(rec && recIds && recIds.t===el.dataset.src) rec.stop(); const ta=document.getElementById(el.dataset.src), v=ta&&ta.value.trim(); if(!v) return;
-    (S.journal||(S.journal=[])).push({id:uid(), d:today(), at:new Date().toISOString(), text:v}); ta.value=""; commit(); },
+    const wp = el.dataset.src==="jMain" ? jWheelActive() : null;
+    (S.journal||(S.journal=[])).push(Object.assign({id:uid(), d:today(), at:new Date().toISOString(), text:v}, wp?{wheel:true, prompt:wp.t}:{})); ta.value=""; if(wp) jWheelI=null; commit(); },
   jDel(el){ const e=(S.journal||[]).find(x=>x.id===el.dataset.id); if(e && confirm("Delete this journal entry? This can't be undone.")){ S.journal=S.journal.filter(x=>x!==e); commit(); } },
   jEditOpen(el){ jEdit=el.dataset.id; render(); const ta=document.getElementById("jEditText"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); } },
   jEditSave(el){ const e=(S.journal||[]).find(x=>x.id===jEdit), ta=document.getElementById("jEditText"); if(e&&ta&&ta.value.trim()){ e.text=ta.value.trim(); e.edited=new Date().toISOString(); } jEdit=null; commit(); },
   jEditCancel(){ jEdit=null; render(); },
-  jPromptNext(){ jPromptShift++; render(); },
+  jPromptNext(){ jPromptShift++; jWheelI=null; const t=today(); if(jWheelActive()) jWheelI=-1; render(); },
+  jWheelP(){ const W=wheelPrompts(); if(!W.length) return; jWheelI = (jWheelI==null||jWheelI<0) ? (jWheelActive()?1:0) : jWheelI+1; render(); },
+  wheelWrite(){ jWheelI=0; if(VIEW!=="journal") setView("journal"); else render();
+    setTimeout(()=>{ const ta=document.getElementById("jMain"); if(ta){ ta.scrollIntoView({behavior:REDUCED?"auto":"smooth", block:"center"}); ta.focus({preventScroll:true}); } }, 120); },
   jDay(el){ jDayPick = jDayPick===el.dataset.d ? null : el.dataset.d; render(); },
   calView(el){ S.settings.calView=el.dataset.id; commit(); },
   calViewEdit(){ calViewEditing=!calViewEditing; render(); },
