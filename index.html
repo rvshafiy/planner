@@ -433,6 +433,46 @@ header.hero .btn:hover{background:rgba(255,255,255,.28)}
 /* masonry: cards keep their widths; their heights decide how many tiny rows they take */
 .grid.mas{grid-auto-rows:4px;row-gap:0}
 .grid.mas>.card{align-self:start;margin-bottom:16px}.grid.mas>.card.fill{align-self:stretch}
+
+/* resize bars on card edges */
+.rzh{position:absolute;top:16px;bottom:16px;width:16px;z-index:6;cursor:ew-resize;touch-action:none;font-style:normal}
+.rzh.l{left:-9px}.rzh.r{right:-9px}
+.rzh::after{content:"";position:absolute;left:6px;top:var(--by,50%);width:4px;height:46px;margin-top:-23px;border-radius:4px;background:var(--accent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent);opacity:0;transition:opacity .2s,height .25s,margin-top .25s}
+.card:hover>.rzh::after{opacity:.35}
+.card>.rzh:hover::after,.card.resizing>.rzh::after{opacity:1;height:84px;margin-top:-42px}
+.rz-off>.card>.rzh,body.dragging .rzh{display:none}
+body.resizing,body.resizing *{cursor:ew-resize!important;user-select:none!important}
+.card.resizing{outline:2px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:4px;transform:none!important}
+body.resizing .card{transition:box-shadow .3s,border-color .3s}
+/* a card you've resized re-arranges its insides for its own width (data-w: 1 narrow ... 4 very wide) */
+.card[data-w="1"] .kpis,.card[data-w="1"] .kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card[data-w="2"] .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.card[data-w="2"] .kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card[data-w="3"] .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card[data-w="1"] .brief,.card[data-w="1"] .minis{grid-template-columns:1fr}
+.card[data-w="2"] .brief,.card[data-w="2"] .minis,.card[data-w="3"] .minis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card[data-w="1"] .wvs{grid-template-columns:repeat(2,minmax(0,1fr))}.card[data-w="2"] .wvs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card[data-w="1"] .tr-grid,.card[data-w="1"] .tr-grid.four,.card[data-w="1"] .tr-grid.five{grid-template-columns:1fr}
+.card[data-w="2"] .tr-grid,.card[data-w="2"] .tr-grid.four,.card[data-w="2"] .tr-grid.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card[data-w="3"] .tr-grid.four,.card[data-w="3"] .tr-grid.five{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card[data-w="4"] .tr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card[data-w="4"] .tr-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card[data-w="1"] .week{grid-template-columns:1fr}.card[data-w="2"] .week{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card[data-w="3"] .week{grid-template-columns:repeat(4,minmax(0,1fr))}.card[data-w="4"] .week{grid-template-columns:repeat(7,minmax(0,1fr))}
+.card[data-w="1"] .qwrap{grid-template-columns:1fr}.card[data-w="2"] .qwrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card[data-w="3"] .qwrap,.card[data-w="4"] .qwrap{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card[data-w="1"] .dayv,.card[data-w="2"] .dayv{grid-template-columns:1fr}
+.card[data-w="3"] .dayv,.card[data-w="4"] .dayv{grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr)}
+.card[data-w="1"] .wheel-wrap,.card[data-w="2"] .wheel-wrap{grid-template-columns:1fr}
+.card[data-w="3"] .wheel-wrap,.card[data-w="4"] .wheel-wrap{grid-template-columns:1fr 1fr}
+.card[data-w="1"] .races,.card[data-w="1"] .complog{grid-template-columns:1fr}.card[data-w="1"] .complog .btn{grid-column:auto}
+.card[data-w="1"] .mgrid,.card[data-w="2"] .mgrid{grid-template-rows:repeat(var(--rows),minmax(54px,auto))}
+.card[data-w="1"] .mcell,.card[data-w="2"] .mcell{padding:3px}
+.card[data-w="1"] .mp,.card[data-w="1"] .mp.ad,.card[data-w="2"] .mp,.card[data-w="2"] .mp.ad{display:inline-flex;padding:0;margin:0 1px;box-shadow:none;background:none}
+.card[data-w="1"] .mp span,.card[data-w="1"] .mp .tm,.card[data-w="2"] .mp span,.card[data-w="2"] .mp .tm{display:none}.card[data-w="1"] .mp.ad>i,.card[data-w="2"] .mp.ad>i{display:block}
+.card[data-w="1"] .seg button{padding:6px 9px;font-size:calc(12px * var(--fs,1))}
+.card[data-w="1"] .kv3,.card[data-w="1"] .fin-kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card[data-w="3"] .kv,.card[data-w="4"] .kv{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card[data-w="4"] .kv3,.card[data-w="4"] .fin-kv{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* cards */
 .card{background:color-mix(in srgb,var(--cardbg) 93%,transparent);
   transition:box-shadow .3s, transform .3s cubic-bezier(.2,.8,.2,1), outline-color .15s, border-color .3s}
@@ -2439,42 +2479,63 @@ function paneSort(root, sec){ const saved=((S.settings.paneOrder||{})[sec])||[];
   const kids=[...root.children], def=kids.map(c=>c.dataset.k), order=saved.filter(k=>def.includes(k));
   def.forEach((k,i)=>{ if(!order.includes(k)) order.splice(Math.min(i,order.length),0,k); });
   order.forEach(k=>{ const el=kids.find(c=>c.dataset.k===k); if(el) root.appendChild(el); }); }
+const MAS_Q = 4;   // each lane is split into 4 grid columns, so a card's width can be set in quarter-lane steps
+// A card's own width, if you've dragged its edge: a share of the full row, kept per page in S.settings.cardW.
+const cardKey = c => c.dataset.k || (c.id||"").replace(/^c-/,"");
+function cardW(c){ const m=(S.settings.cardW||{})[VIEW]; return m ? m[cardKey(c)] : undefined; }
+function setCardW(c, f){ const all=(S.settings.cardW ||= {}), m=(all[VIEW] ||= {}); if(f==null) delete m[cardKey(c)]; else m[cardKey(c)]=+f.toFixed(4); }
+function masGeom(root){
+  const lanes = Math.max(1, Math.floor((root.clientWidth + MAS_GAP) / (masMin() + MAS_GAP))), cols = lanes*MAS_Q;
+  const colW = (root.clientWidth - (cols-1)*MAS_GAP) / cols;
+  const minK = Math.min(cols, Math.max(2, Math.ceil((masMin()*.62 + MAS_GAP) / (colW + MAS_GAP))));
+  return {lanes, cols, colW, minK, wOf:k=>k*colW+(k-1)*MAS_GAP};
+}
+// How roomy a resized card is, with the text size taken out: 1 narrow ... 4 very wide. The CSS reflows its insides by it.
+function cardBucket(c, px){ const nw = px / (+S.settings.textScale||1.5); c.dataset.w = nw<380 ? "1" : nw<580 ? "2" : nw<820 ? "3" : "4"; }
 function masLayout(root){
   const cards=[...root.children].filter(c=>c.classList.contains("card")); if(!cards.length) return;
   const sy = window.scrollY; root.style.minHeight = root.offsetHeight + "px";   // hold the page height while cards are re-measured, so the view doesn't jump
-  const lanes = Math.max(1, Math.floor((root.clientWidth + MAS_GAP) / (masMin() + MAS_GAP)));
-  root.style.gridTemplateColumns = `repeat(${lanes},minmax(0,1fr))`;
-  const base = cards.map(c=>masSpan(c, lanes)), wide = {};          // wide[i] = lanes a card was widened to on an earlier pass
+  const G = masGeom(root), lanes = G.lanes, cols = G.cols;
+  root.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  root.classList.toggle("rz-off", lanes<2);
+  cards.forEach(c=>{ if(!c.querySelector(":scope > .rzh")) c.insertAdjacentHTML("beforeend", '<i class="rzh l" title="Drag to change the width \u00b7 double-click to reset"></i><i class="rzh r" title="Drag to change the width \u00b7 double-click to reset"></i>'); });
+  const fixed = cards.map(c=>lanes>1 && cardW(c)!=null);
+  const base = cards.map((c,i)=>fixed[i] ? Math.max(G.minK, Math.min(cols, Math.round(cardW(c)*cols))) : masSpan(c, lanes)*MAS_Q), wide = {};
   let plan = null;
   for(let pass=0; pass<6; pass++){
     const span = cards.map((c,i)=>wide[i]||base[i]);
-    cards.forEach((c,i)=>{ c.classList.remove("fill"); c.style.gridColumn = `span ${span[i]}`; c.style.gridRow = ""; });
+    cards.forEach((c,i)=>{ c.classList.remove("fill"); c.style.gridColumn = `span ${span[i]}`; c.style.gridRow = "";
+      if(fixed[i]) cardBucket(c, G.wOf(span[i])); else delete c.dataset.w; });
     const H = cards.map(c=>Math.ceil((c.offsetHeight + MAS_GAP) / MAS_UNIT));
-    const lh = Array(lanes).fill(0), queue = cards.map((c,i)=>i), place = [];
-    const put = (i, lane, top) => { for(let j=lane;j<lane+span[i];j++) lh[j]=top+H[i]; place[i]={lane, top, k:span[i]}; };
+    const lh = Array(cols).fill(0), queue = cards.map((c,i)=>i), place = [];
+    const put = (i, col, top) => { for(let j=col;j<col+span[i];j++) lh[j]=top+H[i]; place[i]={lane:col, top, k:span[i]}; };
     let pulls = 0;
     while(queue.length){
       const i = queue[0], k = span[i];
-      if(k===1){ const lane = lh.indexOf(Math.min(...lh)); put(i, lane, lh[lane]); queue.shift(); continue; }
       let best=null;
-      for(let s0=0;s0<=lanes-k;s0++){ const seg=lh.slice(s0,s0+k), top=Math.max(...seg), waste=seg.reduce((a,v)=>a+top-v,0);
+      for(let s0=0;s0<=cols-k;s0++){ const seg=lh.slice(s0,s0+k), top=Math.max(...seg), waste=seg.reduce((a,v)=>a+top-v,0);
         if(!best || top<best.top || (top===best.top && waste<best.waste)) best={s0, top, waste}; }
-      const lag = lh.slice(best.s0, best.s0+k).map(v=>best.top-v), worst = Math.max(...lag);
-      const small = worst*MAS_UNIT > 90 && pulls < 40 ? queue.slice(1, 8).find(j=>span[j]===1 && H[j] <= worst + 30) : undefined;
-      if(small!==undefined){ const lane = best.s0 + lag.indexOf(worst); put(small, lane, lh[lane]); queue.splice(queue.indexOf(small),1); pulls++; continue; }
+      // before a card wider than a lane, pull one of the next narrower cards into the deepest dip under it
+      if(k>MAS_Q && pulls<40){ let pick=null;
+        for(const j of queue.slice(1, 8)){ if(span[j]>=k) continue;
+          for(let s1=best.s0; s1<=best.s0+k-span[j]; s1++){ const top=Math.max(...lh.slice(s1,s1+span[j])), lag=best.top-top;
+            if(lag*MAS_UNIT>90 && H[j]<=lag+30 && (!pick || top<pick.top)) pick={j, s1, top}; }
+          if(pick) break; }
+        if(pick){ put(pick.j, pick.s1, pick.top); queue.splice(queue.indexOf(pick.j),1); pulls++; continue; } }
       put(i, best.s0, best.top); queue.shift();
     }
-    // stretch each card down to the next card in its lanes (or the bottom)
+    // stretch each card down to the next card in its columns (or the bottom)
     const end = Math.max(...lh);
     cards.forEach((c,i)=>{ const p=place[i], bot=p.top+H[i]; let to=end;
       cards.forEach((d,j)=>{ if(j===i) return; const q=place[j]; if(q.top<bot) return; if(q.lane < p.lane+p.k && q.lane+q.k > p.lane) to=Math.min(to, q.top); });
       p.rows = Math.max(H[i], to-p.top); p.h = H[i]; });
     plan = {place};
-    // a lane beside a card that stays empty for the card's whole height: widen that card and plan again
-    const busy = (lane, top, bot, skip) => place.some((q,j)=>j!==skip && lane>=q.lane && lane<q.lane+q.k && q.top<bot && q.top+q.rows>top);
+    // a column beside a card that stays empty for the card's whole height: widen that card and plan again
+    // (not a card whose width you set yourself)
+    const busy = (col, top, bot, skip) => place.some((q,j)=>j!==skip && col>=q.lane && col<q.lane+q.k && q.top<bot && q.top+q.rows>top);
     let changed = false;
-    cards.forEach((c,i)=>{ const p=place[i], bot=p.top+p.rows; let L=p.lane, k=p.k;
-      while(L+k<lanes && !busy(L+k, p.top, bot, i)) k++;
+    cards.forEach((c,i)=>{ if(fixed[i]) return; const p=place[i], bot=p.top+p.rows; let L=p.lane, k=p.k;
+      while(L+k<cols && !busy(L+k, p.top, bot, i)) k++;
       while(L>0 && !busy(L-1, p.top, bot, i)){ L--; k++; }
       if(k>p.k){ wide[i]=k; changed=true; } });
     if(!changed) break;
@@ -2610,7 +2671,7 @@ let litCard=null;
 function unlight(c){ if(!c) return; c.classList.remove("lit","tilt"); c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); }
 document.addEventListener("pointermove", e=>{
   if(REDUCED || !FINE) return;
-  const c = document.body.classList.contains("dragging") ? null : (e.target.closest && e.target.closest(".grid > .card"));
+  const c = (document.body.classList.contains("dragging") || document.body.classList.contains("resizing")) ? null : (e.target.closest && e.target.closest(".grid > .card"));
   if(litCard && litCard!==c) unlight(litCard);
   litCard = c; if(!c) return;
   const r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
@@ -3358,8 +3419,8 @@ function renderMe(){
   <div class="row"><button class="btn sm" data-a="showQR">Show QR code</button><button class="btn sm" data-a="copySetup">Copy setup link</button><button class="btn sm ghost" data-a="unlinkDevice">Unlink this device</button></div>
   <div id="qrBox" style="margin-top:10px"></div>
   <h3>Layout</h3>
-  <p class="small muted">Press and hold a card's title, then drag it to where you want it. This works on every page in the sidebar.</p>
-  <button class="btn" data-a="resetLayout">Reset layout</button>
+  <p class="small muted">Press and hold a card's title, then drag it to where you want it. To change a card's width, hover its left or right edge until an amber bar shows, then drag the bar; double-click the bar to put that card back to its normal width. This works on every page in the sidebar.</p>
+  <button class="btn" data-a="resetLayout">Reset layout and widths</button>
   <h3>Backup</h3>
   <div class="row"><button class="btn" data-a="export">Save a backup</button><button class="btn" data-a="import">Restore from backup</button></div>
   <p class="small muted">Do this now and then. Clearing your browser data would also clear the planner.</p>
@@ -3488,7 +3549,7 @@ const A = {
   goalDel(el){ const g=find(S.goals,el.dataset.id); if(g && confirm(`Delete the goal "${g.title}"?`)){ S.goals=S.goals.filter(x=>x!==g); commit(); } },
   stepTog(el){ const g=find(S.goals,el.dataset.g), s=g&&find(g.steps,el.dataset.id); if(s){ s.done=!s.done; commit(); } },
   stepDel(el){ const g=find(S.goals,el.dataset.g); if(g){ g.steps=g.steps.filter(s=>s.id!==el.dataset.id); commit(); } },
-  resetLayout(){ delete S.settings.order; sortCards(); commit(); },
+  resetLayout(){ if(!confirm("Put every card back in its original place and width, on every page?")) return; delete S.settings.order; delete S.settings.paneOrder; delete S.settings.cardW; sortCards(); commit(); },
   async syncNow(){
     const btns=[...document.querySelectorAll('[data-a="syncNow"]')]; btns.forEach(b=>{ b.disabled=true; b.dataset.l=b.textContent; b.textContent="Syncing\u2026"; });
     try{ const h=await gcall("syncHealth"); applyData({health:h}); render(); if(document.getElementById("meDlg").open) renderMe();
@@ -3644,6 +3705,43 @@ document.getElementById("meDlg").addEventListener("click", ev=>{ if(ev.target.id
     if(drag.root.id==="grid"){ const vis=[...drag.root.children].map(c=>c.id.replace(/^c-/,"")); let k=0; S.settings.order=cards.map(c=>vis.includes(c.id)?vis[k++]:c.id); }
     else (S.settings.paneOrder ||= {})[VIEW] = [...drag.root.children].map(c=>c.dataset.k).filter(Boolean);
     drag=null; sortCards(); commit();
+  };
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", end);
+})();
+
+
+/* ================================================================ resize cards */
+// Hover a card's left or right edge: an amber bar shows. Drag it to make the card narrower or wider; the cards
+// around it re-flow as you go and the card's insides re-arrange for the new width. Double-click the bar to reset.
+(function(){
+  let rz=null;
+  [document.getElementById("grid"), document.getElementById("pane")].forEach(root=>{
+    root.addEventListener("pointerdown", e=>{
+      const h=e.target.closest(".rzh"); if(!h || root.classList.contains("rz-off")) return;
+      const card=h.parentNode; if(!card || card.parentNode!==root) return;
+      e.preventDefault(); e.stopPropagation();
+      rz={card, root, pid:e.pointerId, x0:e.clientX, w0:card.getBoundingClientRect().width, side:h.classList.contains("l")?-1:1, k:null};
+      try{ h.setPointerCapture(e.pointerId); }catch(_){}
+      card.classList.add("resizing"); document.body.classList.add("resizing");
+    });
+    root.addEventListener("dblclick", e=>{
+      const h=e.target.closest(".rzh"); if(!h) return; const card=h.parentNode; if(!card || card.parentNode!==root) return;
+      e.preventDefault(); setCardW(card, null); masLayout(root); commit();
+    });
+  });
+  // the amber bar sits level with the pointer, so it shows even on a card taller than the screen
+  document.addEventListener("pointermove", e=>{ const h=!rz && e.target.closest && e.target.closest(".rzh"); if(h) h.style.setProperty("--by", (e.clientY - h.getBoundingClientRect().top)+"px"); }, {passive:true});
+  document.addEventListener("pointermove", e=>{
+    if(!rz || e.pointerId!==rz.pid) return; e.preventDefault();
+    const G=masGeom(rz.root), w=rz.w0 + rz.side*(e.clientX-rz.x0);
+    const k=Math.max(G.minK, Math.min(G.cols, Math.round((w+MAS_GAP)/(G.colW+MAS_GAP))));
+    if(k!==rz.k){ rz.k=k; setCardW(rz.card, k/G.cols); masLayout(rz.root); }
+  }, {passive:false});
+  const end=e=>{
+    if(!rz || (e && e.pointerId!==rz.pid)) return;
+    rz.card.classList.remove("resizing"); document.body.classList.remove("resizing");
+    const moved=rz.k!=null; rz=null; if(moved) commit();
   };
   document.addEventListener("pointerup", end);
   document.addEventListener("pointercancel", end);
