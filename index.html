@@ -566,6 +566,10 @@ body.dragging .card:hover{transform:none}body.dragging .card.lifting{transform:s
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 /* Speak button */
 .btn.speak{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;font-weight:600}
+.btn.tidy{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-weight:600;white-space:nowrap}
+.btn.tidy.busy{opacity:.75;pointer-events:none}.btn.tidy.busy .ti{display:inline-block;animation:tidySpin 1s linear infinite}@keyframes tidySpin{to{transform:rotate(360deg)}}
+.btn.tidy.undo{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent)}
+textarea.tidying{opacity:.6}
 .speak .wave{display:inline-flex;align-items:center;gap:2px;height:14px}
 .speak .wave i{display:block;width:3px;height:6px;border-radius:2px;background:currentColor;opacity:.75}
 .speak.rec{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -1209,7 +1213,7 @@ card("dump","s4","Clear your head",()=>{
     <textarea id="dumpText" placeholder="Empty your head. Anything goes, one thing per line.&#10;Dentist Tue 4pm&#10;Buy protein powder&#10;Feeling tired but grateful for a calm morning with family"></textarea>
     <button class="btn mic" id="micBtn" data-a="mic" title="${SR?"Speak":"Dictation: press the \ud83c\udfa4 key or Fn twice"}">\ud83c\udfa4</button></div>
     <div class="row between" style="margin-top:10px;gap:10px;align-items:flex-start"><span class="tiny muted">Days and times go to Week, things to do to your list, thoughts and feelings to your Journal. Start a line with <b>list:</b>, <b>week:</b> or <b>journal:</b> to choose.</span>
-    <button class="btn pri sm" data-a="sortDump">Sort it</button></div>
+    <span class="row" style="gap:8px;flex:none">${tidyBtn("dumpText","list")}<button class="btn pri sm" data-a="sortDump">Sort it</button></span></div>
     ${lastSorted?`<ul class="sorted list">${lastSorted.items.map((i,n)=>`<li class="srow"><span class="sk">${DUMP_KINDS[i.kind][0]} ${i.kind==="ev"?`${fmtDate(i.date)}${i.time?" "+fmtTime(i.time):""}`:DUMP_KINDS[i.kind][1]}</span><span class="st">${esc(clipTxt(i.text,140))}</span>
         <span class="smv">${Object.keys(DUMP_KINDS).filter(k=>k!==i.kind).map(k=>`<button data-a="moveSorted" data-n="${n}" data-k="${k}" title="Move to ${DUMP_KINDS[k][1]}">${DUMP_KINDS[k][0]}</button>`).join("")}</span></li>`).join("")}</ul>
       <div class="row between"><span class="tiny muted">Wrong place? Tap an icon to move it.</span><button class="btn sm ghost" data-a="undoSort">Undo</button></div>`:""}`;
@@ -1248,7 +1252,7 @@ card("journal","s4","Journal",()=>{
   const E=jEntries(), t=today(), tn=E.filter(e=>e.d===t).length, last=E[0], st=jStreak();
   return `<div class="jprompt">${esc(jPrompt())}</div>
     <textarea id="jQuick" class="jta" placeholder="Write freely, or tap Speak and talk\u2026"></textarea>
-    <div class="row between" style="margin-top:8px;gap:8px"><button class="btn speak" id="jMicQ" data-a="jMic" data-b="jMicQ" data-t="jQuick" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><span class="tiny muted" style="flex:1;text-align:right">${tn?`${tn} ${tn>1?"entries":"entry"} today`:"Nothing written today"}${st>1?` \u00b7 ${st}-day streak`:""}</span><button class="btn pri sm" data-a="jSave" data-src="jQuick">Save</button></div>
+    <div class="row between" style="margin-top:8px;gap:8px"><button class="btn speak" id="jMicQ" data-a="jMic" data-b="jMicQ" data-t="jQuick" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button>${tidyBtn("jQuick","journal")}<span class="tiny muted" style="flex:1;text-align:right">${tn?`${tn} ${tn>1?"entries":"entry"} today`:"Nothing written today"}${st>1?` \u00b7 ${st}-day streak`:""}</span><button class="btn pri sm" data-a="jSave" data-src="jQuick">Save</button></div>
     ${last?`<div class="jlast"><div class="tiny muted">Last entry \u00b7 ${fmtDate(last.d)}${jTime(last)?" \u00b7 "+jTime(last):""}</div><p>${esc(clipTxt(last.text,200))}</p></div>`:""}
     <button class="btn sm jopen" data-a="view" data-v="journal">Open journal${E.length?` (${E.length})`:""} \u2192</button>`;
 });
@@ -2600,7 +2604,7 @@ function journalPage(){
   const wp=jWheelActive(), hasW=wheelPrompts().length;
   const write = panel("s8","Write", `<div class="row between" style="gap:10px"><div class="jprompt${wp?" wheelp":""}" style="margin:0">${wp?`<span class="wtag">\ud83c\udfa1 From your life wheel</span>`:""}${esc(wp?wp.t:jPrompt())}</div><span class="row" style="gap:4px;flex:none">${hasW?`<button class="btn sm ${wp?"pri":"ghost"}" data-a="jWheelP" title="${wp?"Another life wheel prompt":"Write about your life wheel"}">\ud83c\udfa1</button>`:""}<button class="btn sm ghost" data-a="jPromptNext" title="Another prompt">\u21bb</button></span></div>
       <textarea id="jMain" class="jta big" placeholder="Write freely, or tap Speak and just talk. Nobody is grading this."></textarea>
-      <div class="row between" style="margin-top:8px;gap:10px"><button class="btn speak" id="jMicM" data-a="jMic" data-b="jMicM" data-t="jMain" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><span class="tiny muted" style="flex:1">Your words appear as you talk; tap again to stop, then Save. Thoughts from Clear your head land here too.</span><button class="btn pri sm" data-a="jSave" data-src="jMain">Save entry</button></div>`);
+      <div class="row between" style="margin-top:8px;gap:10px"><button class="btn speak" id="jMicM" data-a="jMic" data-b="jMicM" data-t="jMain" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button>${tidyBtn("jMain","journal")}<span class="tiny muted" style="flex:1">Your words appear as you talk; tap again to stop${canTidy()&&S.settings.autoTidy!==false?" and Claude tidies them":""}, then Save. Thoughts from Clear your head land here too.</span><button class="btn pri sm" data-a="jSave" data-src="jMain">Save entry</button></div>`);
   // 12-week grid of days written
   const start=addDays(monday(new Date()),-11*7), have={}; E.forEach(e=>have[e.d]=(have[e.d]||0)+1);
   const cells=[]; for(let k=0;k<84;k++){ const d=ymd(addDays(start,k)), n=have[d]||0;
@@ -4101,6 +4105,13 @@ function renderMe(){
     <details><summary class="small muted" style="cursor:pointer">Change the athletedata key</summary>`:`<p class="small">Paste your athletedata API key (athletedata.health/dashboard/mcp, starts with sk_soma_):</p>`}
   <div class="row"><input type="password" id="adKey" placeholder="sk_soma_\u2026" autocomplete="off"><button class="btn sm pri" data-a="saveAdKey">Save &amp; sync</button></div>
   ${SERVER.hasKey?`</details>`:""}
+  <h4 style="margin:18px 0 6px">\u2728 Claude tidy-up for dictation</h4>
+  ${SERVER.hasClaude?`<p class="small">On. After you speak into a journal box or Clear your head, Claude fixes punctuation, misheard words and filler, keeping your words. <b>Undo tidy</b> brings back exactly what you said.</p>
+    <label class="row small" style="gap:8px;cursor:pointer"><input type="checkbox" data-a="autoTidyT" ${S.settings.autoTidy!==false?"checked":""}> Tidy automatically when I stop speaking (otherwise tap \u2728 Tidy)</label>
+    <details style="margin-top:8px"><summary class="small muted" style="cursor:pointer">Change or remove the Claude API key</summary>`
+   :`<p class="small">Paste a Claude API key to have Claude tidy what you dictate. Create one at platform.claude.com \u203a API keys (it starts with sk-ant-). It's kept in your private Apps Script settings, never in this page. Each tidy-up costs a fraction of a cent.</p>`}
+  <div class="row"><input type="password" id="clKey" placeholder="sk-ant-\u2026" autocomplete="off"><button class="btn sm pri" data-a="saveClaudeKey">Save key</button>${SERVER.hasClaude?`<button class="btn sm ghost" data-a="removeClaudeKey">Remove</button>`:""}</div>
+  ${SERVER.hasClaude?`</details>`:""}
   <h3>Motivation</h3>
   <label class="small muted" for="whyIn">Why you started (shows on the Health banner)</label>
   <input type="text" id="whyIn" value="${esc(S.profile.why||"")}" data-c="why" placeholder="e.g. to run 5K under 30 min and be strong for my family" style="width:100%;margin:4px 0 10px">
@@ -4225,6 +4236,7 @@ const A = {
   cvDel(){ const vs=ensureViews(), v=curCalView(); if(vs.length<2) return; if(!confirm(`Delete the view "${v.name}"?`)) return; S.settings.calViews=vs.filter(x=>x.id!==v.id); S.settings.calView=S.settings.calViews[0].id; commit(); },
   mic(el){ toggleMic(); },
   jMic(el){ toggleMic(el.dataset.b, el.dataset.t, true); },
+  tidy(el){ tidyRun(el.dataset.t, el.dataset.k); },
   habTog(el){ const h=find(S.habits,el.dataset.id), d=el.dataset.d; if(!h) return; if(h.log[d]) delete h.log[d]; else h.log[d]=true; commit(); },
   habEdit(){ habitEdit=!habitEdit; render(); },
   habDay(el){ const h=find(S.habits,el.dataset.id); if(h){ h.days[+el.dataset.i]=!h.days[+el.dataset.i]; commit(); } },
@@ -4268,6 +4280,13 @@ const A = {
     showToast("Saving the key and syncing\u2026");
     try{ const h=await gcall("setAthleteKey", k); SERVER.hasKey=true; SERVER.hourly=true; applyData({health:h}); render(); renderMe(); showToast("Key saved. Garmin and MyFitnessPal are synced."); }
     catch(e){ alert(e.message); } },
+  async saveClaudeKey(){ const el=document.getElementById("clKey"), k=el.value.trim(); if(!k) return; el.value="";
+    showToast("Checking the key with Claude\u2026");
+    try{ await gcall("setClaudeKey", k); SERVER.hasClaude=true; render(); renderMe(); showToast("Claude tidy-up is on."); }
+    catch(e){ alert(e.message); } },
+  async removeClaudeKey(){ if(!confirm("Remove the Claude API key? Dictation goes back to plain speech-to-text.")) return;
+    try{ await gcall("setClaudeKey", ""); SERVER.hasClaude=false; render(); renderMe(); showToast("Claude key removed."); }catch(e){ alert(e.message); } },
+  autoTidyT(el){ S.settings.autoTidy = !!el.checked; commit(); },
   copySyncLink(){ const i=document.getElementById("syncLink"); i.select();
     (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(()=>showToast("Sync link copied."))
       .catch(()=>{ try{ document.execCommand("copy"); showToast("Sync link copied."); }catch(e){ showToast("Select the link and copy it."); } }); },
@@ -4495,6 +4514,32 @@ document.getElementById("meDlg").addEventListener("click", ev=>{ if(ev.target.id
 /* ================================================================ voice */
 // Dictation into a text box. Brain dump: one line per phrase. Journal: flowing sentences. Words appear as you speak.
 let rec=null, recIds=null;
+// Claude tidy-up for dictated text (web version only: needs the planner server and a Claude API key in Me).
+// The tidied text replaces the box; "Undo tidy" brings your exact words back until you edit the box.
+const TIDY = {};   // textarea id -> {raw, tidied}
+function canTidy(){ return typeof SERVER!=="undefined" && !!(SERVER && SERVER.hasClaude) && typeof gcall==="function"; }
+function tidyBtn(taId, kind){
+  if(!canTidy()) return "";
+  const el=document.getElementById(taId), u=TIDY[taId] && el && el.value===TIDY[taId].tidied;
+  return `<button class="btn tidy${u?" undo":""}" id="tdy-${taId}" data-a="tidy" data-t="${taId}" data-k="${kind}" title="${u?"Put back exactly what you said":"Claude fixes punctuation, misheard words and filler, keeping your words"}">${u?"\u21a9 Undo tidy":`<span class="ti">\u2728</span> Tidy`}</button>`;
+}
+function tidyLabel(taId){ const b=document.getElementById("tdy-"+taId), el=document.getElementById(taId); if(!b) return;
+  const u=TIDY[taId] && el && el.value===TIDY[taId].tidied;
+  b.classList.toggle("undo", !!u); b.innerHTML = u ? "\u21a9 Undo tidy" : `<span class="ti">\u2728</span> Tidy`;
+  b.title = u ? "Put back exactly what you said" : "Claude fixes punctuation, misheard words and filler, keeping your words"; }
+async function tidyRun(taId, kind){
+  const el=document.getElementById(taId), b=document.getElementById("tdy-"+taId); if(!el || !canTidy()) return;
+  if(TIDY[taId] && el.value===TIDY[taId].tidied){ el.value=TIDY[taId].raw; delete TIDY[taId]; tidyLabel(taId); showToast("Back to your exact words."); return; }
+  const raw=el.value; if(!raw.trim()){ showToast("Nothing to tidy yet."); return; }
+  if(b){ b.classList.add("busy"); b.innerHTML=`<span class="ti">\u2728</span> Tidying\u2026`; }
+  el.readOnly=true; el.classList.add("tidying");
+  try{ const r=await gcall("tidyText", raw, kind||"journal"); const cur=document.getElementById(taId)||el;
+    if(r && r.text && cur.value===raw){ cur.value=r.text; TIDY[taId]={raw, tidied:r.text}; showToast("Tidied by Claude. Tap Undo tidy to get your exact words back."); } }
+  catch(e){ showToast("Couldn't tidy: "+e.message); }
+  finally{ const cur=document.getElementById(taId)||el; cur.readOnly=false; cur.classList.remove("tidying"); const bb=document.getElementById("tdy-"+taId); if(bb) bb.classList.remove("busy"); tidyLabel(taId); }
+}
+document.addEventListener("input", ev=>{ const id=ev.target && ev.target.id; if(id && TIDY[id] && ev.target.value!==TIDY[id].tidied){ delete TIDY[id]; tidyLabel(id); } });
+
 function toggleMic(btnId="micBtn", taId="dumpText", prose=false){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition, ta=()=>document.getElementById(taId);
   if(!SR){ alert("This browser can't listen here. Click in the box and use your device's dictation instead (on a Mac press the \ud83c\udfa4 key or Fn twice; on iPhone tap the \ud83c\udfa4 on the keyboard)."); if(ta()) ta().focus(); return; }
@@ -4511,7 +4556,8 @@ function toggleMic(btnId="micBtn", taId="dumpText", prose=false){
       else interim += (interim?" ":"")+t; }
     show(interim); };
   r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") alert("The browser blocked the microphone here. Allow the microphone for this page, or use your device's dictation instead."); };
-  r.onend=()=>{ if(rec===r){ rec=null; recIds=null; } show(""); const b=document.getElementById(btnId); if(b) b.classList.remove("rec"); };
+  r.onend=()=>{ if(rec===r){ rec=null; recIds=null; } show(""); const b=document.getElementById(btnId); if(b) b.classList.remove("rec");
+    if(finals && canTidy() && S.settings.autoTidy!==false) tidyRun(taId, prose?"journal":"list"); };
   rec=r; recIds={b:btnId, t:taId}; r.start(); const b=document.getElementById(btnId); if(b) b.classList.add("rec");
 }
 
