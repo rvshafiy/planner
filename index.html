@@ -440,7 +440,47 @@ header.hero .btn:hover{background:rgba(255,255,255,.28)}
 .rzh::after{content:"";position:absolute;left:6px;top:var(--by,50%);width:4px;height:46px;margin-top:-23px;border-radius:4px;background:var(--accent);
   box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent);opacity:0;transition:opacity .2s,height .25s,margin-top .25s}
 .card:hover>.rzh::after{opacity:.35}
-.card>.rzh:hover::after,.card.resizing>.rzh::after{opacity:1;height:84px;margin-top:-42px}
+.card>.rzh:hover::after,.card>.rzh.act::after{opacity:1;height:84px;margin-top:-42px}
+.rzh.b{top:auto;bottom:-9px;left:22px;right:22px;width:auto;height:16px;cursor:ns-resize}
+.rzh.b::after{left:var(--bx,50%);top:6px;width:46px;height:4px;margin:0 0 0 -23px}
+.card>.rzh.b:hover::after,.card>.rzh.b.act::after{height:4px;margin:0 0 0 -42px;width:84px}
+body.resizing.rzv,body.resizing.rzv *{cursor:ns-resize!important}
+.card.hfix{display:flex;flex-direction:column}
+.card.hfix>.cbody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;margin-right:-6px;padding-right:6px}
+#c-week.hfix>.cbody{display:flex;flex-direction:column}
+/* sidebar reordering */
+#snav .sn.lifting{z-index:3;transform:scale(1.04);box-shadow:0 10px 30px rgba(0,0,0,.35);background:rgba(255,255,255,.12)}
+#snav.reordering .sn{transition:transform .2s}
+@media (min-width:761px){#snav .sn{touch-action:none}}
+/* badges behind "see all" */
+.bmore{margin-top:4px;grid-column:1/-1;flex-basis:100%;width:100%}.bmore summary{cursor:pointer;font-size:calc(12px * var(--fs,1));color:var(--accent2)}.bmore .bdgs{margin-top:8px}
+/* Today's wins, in the banner */
+.hwins{position:absolute;top:22px;right:26px;width:min(440px,38%);max-height:calc(100% - 96px);overflow:hidden;padding:14px 16px 12px;border-radius:18px;color:#fff;z-index:1;
+  background:linear-gradient(135deg,rgba(8,14,32,.62),rgba(8,14,32,.34));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 18px 44px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);
+  transform:translate(calc(var(--hx,0) * -10px), calc(var(--hy,0) * -5px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.hwins[hidden]{display:none}
+body:not([data-view="today"]) .hwins{display:none}
+body[data-view="today"] header.hero{min-height:300px}
+.hwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px}
+.hwh b{font:400 calc(22px * var(--fs,1))/1 "Bebas Neue",-apple-system,sans-serif;letter-spacing:.07em;color:#ffd79a;text-shadow:0 0 18px rgba(242,169,59,.45)}
+.hwh span{font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--accent);white-space:nowrap}
+.hwc{display:flex;flex-wrap:wrap;gap:6px}
+.hw{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:calc(11.5px * var(--fs,1));font-weight:600;white-space:nowrap;
+  background:rgba(76,195,138,.18);border:1px solid rgba(76,195,138,.4);color:#e9fff4}
+.hw em{font-style:normal;font-weight:700;color:#ffd79a;font-size:.88em}
+.hw.fl{background:rgba(255,122,40,.2);border-color:rgba(255,154,31,.5);color:#fff1e0}
+.hw.new{animation:hwIn .6s calc(var(--d,0) * 70ms) cubic-bezier(.3,1.5,.5,1) both}
+@keyframes hwIn{from{opacity:0;transform:translateY(8px) scale(.8)}}
+.hwe{font-size:calc(12.5px * var(--fs,1));color:rgba(255,255,255,.78)}
+.hwb{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.14);font-size:calc(11.5px * var(--fs,1));color:rgba(255,255,255,.75)}
+.hwb>span:first-child{white-space:nowrap;text-transform:uppercase;letter-spacing:.08em;font-size:.85em;font-weight:700;color:rgba(255,255,255,.6)}
+.hwb i{font-style:normal;font-size:1.35em;filter:drop-shadow(0 0 8px rgba(255,215,154,.6));animation:hwIn .6s both}
+.hwb .nbn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hwb .nbb{flex:1;min-width:40px;height:5px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}.hwb .nbb b{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffd79a)}
+header.hero.wstack .hwins{position:static;width:100%;max-height:none;order:1;transform:none}header.hero.wstack .hbtns{order:2}
+@media (max-width:720px){.hwins{padding:10px 12px;border-radius:14px}.hwc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.hwc::-webkit-scrollbar{display:none}
+  .hwh b{font-size:calc(17px * var(--fs,1))}body[data-view="today"] header.hero{min-height:210px}}
 .rz-off>.card>.rzh,body.dragging .rzh{display:none}
 body.resizing,body.resizing *{cursor:ew-resize!important;user-select:none!important}
 .card.resizing{outline:2px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:4px;transform:none!important}
@@ -756,6 +796,7 @@ body:not([data-view="today"]) header.hero{min-height:160px}
     <div class="brand"><img src="data:image/jpeg;base64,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" alt="" onerror="this.remove()">
       <div><h1 id="greet">Hello</h1><div class="sub" id="subline"></div><div class="dayline" id="dayline"></div></div>
     </div>
+    <div class="hwins" id="hwins" hidden aria-label="Today's wins"></div>
     <div class="hbtns">
       <span class="chip" id="schip"><span class="dot"></span><span id="schipt">Loading&#x2026;</span></span>
       <span class="chip" id="hchip"><span class="dot"></span><span id="hchipt">Health</span></span>
@@ -1672,6 +1713,11 @@ function gameCompute(){
     workouts:Object.values(c.rw).reduce((a,b)=>a+b,0), runs:runs.length, longRun:Math.max(0,...runs.map(a=>+a.distanceKm||0)),
     stepsBest:streaks[3].best, goodSleep:gdays.filter(d=>(G.days[d].sleepScore||0)>=80).length, todos:(S.todos||[]).filter(x=>x.done).length,
     water:countDays(x=>x.water && x.water>=st.waterGoal), wheel:(S.wheelLog||[]).length, level:lv.L, anyBest:Math.max(...streaks.map(x=>x.best)),
+    salahDays:countDays(x=>x.salah && ["f","d","a","m","i"].every(k=>x.salah[k])), qp:sumDaily("qp"), readBest:streaks[2].best, journalBest:streaks[4].best,
+    weeksBest:streaks[5].best, runKm:runs.reduce((a,r)=>a+(+r.distanceKm||0),0), food:gdays.filter(d=>G.days[d].food && G.days[d].food.kcal>0).length,
+    checkins:countDays(x=>!!x.mood), habits:Object.values(c.hab).reduce((a,b)=>a+b,0), activeDays:Object.keys(byDay).length,
+    bestDay:Math.max(0,...Object.values(byDay)), xp:total,
+    perfect:days.filter(d=>{ const x=dd(d), sl=x.salah||{}, g=gd(d); return ["f","d","a","m","i"].every(k=>sl[k]) && (x.qp||0)>=(st.quranGoal||4) && c.jour[d] && g.steps!=null && g.steps>=(g.stepGoal||st.stepGoal); }).length,
   };
   const B=(id,icon,name,desc,cur,goal)=>({id,icon,name,desc,cur:Math.min(cur,goal),goal,on:cur>=goal});
   const badges=[
@@ -1697,6 +1743,70 @@ function gameCompute(){
     B("lv5","\u26f0\ufe0f","Trailhead","Reach level 5",s.level,5),
     B("lv10","\ud83e\uddd7","Climber","Reach level 10",s.level,10),
     B("lv25","\ud83c\udfd4\ufe0f","Summit","Reach level 25",s.level,25),
+    // faith
+    B("fajr30","\ud83c\udf04","Dawn Keeper","Pray Fajr on 30 days",s.fajr,30),
+    B("fajr100","\u2600\ufe0f","Early Riser","Pray Fajr on 100 days",s.fajr,100),
+    B("salah50d","\ud83d\udd4b","Devoted","All five prayers on 50 days",s.salahDays,50),
+    B("salah100","\ud83d\udc8e","Unshakable","All five prayers 100 days in a row",s.salahBest,100),
+    B("qada100","\ud83d\udcff","Catching Up","Make up 100 missed prayers",s.qada,100),
+    B("qada500","\ud83e\uddf9","Clean Slate","Make up 500 missed prayers",s.qada,500),
+    B("quran30","\ud83d\udcdc","Devoted Reciter","Hit your Quran goal 30 days in a row",s.quranBest,30),
+    B("qp100","\ud83d\udd6f\ufe0f","Hundred Pages","Read 100 pages of Quran",s.qp,100),
+    B("qp604","\ud83c\udf1f","Cover to Cover","Read 604 pages of Quran",s.qp,604),
+    B("khatam3","\u2728","Triple Khatam","Finish the whole Quran 3 times",s.khatams,3),
+    // reading and writing
+    B("read7","\ud83d\udcd7","Page Turner","Hit your reading goal 7 days in a row",s.readBest,7),
+    B("read30","\ud83d\udcd8","Daily Reader","Hit your reading goal 30 days in a row",s.readBest,30),
+    B("pages1000","\ud83c\udfdb\ufe0f","Library Card","Read 1,000 pages",s.pages,1000),
+    B("pages5000","\ud83c\udf93","Scholar","Read 5,000 pages",s.pages,5000),
+    B("jstreak7","\ud83d\udcdd","Diary Week","Journal 7 days in a row",s.journalBest,7),
+    B("jstreak30","\ud83d\udcd3","Diary Month","Journal 30 days in a row",s.journalBest,30),
+    B("jr100","\ud83d\uddde\ufe0f","Memoirist","Write 100 journal entries",s.journal,100),
+    B("jr365","\ud83d\udcda","A Year in Words","Write 365 journal entries",s.journal,365),
+    // training
+    B("move4","\ud83d\udcc5","Consistent","4 weeks in a row with 3+ sessions",s.weeksBest,4),
+    B("move12","\ud83d\uddd3\ufe0f","Quarter Strong","12 weeks in a row with 3+ sessions",s.weeksBest,12),
+    B("wo100","\ud83d\udcaf","Centurion","Finish 100 app workouts",s.workouts,100),
+    B("wo250","\ud83e\uddbe","Machine","Finish 250 app workouts",s.workouts,250),
+    B("run25","\ud83d\udee3\ufe0f","Road Regular","Log 25 runs on Garmin",s.runs,25),
+    B("run100","\ud83d\udc0e","Distance Devotee","Log 100 runs on Garmin",s.runs,100),
+    B("run10k","\ud83e\udd49","10K","Run 10 km in one go",s.longRun,10),
+    B("runHM","\ud83e\udd48","Half Marathon","Run 21.1 km in one go",s.longRun,21.1),
+    B("runFM","\ud83e\udd47","Marathon","Run 42.2 km in one go",s.longRun,42.2),
+    B("runKm100","\ud83d\uddfa\ufe0f","100 km Club","Run 100 km in all",s.runKm,100),
+    B("runKm500","\ud83c\udf0d","500 km Club","Run 500 km in all",s.runKm,500),
+    // health
+    B("steps14","\ud83e\udd7e","Strider","Hit your step goal 14 days in a row",s.stepsBest,14),
+    B("steps30","\u26fa","Trekker","Hit your step goal 30 days in a row",s.stepsBest,30),
+    B("sleep30","\ud83d\udecc","Dream Team","Sleep score 80+ on 30 nights",s.goodSleep,30),
+    B("sleep100","\ud83c\udf0c","Sleep Master","Sleep score 80+ on 100 nights",s.goodSleep,100),
+    B("food30","\ud83e\udd57","Fuel Tracker","Log your food on 30 days",s.food,30),
+    B("water30","\ud83c\udf0a","Well Watered","Reach your water goal on 30 days",s.water,30),
+    B("check30","\ud83e\ude9e","Self-Aware","Do 30 check-ins",s.checkins,30),
+    // life
+    B("todo100","\ud83d\udccb","Get It Done","Tick off 100 to-dos",s.todos,100),
+    B("todo500","\ud83d\ude80","Unstoppable","Tick off 500 to-dos",s.todos,500),
+    B("habit100","\ud83d\udd01","Habit Builder","Tick 100 habits",s.habits,100),
+    B("habit500","\ud83e\uddf1","Rock Solid","Tick 500 habits",s.habits,500),
+    B("wheel12","\ud83c\udfa1","In Harmony","12 life wheel check-ins",s.wheel,12),
+    // streaks, days and XP
+    B("streak7","\u2734\ufe0f","Spark","Keep any streak going 7 days",s.anyBest,7),
+    B("streak14","\ud83d\udd6f\ufe0f","Kindled","Keep any streak going 14 days",s.anyBest,14),
+    B("streak60","\u2604\ufe0f","Blaze","Keep any streak going 60 days",s.anyBest,60),
+    B("streak100","\ud83c\udf0b","Eternal Flame","Keep any streak going 100 days",s.anyBest,100),
+    B("active30","\ud83d\udcc6","Showing Up","Earn XP on 30 days",s.activeDays,30),
+    B("active100","\ud83c\udfaf","Habitual","Earn XP on 100 days",s.activeDays,100),
+    B("active365","\ud83c\udf86","Year-Rounder","Earn XP on 365 days",s.activeDays,365),
+    B("day200","\u26a1","Big Day","Earn 200 XP in one day",s.bestDay,200),
+    B("day400","\ud83c\udf20","Epic Day","Earn 400 XP in one day",s.bestDay,400),
+    B("perfect1","\ud83c\udf08","Perfect Day","All five prayers, Quran goal, journal and step goal on one day",s.perfect,1),
+    B("perfect7","\ud83d\udc51","Perfect Seven","7 perfect days",s.perfect,7),
+    B("xp5k","\ud83d\udca0","5K XP","Earn 5,000 XP in all",s.xp,5000),
+    B("xp25k","\ud83d\udd31","25K XP","Earn 25,000 XP in all",s.xp,25000),
+    B("lv15","\ud83c\udf32","Ridge Walker","Reach level 15",s.level,15),
+    B("lv20","\ud83e\udd85","Summit Seeker","Reach level 20",s.level,20),
+    B("lv30","\ud83d\uddfb","Mountain","Reach level 30",s.level,30),
+    B("lv50","\u2601\ufe0f","Above the Clouds","Reach level 50",s.level,50),
   ];
   const tx=dayXP(t,c);
   return {total, byDay, ...lv, rank:rankOf(lv.L), today:tx.xp, todayParts:tx.parts, streaks, badges};
@@ -1717,7 +1827,9 @@ function gameCard(){
   const sk=g.streaks.map(s=>`<div class="stk${s.n?"":" off"}${s.risk?" risk":""}" data-tip="${esc(`<b>${s.icon} ${esc(s.label)}</b><div>${s.n} ${s.week?"week":"day"}${s.n===1?"":"s"} now \u00b7 best ${s.best}</div><div>${s.week?`${s.thisWeek} active day${s.thisWeek===1?"":"s"} this week`:s.today?"Done today \u2713":s.risk?"Do it today to keep the streak":"Start one today"}</div>`)}">
       ${flameSvg(s)}<div><b>${s.n}</b><span>${s.week?"wk":s.n===1?"day":"days"}</span><div class="tiny muted">${esc(s.short||s.label)}</div></div></div>`).join("");
   const on=g.badges.filter(b=>b.on).length;
-  const bd=[...g.badges].sort((a,b)=>(b.on-a.on)||(b.cur/b.goal-a.cur/a.goal)).map(b=>`<span class="bdg${b.on?" on":""}" data-tip="${esc(`<b>${b.icon} ${esc(b.name)}</b><div>${esc(b.desc)}</div><div>${b.on?"Unlocked \u2713":`${fmt0(b.cur)} / ${fmt0(b.goal)}`}</div>`)}">${b.icon}${b.on?"":`<i><b style="width:${(b.cur/b.goal*100).toFixed(0)}%"></b></i>`}</span>`).join("");
+  const at=badgeAt(), bdg=b=>`<span class="bdg${b.on?" on":""}" data-tip="${esc(`<b>${b.icon} ${esc(b.name)}</b><div>${esc(b.desc)}</div><div>${b.on?`Unlocked \u2713${at[b.id]?` \u00b7 ${fmtDate(at[b.id],{day:"numeric",month:"short"})}`:""}`:`${fmt0(b.cur)} / ${fmt0(b.goal)}`}</div>`)}">${b.icon}${b.on?"":`<i><b style="width:${(b.cur/b.goal*100).toFixed(0)}%"></b></i>`}</span>`;
+  const sorted=[...g.badges].sort((a,b)=>(b.on-a.on)||(b.cur/b.goal-a.cur/a.goal)), shown=Math.max(on+8, 24);
+  const bd=sorted.slice(0,shown).map(bdg).join("") + (sorted.length>shown?`<details class="bmore"><summary>See all ${g.badges.length} badges</summary><div class="bdgs">${sorted.slice(shown).map(bdg).join("")}</div></details>`:"");
   return `<div class="lvtop"><div class="lvring">${ring}<b>${g.L}</b></div>
       <div class="lvmid"><div class="lvrank">${esc(g.rank)}</div><div class="tiny muted">Level ${g.L} \u00b7 ${fmt0(g.total)} XP in all</div>
         <div class="bar lvbar"><i style="width:${(pct*100).toFixed(1)}%"></i></div><div class="tiny muted">${fmt0(g.need-g.into)} XP to level ${g.L+1}</div></div>
@@ -1744,15 +1856,52 @@ function gameAfterRender(){
   const chip=document.getElementById("lvchip");
   if(chip){ chip.hidden=false; chip.innerHTML=`<span class="lvn">Lv ${g.L}</span><span class="lvt">${esc(g.rank)}</span><i><b style="width:${(g.into/g.need*100).toFixed(1)}%"></b></i>`; chip.title=`${fmt0(g.need-g.into)} XP to level ${g.L+1} \u00b7 +${g.today} XP today`; }
   if(XP_PREV!=null && g.total!==XP_PREV && performance.now()-lastPress.t<2500 && !REDUCED) xpFloat(g.total-XP_PREV, lastPress.x, lastPress.y-10);
-  XP_PREV=g.total;
+  XP_PREV=g.total; heroWins();
   const kL=KEY+".lvl", prevL=+localStorage.getItem(kL)||0;
   if(prevL && g.L>prevL){ gToast("\u26f0\ufe0f", `Level ${g.L} \u00b7 ${g.rank}`, `You climbed to level ${g.L}. ${fmt0(g.need)} XP to the next one.`); confettiBurst(); }
   if(g.L>prevL) localStorage.setItem(kL, g.L);
   const kB=KEY+".badges", on=g.badges.filter(b=>b.on).map(b=>b.id); let seen=null; try{ seen=JSON.parse(localStorage.getItem(kB)||"null"); }catch(e){}
   if(!Array.isArray(seen)){ localStorage.setItem(kB, JSON.stringify(on)); return; }
   const fresh=on.filter(id=>!seen.includes(id));
-  if(fresh.length){ fresh.forEach(id=>{ const b=g.badges.find(x=>x.id===id); gToast(b.icon, `Badge unlocked: ${b.name}`, b.desc); }); confettiBurst(); localStorage.setItem(kB, JSON.stringify([...new Set([...seen, ...on])])); }
+  if(fresh.length){ const at=badgeAt(), t=today(); fresh.forEach(id=>{ at[id]=t; }); localStorage.setItem(KEY+".badgeAt", JSON.stringify(at));
+    const fb=fresh.map(id=>g.badges.find(x=>x.id===id));
+    if(fb.length>3) gToast("\ud83c\udfc6", `${fb.length} badges unlocked`, fb.slice(0,5).map(b=>b.icon+" "+b.name).join(" \u00b7 ")+(fb.length>5?" \u2026":""));
+    else fb.forEach(b=>gToast(b.icon, `Badge unlocked: ${b.name}`, b.desc));
+    confettiBurst(); localStorage.setItem(kB, JSON.stringify([...new Set([...seen, ...on])])); heroWins(); }
 }
+// when each badge was unlocked on this device (for "new badges" in the banner)
+function badgeAt(){ try{ return JSON.parse(localStorage.getItem(KEY+".badgeAt")||"{}")||{}; }catch(e){ return {}; } }
+// ---- Today's wins, in the banner: everything that earned XP today, streaks kept alive, and new or next badges
+let winsSeen=null;
+function heroWins(){
+  const el=document.getElementById("hwins"), g=GAME; if(!el) return; if(!g){ el.hidden=true; return; } el.hidden=false;
+  const at=badgeAt(), wk=ymd(addDays(fromYmd(today()),-6));
+  const newB=g.badges.filter(b=>b.on && at[b.id] && at[b.id]>=wk).sort((a,b)=>at[b.id].localeCompare(at[a.id]));
+  const lit=g.streaks.filter(s=>s.n>0 && s.today);
+  const items=[...g.todayParts.map(p=>({k:"p:"+p[0], h:`<span class="hw" data-tip="+${p[1]} XP">\u2713 ${esc(p[0])}<em>+${p[1]}</em></span>`})),
+    ...lit.map(s=>({k:"s:"+s.id, h:`<span class="hw fl" data-tip="${esc(`<b>${s.icon} ${esc(s.label)}</b><div>${s.n} ${s.week?"week":"day"}${s.n===1?"":"s"} in a row \u00b7 best ${s.best}</div>`)}">\ud83d\udd25 ${s.n}${s.week?"wk":"d"} ${esc(s.short||s.label)}</span>`}))];
+  const MAX=7, more=items.slice(MAX), first=winsSeen==null;
+  const chips=items.slice(0,MAX).map((x,i)=>x.h.replace('class="hw', `style="--d:${i}" class="hw${first||!winsSeen.has(x.k)?" new":""}`)).join("")
+    + (more.length?`<span class="hw" data-tip="${esc(more.map(x=>x.h).join(""))}">+${more.length} more</span>`:"");
+  winsSeen=new Set(items.map(x=>x.k));
+  const nb=g.badges.filter(b=>!b.on).sort((a,b)=>b.cur/b.goal-a.cur/a.goal)[0];
+  const foot = newB.length ? `<div class="hwb"><span>New badge${newB.length===1?"":"s"}</span>${newB.slice(0,6).map(b=>`<i data-tip="${esc(`<b>${b.icon} ${esc(b.name)}</b><div>${esc(b.desc)}</div><div>Unlocked ${fmtDate(at[b.id],{weekday:"short",day:"numeric",month:"short"})}</div>`)}">${b.icon}</i>`).join("")}${newB.length>6?`<span>+${newB.length-6}</span>`:""}</div>`
+    : nb ? `<div class="hwb"><span>Next badge</span><i>${nb.icon}</i><span class="nbn">${esc(nb.name)} \u00b7 ${fmt0(nb.cur)}/${fmt0(nb.goal)}</span><span class="nbb"><b style="width:${(nb.cur/nb.goal*100).toFixed(0)}%"></b></span></div>` : "";
+  el.innerHTML=`<div class="hwh"><b>Today's wins</b><span>${g.todayParts.length?`${g.todayParts.length} win${g.todayParts.length===1?"":"s"} \u00b7 `:""}+${fmt0(g.today)} XP</span></div>
+    ${items.length?`<div class="hwc">${chips}</div>`:`<div class="hwe">Nothing ticked yet today. Every prayer, page and to-do counts.</div>`}${foot}`;
+  winsFit();
+}
+// The wins panel sits top-right of the banner; when it would run into the greeting or the buttons, it drops below the greeting.
+function winsFit(){
+  const hero=document.querySelector("header.hero"), el=document.getElementById("hwins"), gr=document.getElementById("greet"), hb=hero && hero.querySelector(".hbtns");
+  if(!hero || !el || el.hidden || !gr || !hb) return;
+  hero.classList.remove("wstack");
+  const w=el.getBoundingClientRect(), a=gr.getBoundingClientRect(), sub=document.getElementById("dayline").getBoundingClientRect();
+  const hit = r => r.width && r.left < w.right+12 && r.right > w.left-12 && r.top < w.bottom+4 && r.bottom > w.top-4;
+  if(hit(a) || hit(sub) || [...hb.children].some(c=>hit(c.getBoundingClientRect()))) hero.classList.add("wstack");
+}
+let wfT=null; window.addEventListener("resize", ()=>{ clearTimeout(wfT); wfT=setTimeout(winsFit, 150); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>winsFit());
 document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("#lvchip")){ if(VIEW!=="today") setView("today"); setTimeout(()=>{ const c=document.getElementById("c-game"); if(c) c.scrollIntoView({behavior:REDUCED?"auto":"smooth", block:"center"}); }, 60); } });
 
 // 10. Check-in
@@ -2012,7 +2161,7 @@ card("trends","s12","Trends",()=>{
    animates in when you open a tab (bars grow, lines draw, rings fill, numbers count up). */
 let VIEW = (location.hash.match(/^#(faith|health|training|money|insurance|journal|life)$/) || [])[1] || "today", ANIM = false;
 function setView(v){ const from = VIEW; VIEW = v; ANIM = v !== "today"; if(v==="today") INTRO = true; history.replaceState(null, "", v === "today" ? location.pathname + location.search : "#" + v);
-  window.scrollTo({top:0}); render(); if(from!==v) slideIn(TAB_ORDER.indexOf(v) >= TAB_ORDER.indexOf(from) ? "r" : "l"); }
+  window.scrollTo({top:0}); render(); if(from!==v) slideIn(navIds().indexOf(v) >= navIds().indexOf(from) ? "r" : "l"); }
 window.addEventListener("hashchange", ()=>{ const m=location.hash.match(/^#(faith|health|training|money|insurance|journal|life)$/); const v=m?m[1]:"today"; if(v!==VIEW){ VIEW=v; ANIM=v!=="today"; render(); } });
 
 // ---------- small building blocks
@@ -2491,6 +2640,13 @@ function masGeom(root){
   return {lanes, cols, colW, minK, wOf:k=>k*colW+(k-1)*MAS_GAP};
 }
 // How roomy a resized card is, with the text size taken out: 1 narrow ... 4 very wide. The CSS reflows its insides by it.
+function cardH(c){ const m=(S.settings.cardH||{})[VIEW]; return m ? m[cardKey(c)] : undefined; }
+function setCardH(c, h){ const all=(S.settings.cardH ||= {}), m=(all[VIEW] ||= {}); if(h==null) delete m[cardKey(c)]; else m[cardKey(c)]=Math.round(h); }
+// A card with its own height keeps its title fixed and scrolls the rest inside (or leaves room below if it's taller).
+function cardBody(c){ let b=c.querySelector(":scope > .cbody"); if(b) return b;
+  b=document.createElement("div"); b.className="cbody";
+  [...c.children].filter(k=>!k.matches(".ch,.ph,.rzh")).forEach(k=>b.appendChild(k));
+  const h=c.querySelector(":scope > .ch,:scope > .ph"); if(h) h.after(b); else c.prepend(b); return b; }
 function cardBucket(c, px){ const nw = px / (+S.settings.textScale||1.5); c.dataset.w = nw<380 ? "1" : nw<580 ? "2" : nw<820 ? "3" : "4"; }
 function masLayout(root){
   const cards=[...root.children].filter(c=>c.classList.contains("card")); if(!cards.length) return;
@@ -2498,7 +2654,9 @@ function masLayout(root){
   const G = masGeom(root), lanes = G.lanes, cols = G.cols;
   root.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   root.classList.toggle("rz-off", lanes<2);
-  cards.forEach(c=>{ if(!c.querySelector(":scope > .rzh")) c.insertAdjacentHTML("beforeend", '<i class="rzh l" title="Drag to change the width \u00b7 double-click to reset"></i><i class="rzh r" title="Drag to change the width \u00b7 double-click to reset"></i>'); });
+  cards.forEach(c=>{ if(!c.querySelector(":scope > .rzh")) c.insertAdjacentHTML("beforeend", '<i class="rzh l" title="Drag to change the width \u00b7 double-click to reset"></i><i class="rzh r" title="Drag to change the width \u00b7 double-click to reset"></i><i class="rzh b" title="Drag to change the height \u00b7 double-click to reset"></i>'); });
+  cards.forEach(c=>{ const h=lanes>1 ? cardH(c) : null;
+    if(h){ cardBody(c); c.style.height=h+"px"; c.classList.add("hfix"); } else if(c.classList.contains("hfix")){ c.style.height=""; c.classList.remove("hfix"); } });
   const fixed = cards.map(c=>lanes>1 && cardW(c)!=null);
   const base = cards.map((c,i)=>fixed[i] ? Math.max(G.minK, Math.min(cols, Math.round(cardW(c)*cols))) : masSpan(c, lanes)*MAS_Q), wide = {};
   let plan = null;
@@ -2542,7 +2700,7 @@ function masLayout(root){
   }
   cards.forEach((c,i)=>{ const p=plan.place[i]; c._lane=p.lane;
     c.style.gridColumn = `${p.lane+1} / span ${p.k}`; c.style.gridRow = `${p.top+1} / span ${p.rows}`;
-    c.classList.toggle("fill", p.rows > p.h); });
+    c.classList.toggle("fill", p.rows > p.h && !c.classList.contains("hfix")); });
   root.style.minHeight = ""; if(Math.abs(window.scrollY - sy) > 1) window.scrollTo(0, sy);
 }
 function masonry(root){
@@ -3137,6 +3295,10 @@ const SECTIONS = [
   {id:"life", label:"Life", sub:"Goals, balance, books and the year", cards:["goals","wheel","read","quit","year"]},
 ];
 const SEC_IDS = SECTIONS.map(s=>s.id), TAB_ORDER = SEC_IDS;
+// The sidebar in your own order (S.settings.navOrder); any section missing from it keeps its usual place.
+function secList(){ const o=S.settings.navOrder||[], L=o.map(id=>SECTIONS.find(s=>s.id===id)).filter(Boolean);
+  SECTIONS.forEach((s,i)=>{ if(!L.includes(s)) L.splice(Math.min(i,L.length),0,s); }); return L; }
+const navIds = () => secList().map(s=>s.id);
 const secOf = v => SECTIONS.find(s=>s.id===v) || SECTIONS[0];
 function cardHtml(c,i){ return `<section class="card ${c.cls}" id="c-${c.id}" style="--i:${i}"><div class="ch" title="Press and hold to move this card"><h2>${cardIcon(c.id)}<span>${c.title}</span></h2><div class="r">${c.right?c.right():""}</div></div>${c.fn()}</section>`; }
 function secBadge(id){
@@ -3148,11 +3310,23 @@ function secBadge(id){
   if(id==="training"){ const w=(COACH&&COACH.data&&COACH.data.workouts||[]).find(x=>x.date===t && x.status!=="skipped" && x.status!=="tbd"); if(w) return w.status==="completed"?"\u2713":"run"; }
   return "";
 }
+// What the little number beside each section means, shown when you hover the section
+function secTip(s, b){
+  const t=today(), dd=S.daily[t]||{}, head=`<b>${esc(s.label)}</b><div class="muted">${esc(s.sub||"")}</div>`;
+  let why="";
+  if(s.id==="today"){ const n=(S.todos||[]).filter(x=>!x.done).length; why = n ? `<b>${n}</b> = to-do${n===1?"":"s"} still open on Your list` : "Your list is clear"; }
+  if(s.id==="faith"){ const n=dd.salah?Object.keys(dd.salah).filter(k=>dd.salah[k]).length:0; why = `<b>${n}/5</b> = prayers ticked off today`; }
+  if(s.id==="money"){ const pd=nextPayday(), d=Math.round((fromYmd(pd)-fromYmd(t))/864e5); why = `<b>${d}d</b> = ${d} day${d===1?"":"s"} until payday (${fmtDate(pd,{weekday:"short",day:"numeric",month:"short"})})`; }
+  if(s.id==="insurance"){ const n=insNext(); if(n){ const d=Math.round((fromYmd(n.date)-fromYmd(t))/864e5), nm=[n.p.plan,n.p.person].filter(Boolean).join(" \u00b7 ")||"a policy";
+      why = b ? `<b>${esc(b)}</b> = next premium (${esc(nm)}) ${d<=0?"is due now":`is due in ${d} day${d===1?"":"s"}`}, ${fmtDate(n.date,{day:"numeric",month:"short"})}` : `Next premium: ${esc(nm)}, ${fmtDate(n.date,{day:"numeric",month:"short"})}. A count shows here from a month before.`; } }
+  if(s.id==="training"){ why = b==="\u2713" ? "<b>\u2713</b> = today's Garmin Coach workout is done" : b ? `<b>${esc(b)}</b> = Garmin Coach has a workout for you today` : "No Garmin Coach workout today"; }
+  return head + (why?`<div style="margin-top:4px">${why}</div>`:"") + `<div class="tiny muted" style="margin-top:4px">Hold and drag to move it up or down</div>`;
+}
 function renderSide(){
   const nav=document.getElementById("snav"); if(!nav) return;
   const img=document.querySelector("#side .sbrand img"), src=document.querySelector("header.hero .brand img"); if(img && src && !img.src) img.src=src.src;
-  nav.innerHTML = `<span class="sind" aria-hidden="true"></span>` + SECTIONS.map(s=>{ const b=secBadge(s.id);
-    return `<button class="sn${s.id===VIEW?" on":""}" data-a="view" data-v="${s.id}" title="${s.label}"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SEC_ICONS[s.id]}</svg></span><span class="sl">${s.label}</span>${b?`<span class="sb">${b}</span>`:""}</button>`; }).join("");
+  nav.innerHTML = `<span class="sind" aria-hidden="true"></span>` + secList().map(s=>{ const b=secBadge(s.id);
+    return `<button class="sn${s.id===VIEW?" on":""}" data-a="view" data-v="${s.id}"${FINE?` data-tip="${esc(secTip(s, b))}"`:` title="${esc(s.label)}"`}><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SEC_ICONS[s.id]}</svg></span><span class="sl">${s.label}</span>${b?`<span class="sb">${b}</span>`:""}</button>`; }).join("");
   const f=document.getElementById("sfoot");
   if(f && GAME) f.innerHTML = `<button class="sxp" id="sxp" title="${fmt0(GAME.need-GAME.into)} XP to level ${GAME.L+1}"><span class="sxl">Lv ${GAME.L}</span><span class="sxr">${esc(GAME.rank)}</span><i><b style="width:${(GAME.into/GAME.need*100).toFixed(1)}%"></b></i></button>
     <button class="sn sme" data-a="openMe" title="Me"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="sl">Me &amp; settings</span></button>`;
@@ -3167,7 +3341,7 @@ function moveSideInd(){ const on=document.querySelector("#snav .sn.on"), ind=doc
 window.addEventListener("resize", ()=>moveSideInd());
 document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("#sxp")){ if(VIEW!=="today") setView("today"); setTimeout(()=>{ const c=document.getElementById("c-game"); if(c) c.scrollIntoView({behavior:REDUCED?"auto":"smooth", block:"center"}); }, 80); } });
 document.addEventListener("keydown", e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const a=document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || (a&&a.isContentEditable)) return;
-  const n=+e.key; if(n>=1 && n<=SECTIONS.length && !document.querySelector("dialog[open]")) setView(SECTIONS[n-1].id); });
+  const n=+e.key; if(n>=1 && n<=SECTIONS.length && !document.querySelector("dialog[open]")) setView(secList()[n-1].id); });
 
 /* ---------- Today: a clear "today's goals" ring instead of a bare percentage */
 function todayGoals(){
@@ -3419,8 +3593,8 @@ function renderMe(){
   <div class="row"><button class="btn sm" data-a="showQR">Show QR code</button><button class="btn sm" data-a="copySetup">Copy setup link</button><button class="btn sm ghost" data-a="unlinkDevice">Unlink this device</button></div>
   <div id="qrBox" style="margin-top:10px"></div>
   <h3>Layout</h3>
-  <p class="small muted">Press and hold a card's title, then drag it to where you want it. To change a card's width, hover its left or right edge until an amber bar shows, then drag the bar; double-click the bar to put that card back to its normal width. This works on every page in the sidebar.</p>
-  <button class="btn" data-a="resetLayout">Reset layout and widths</button>
+  <p class="small muted">Press and hold a card's title, then drag it to where you want it. To change a card's width, hover its left or right edge until an amber bar shows, then drag the bar. Drag the bar on its bottom edge to change its height (a shorter card scrolls inside). Double-click a bar to put that card back to normal. This works on every page in the sidebar. Hold and drag a section in the sidebar to change the sidebar's order.</p>
+  <button class="btn" data-a="resetLayout">Reset layout, sizes and sidebar</button>
   <h3>Backup</h3>
   <div class="row"><button class="btn" data-a="export">Save a backup</button><button class="btn" data-a="import">Restore from backup</button></div>
   <p class="small muted">Do this now and then. Clearing your browser data would also clear the planner.</p>
@@ -3549,7 +3723,7 @@ const A = {
   goalDel(el){ const g=find(S.goals,el.dataset.id); if(g && confirm(`Delete the goal "${g.title}"?`)){ S.goals=S.goals.filter(x=>x!==g); commit(); } },
   stepTog(el){ const g=find(S.goals,el.dataset.g), s=g&&find(g.steps,el.dataset.id); if(s){ s.done=!s.done; commit(); } },
   stepDel(el){ const g=find(S.goals,el.dataset.g); if(g){ g.steps=g.steps.filter(s=>s.id!==el.dataset.id); commit(); } },
-  resetLayout(){ if(!confirm("Put every card back in its original place and width, on every page?")) return; delete S.settings.order; delete S.settings.paneOrder; delete S.settings.cardW; sortCards(); commit(); },
+  resetLayout(){ if(!confirm("Put every card back in its original place, width and height on every page, and the sidebar back in its usual order?")) return; delete S.settings.order; delete S.settings.paneOrder; delete S.settings.cardW; delete S.settings.cardH; delete S.settings.navOrder; sortCards(); commit(); },
   async syncNow(){
     const btns=[...document.querySelectorAll('[data-a="syncNow"]')]; btns.forEach(b=>{ b.disabled=true; b.dataset.l=b.textContent; b.textContent="Syncing\u2026"; });
     try{ const h=await gcall("syncHealth"); applyData({health:h}); render(); if(document.getElementById("meDlg").open) renderMe();
@@ -3665,6 +3839,40 @@ document.getElementById("rwFile").addEventListener("change", ev=>{
 if(darkMQ) darkMQ.addEventListener("change", ()=>{ if(S.settings.theme==="auto") render(); });
 document.getElementById("meDlg").addEventListener("click", ev=>{ if(ev.target.id==="meDlg") ev.target.close(); });
 
+
+/* ================================================================ reorder the sidebar */
+// Press and hold a section in the sidebar, then drag it up or down. The order is saved with the rest of your settings.
+(function(){
+  const nav=document.getElementById("snav"); if(!nav) return;
+  let timer=null, drag=null, swallow=false;
+  nav.addEventListener("pointerdown", e=>{
+    const b=e.target.closest(".sn"); if(!b || e.button>0) return;
+    const x0=e.clientX, y0=e.clientY, pid=e.pointerId;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{ timer=null; drag={b, pid}; b.classList.add("lifting"); nav.classList.add("reordering"); document.body.classList.add("dragging");
+      tipHide(); try{ b.setPointerCapture(pid); }catch(_){} if(navigator.vibrate) navigator.vibrate(15); }, 350);
+    const early=ev=>{ if(timer && Math.hypot(ev.clientX-x0, ev.clientY-y0)>8){ clearTimeout(timer); timer=null; } };
+    b.addEventListener("pointermove", early);
+    b.addEventListener("pointerup", ()=>{ clearTimeout(timer); timer=null; b.removeEventListener("pointermove", early); }, {once:true});
+  });
+  document.addEventListener("pointermove", e=>{
+    if(!drag || e.pointerId!==drag.pid) return; e.preventDefault(); tipHide();
+    const horiz=getComputedStyle(nav).flexDirection==="row", pos=horiz?e.clientX:e.clientY;
+    let ref=null;
+    for(const it of nav.querySelectorAll(".sn")){ if(it===drag.b) continue; const r=it.getBoundingClientRect(); if(pos < (horiz ? r.left+r.width/2 : r.top+r.height/2)){ ref=it; break; } }
+    if(ref ? drag.b.nextElementSibling!==ref : drag.b!==nav.lastElementChild){ if(ref) nav.insertBefore(drag.b, ref); else nav.appendChild(drag.b); moveSideInd(); }
+  }, {passive:false});
+  const end=e=>{
+    if(!drag || (e && e.pointerId!==drag.pid)) return;
+    drag.b.classList.remove("lifting"); nav.classList.remove("reordering"); document.body.classList.remove("dragging");
+    const ids=[...nav.querySelectorAll(".sn")].map(x=>x.dataset.v); drag=null; swallow=true; setTimeout(()=>{ swallow=false; }, 400);
+    if(ids.join()!==navIds().join()){ S.settings.navOrder=ids; commit(); }
+  };
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", end);
+  nav.addEventListener("click", e=>{ if(swallow){ e.stopPropagation(); e.preventDefault(); swallow=false; } }, true);
+})();
+
 /* ================================================================ rearrange cards */
 // Press and hold a card's title bar (mouse or finger), then drag; the other cards make room as you go.
 (function(){
@@ -3721,27 +3929,37 @@ document.getElementById("meDlg").addEventListener("click", ev=>{ if(ev.target.id
       const h=e.target.closest(".rzh"); if(!h || root.classList.contains("rz-off")) return;
       const card=h.parentNode; if(!card || card.parentNode!==root) return;
       e.preventDefault(); e.stopPropagation();
-      rz={card, root, pid:e.pointerId, x0:e.clientX, w0:card.getBoundingClientRect().width, side:h.classList.contains("l")?-1:1, k:null};
+      const R=card.getBoundingClientRect();
+      rz={card, root, h, pid:e.pointerId, x0:e.clientX, y0:e.pageY, w0:R.width, h0:R.height, vert:h.classList.contains("b"), side:h.classList.contains("l")?-1:1, k:null, hh:null};
       try{ h.setPointerCapture(e.pointerId); }catch(_){}
-      card.classList.add("resizing"); document.body.classList.add("resizing");
+      h.classList.add("act"); card.classList.add("resizing"); document.body.classList.add("resizing", rz.vert?"rzv":"rzw");
     });
     root.addEventListener("dblclick", e=>{
       const h=e.target.closest(".rzh"); if(!h) return; const card=h.parentNode; if(!card || card.parentNode!==root) return;
-      e.preventDefault(); setCardW(card, null); masLayout(root); commit();
+      e.preventDefault(); if(h.classList.contains("b")) setCardH(card, null); else setCardW(card, null); masLayout(root); commit();
     });
   });
   // the amber bar sits level with the pointer, so it shows even on a card taller than the screen
-  document.addEventListener("pointermove", e=>{ const h=!rz && e.target.closest && e.target.closest(".rzh"); if(h) h.style.setProperty("--by", (e.clientY - h.getBoundingClientRect().top)+"px"); }, {passive:true});
+  document.addEventListener("pointermove", e=>{ const h=!rz && e.target.closest && e.target.closest(".rzh"); if(!h) return; const r=h.getBoundingClientRect();
+    h.style.setProperty("--by", (e.clientY - r.top)+"px"); h.style.setProperty("--bx", (e.clientX - r.left)+"px"); }, {passive:true});
+  let rzT=null;
   document.addEventListener("pointermove", e=>{
     if(!rz || e.pointerId!==rz.pid) return; e.preventDefault();
+    if(rz.vert){
+      if(e.clientY>innerHeight-60) window.scrollBy(0,12);
+      const hh=Math.max(140, Math.round((rz.h0 + e.pageY - rz.y0)/MAS_UNIT)*MAS_UNIT);
+      if(hh!==rz.hh){ rz.hh=hh; setCardH(rz.card, hh); rz.card.style.height=hh+"px"; cardBody(rz.card); rz.card.classList.add("hfix");
+        if(!rzT) rzT=requestAnimationFrame(()=>{ rzT=null; if(rz) masLayout(rz.root); }); }
+      return;
+    }
     const G=masGeom(rz.root), w=rz.w0 + rz.side*(e.clientX-rz.x0);
     const k=Math.max(G.minK, Math.min(G.cols, Math.round((w+MAS_GAP)/(G.colW+MAS_GAP))));
     if(k!==rz.k){ rz.k=k; setCardW(rz.card, k/G.cols); masLayout(rz.root); }
   }, {passive:false});
   const end=e=>{
     if(!rz || (e && e.pointerId!==rz.pid)) return;
-    rz.card.classList.remove("resizing"); document.body.classList.remove("resizing");
-    const moved=rz.k!=null; rz=null; if(moved) commit();
+    rz.h.classList.remove("act"); rz.card.classList.remove("resizing"); document.body.classList.remove("resizing","rzv","rzw");
+    const moved=rz.k!=null || rz.hh!=null; rz=null; if(moved) commit();
   };
   document.addEventListener("pointerup", end);
   document.addEventListener("pointercancel", end);
