@@ -845,6 +845,8 @@ header.hero .brand{grid-area:brand;align-self:start}header.hero .hbtns{grid-area
   #sess{display:flex;padding-right:5px;margin-right:3px;border-right:1px solid var(--faint)}#sess .sn{flex:none;width:66px}
   #ess{left:8px;right:8px;width:auto;top:calc(10px + env(safe-area-inset-top));bottom:calc(92px + env(safe-area-inset-bottom));transform:translateY(40px)}}
 @media (prefers-reduced-motion:reduce){#ess,#essScrim{transition:none}.esflash{animation:none}}
+.balsay{margin:8px 0 10px;font-size:calc(15px * var(--fs,1));line-height:1.4}
+.ballog{display:grid;margin-top:6px}.ballog .x{border:0;background:none;color:inherit;opacity:.5;padding:4px;width:22px;font-size:13px;line-height:1;cursor:pointer}.ballog .x:hover{opacity:1;color:var(--bad)}.ballog>div{display:grid;grid-template-columns:minmax(0,1.5fr) auto minmax(74px,auto) 22px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--faint)}.ballog>div>span:nth-child(3){text-align:right}
 /* ---------- Garmin Coach workout breakdown ---------- */
 .ev.coach,.bchips .cwb{cursor:pointer}.ev.coach:hover{filter:brightness(1.12)}
 details.cwx{border:1px solid var(--faint);border-radius:12px;background:rgba(var(--card),.04)}details.cwx>summary{list-style:none;cursor:pointer}details.cwx>summary::-webkit-details-marker{display:none}
@@ -1729,6 +1731,55 @@ function billsBetween(from, until){   // [from, until)
   });
   return out.sort((a,b)=>a.date.localeCompare(b.date) || b.amt-a.amt);
 }
+// Every balance you type is kept in S.finance.log as {d:day, t:time, v}. Days logged before that existed come from
+// S.finance.history (one value a day), so nothing is lost. A drop between two updates counts as spent on the later one's day.
+function balPts(){ const f=S.finance||{}, L=(f.log||[]).slice(), has=new Set(L.map(x=>x.d));
+  (f.history||[]).forEach(x=>{ if(!has.has(x.d)) L.push({d:x.d, t:"", v:x.v}); });
+  return L.map((x,i)=>({...x,i})).sort((a,b)=>a.d.localeCompare(b.d) || String(a.t||"").localeCompare(String(b.t||"")) || a.i-b.i); }
+const dayGap = (a,b) => Math.round((fromYmd(b)-fromYmd(a))/864e5);
+function balDays(){ const P=balPts(), m={};
+  for(let i=1;i<P.length;i++){ const a=P[i-1], b=P[i], x=m[b.d]||(m[b.d]={d:b.d, from:a.d, out:0, inn:0}), dv=Math.round((b.v-a.v)*100)/100; if(dv<0) x.out-=dv; else x.inn+=dv; }
+  return m; }
+// Bills in your calendar on those days, so a big day explains itself
+function balWhy(from, to, out){ const b=billsBetween(from, ymd(addDays(fromYmd(to),1))).filter(x=>!isInsurance(x) && x.amt<=out+.01).sort((p,q)=>q.amt-p.amt)[0];
+  return b && b.amt>=out*.25 ? ` ${esc(b.name)} (${money(b.amt)}) was due ${from===to?"that day":"in that time"}.` : ""; }
+function balSay(){
+  const P=balPts(), t=today(), y=ymd(addDays(new Date(),-1)), D=balDays(), out=[];
+  if(!P.length) return "";
+  const came=x=>x.inn>0?` <b>${money(x.inn)}</b> came in.`:"";
+  const dy=D[y], dt=D[t], short=d=>fmtDate(d,{weekday:"short",day:"numeric",month:"short"});
+  if(dy){ const n=dayGap(dy.from,y);
+    if(n>1) out.push((dy.out>0?`You spent <b>${money(dy.out)}</b> between ${short(dy.from)} and yesterday, about ${money(dy.out/n)} a day.`:`Nothing spent between ${short(dy.from)} and yesterday.`)+came(dy)+(dy.out>0?balWhy(ymd(addDays(fromYmd(dy.from),1)),y,dy.out):""));
+    else out.push((dy.out>0?`You spent <b>${money(dy.out)}</b> yesterday.`:"You didn't spend anything yesterday.")+came(dy)+(dy.out>0?balWhy(y,y,dy.out):"")); }
+  if(dt){ const n=dayGap(dt.from,t);
+    if(n>1) out.push((dt.out>0?`You've spent <b>${money(dt.out)}</b> since ${short(dt.from)}, about ${money(dt.out/n)} a day.`:`Nothing spent since ${short(dt.from)}.`)+came(dt)+(dt.out>0?balWhy(ymd(addDays(fromYmd(dt.from),1)),t,dt.out):""));
+    else out.push((dt.out>0?`<b>${money(dt.out)}</b> spent so far today.`:"Nothing spent so far today.")+came(dt)+(dt.out>0?balWhy(t,t,dt.out):"")); }
+  if(!out.length){ const l=P[P.length-1], n=dayGap(l.d,t);
+    out.push(n<1 ? "Update it again tomorrow and you'll see what you spent." : n===1 ? "Type today's balance to see what you've spent since yesterday." : `Your last update was ${short(l.d)}. Type today's balance to see what you've spent since then.`); }
+  return out.join(" ");
+}
+function balChart(days, h){
+  const start=ymd(addDays(new Date(),-(days-1))), P=balPts().filter(p=>p.d>=start); if(!P.length) return `<div class="empty">No updates in this time.</div>`;
+  const at=p=>p.t?new Date(p.t).getTime():fromYmd(p.d).getTime()+432e5, a=at(P[0]), b=at(P[P.length-1]), span=Math.max(1,b-a);
+  const pts=P.map((p,i)=>{ const dv=i?Math.round((p.v-P[i-1].v)*100)/100:0; return {x:P.length>1?(at(p)-a)/span:.5, v:p.v, t:`${balWhen(p)} \u00b7 ${money(p.v)}${dv?` \u00b7 ${dv<0?"\u2212":"+"}${money(Math.abs(dv))}`:""}`}; });
+  return xc({h, left:axisOf(pts.map(p=>p.v),{fmt:v=>"$"+fmt0(v)}), series:[{type:"area",pts,color:"var(--accent)"}],
+    xl:P.length>1&&P[0].d!==P[P.length-1].d?[[0,fmtDate(P[0].d,{day:"numeric",month:"short"})],[1,fmtDate(P[P.length-1].d,{day:"numeric",month:"short"})]]:[]}); }
+const balWhen = p => fmtDate(p.d,{weekday:"short",day:"numeric",month:"short"})+(p.t?", "+new Date(p.t).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"");
+const BAL_R = [[7,"7D"],[30,"30D"],[90,"90D"],[365,"1Y"]];
+function balPanel(){
+  const P=balPts(); if(!P.length) return `<div class="empty">Type your balance on Today \u203a Finance. Each change becomes a point here.</div>`;
+  const R=+S.settings.balRange||30, D=balDays(), days=lastNDays(R), sum=n=>lastNDays(n).reduce((a,d)=>a+((D[d]||{}).out||0),0), L=days.filter(d=>D[d]);
+  const f0=L.length?days.indexOf(L[0]):0, show=days.slice(Math.min(f0,Math.max(0,R-7))), N=show.length;
+  const bars=show.map((d,i)=>{ const x=D[d], g=x?dayGap(x.from,d):0; return {x:(i+.5)/N, v:x&&x.out>0?x.out:null, t:x?`${fmtDate(d,{weekday:"short",day:"numeric",month:"short"})} \u00b7 spent ${money(x.out)}${g>1?` over ${g} days`:""}`:""}; });
+  const rows=P.map((p,i)=>({...p, dv:i?Math.round((p.v-P[i-1].v)*100)/100:null})).reverse().slice(0,40);
+  return `<p class="balsay">${balSay()}</p>
+    <div class="row between" style="margin:8px 0 6px"><span class="tiny muted">BALANCE</span><div class="seg">${BAL_R.map(([n,l])=>`<button class="${n===R?"on":""}" data-a="balRange" data-n="${n}">${l}</button>`).join("")}</div></div>
+    ${balChart(R,150)}
+    ${bars.some(b=>b.v)?`<div class="tiny muted" style="margin:14px 0 6px">SPENT EACH DAY</div>${xc({h:100,left:axisOf(bars.map(b=>b.v),{zero:true,min:0,fmt:v=>"$"+fmt0(v)}),series:[{type:"bar",pts:bars,color:"var(--accent2)"}],xl:[[0,fmtDate(show[0],{day:"numeric",month:"short"})],[1,"today"]]})}
+      <div class="row between small" style="margin-top:8px"><span>Last 7 days <b>${money(sum(7))}</b></span><span>Last 30 days <b>${money(sum(30))}</b></span></div>`:""}
+    <details class="opt" style="margin-top:10px"><summary>Every change (${P.length})</summary><div class="ballog">${rows.map(p=>`<div><span class="small">${balWhen(p)}</span><b>${money(p.v)}</b><span class="small" style="color:${p.dv<0?"var(--warn)":p.dv>0?"var(--good)":"var(--muted)"}">${p.dv==null?"first":p.dv?`${p.dv<0?"\u2212":"+"}${money(Math.abs(p.dv))}`:"no change"}</span><button class="x" data-a="balDel" data-d="${p.d}" data-t="${esc(p.t||"")}" data-v="${p.v}" title="Delete this entry">\u2715</button></div>`).join("")}</div></details>
+    <div class="tiny muted" style="margin-top:8px">Worked out from the balances you type, so spending counts on the day you update. A correction within 3 minutes replaces the last entry.</div>`;
+}
 let finShowAll = false;
 // Insurance premiums come out of a separate bank account, so they're listed apart and left out of the totals.
 const isInsurance = b => /insurance/i.test(calName(b.cal)) || /insurance/i.test(b.title);
@@ -1742,6 +1793,7 @@ card("finance","s4","Finance",()=>{
   return `<div class="tiny muted">BANK BALANCE</div>
     <div class="fin-bal"><input type="number" step="0.01" inputmode="decimal" data-c="finBal" value="${f.balance!=null?f.balance:""}" placeholder="0.00">
       <span class="tiny muted">${f.at?`updated ${fmtDate(f.at,{day:"numeric",month:"short"})}`:"type it in"}</span></div>
+    ${VIEW==="money" ? "" : `${f.balance!=null||balPts().length?`<p class="balsay">${balSay()}</p>`:""}${balPts().length>1?`${balChart(30,96)}<button class="esgo" data-a="balGo" style="margin:4px 0 10px">See spending by day \u2192</button>`:""}`}
     <div class="fin-kv">
       <div class="tile"><div class="lbl">Due before payday</div><div class="val">${money(due)}</div><div class="tiny muted">${bills.length} payment${bills.length===1?"":"s"}</div></div>
       <div class="tile"><div class="lbl">Left after</div><div class="val" style="color:${tone}">${left==null?"\u2013":money(left)}</div><div class="tiny muted">&nbsp;</div></div>
@@ -2601,11 +2653,8 @@ function moneyPage(){
         <select data-c="mField" data-id="${x.id}" data-f="month">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${+x.month===i+1?"selected":""}>${new Date(2026,i,1).toLocaleDateString([], {month:"short"})}</option>`).join("")}</select>
         <button class="x" data-a="bDel" data-k="medisave" data-id="${x.id}">\u2715</button></div>`).join("")}
       <button class="btn sm ghost" data-a="bAdd" data-k="medisave">+ Add Medisave plan</button></details>`);
-  // Balance history
-  const hist=(f.history||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)), h0=hist.length?fromYmd(hist[0].d):null, h1=hist.length?fromYmd(hist[hist.length-1].d):null, span=h0&&h1?Math.max(1,h1-h0):1;
-  const hp=hist.map(x=>({x:hist.length>1?(fromYmd(x.d)-h0)/span:.5, v:x.v, t:`${fmtDate(x.d)} \u00b7 ${money(x.v)}`}));
-  const balP = panel("s6","Bank balance over time", hist.length ? xc({h:150,left:axisOf(hp.map(p=>p.v),{fmt:v=>"$"+fmt0(v)}),series:[{type:"area",pts:hp,color:"var(--accent)"}],xl:hist.length>1?[[0,fmtDate(hist[0].d,{day:"numeric",month:"short"})],[1,fmtDate(hist[hist.length-1].d,{day:"numeric",month:"short"})]]:[]})+`<div class="tiny muted" style="margin-top:4px">A point is saved each day you update the balance on Today \u203a Finance.</div>`
-    : `<div class="empty">Update your balance on Today \u203a Finance. Each update becomes a point here.</div>`);
+  // Balance history, spending by day and every change
+  const balP = panel("s6","Bank balance over time", balPanel());
   // Insights
   const tips=[];
   if(inc) tips.push(["\ud83d\udcca",`Your plan spends <b>${Math.round(outP/inc*100)}%</b> of income and keeps <b>${money(left)}</b> (${Math.round(left/inc*100)}%) in the bank each month.`]);
@@ -3934,7 +3983,7 @@ const ESS = [
   {id:"food", t:"Food", v:"health", c:"food", st:d=>{ const f=gd(today()).food, k=f&&f.kcal!=null?f.kcal:d.kcal; return [k>0, k>0?`${Math.round(k).toLocaleString()} kcal so far`:"nothing yet"]; },
     b:()=>`${mfpBtn(true)}<div class="tiny muted" style="margin-top:7px">Ticks itself once MyFitnessPal has synced something for today.</div>`},
   {id:"balance", t:"Bank balance", v:"money", c:"finance", icon:"finance", st:()=>{ const f=S.finance||{}; return [f.balance!=null&&f.at===today(), f.at?(f.at===today()?"updated today":`last ${fmtDate(f.at,{day:"numeric",month:"short"})}`):""]; },
-    b:()=>{ const f=S.finance||{}; return `<div class="esr"><span class="muted">$</span><input type="number" step="0.01" inputmode="decimal" id="essBal" data-c="finBal" value="${f.balance!=null?f.balance:""}" placeholder="0.00" style="width:150px">${f.balance!=null&&f.at!==today()?`<button class="btn sm" data-a="essSameBal">Hasn't changed</button>`:""}</div>`; }},
+    b:()=>{ const f=S.finance||{}; return `<div class="esr"><span class="muted">$</span><input type="number" step="0.01" inputmode="decimal" id="essBal" data-c="finBal" value="${f.balance!=null?f.balance:""}" placeholder="0.00" style="width:150px">${f.balance!=null&&f.at!==today()?`<button class="btn sm" data-a="essSameBal">Hasn't changed</button>`:""}</div>${balPts().length?`<div class="small" style="margin-top:8px">${balSay()}</div>`:""}`; }},
   {id:"bodyc", t:"Body composition", v:"health", c:"food", icon:"body", st:()=>{ const e=compEntries().filter(x=>x.w!=null||x.bf!=null||x.sm!=null).slice(-1)[0]; return [!!e&&e.date===today(), e?(e.date===today()?[e.w!=null?`${r1(e.w)} kg`:"",e.bf!=null?`${r1(e.bf)}%`:""].filter(Boolean).join(" \u00b7 "):`last ${fmtDate(e.date,{day:"numeric",month:"short"})}`):""]; },
     b:()=>{ const f=bodyFill(today(),{}), ph=v=>v!=null?` placeholder="${r1(v)}"`:""; return `<div class="complog"><label class="tiny muted">Weight kg<input type="number" id="essW" step="0.1" inputmode="decimal"${ph(f.w)}></label><label class="tiny muted">Body fat %<input type="number" id="essBF" step="0.1" inputmode="decimal"${ph(f.bf)}></label><label class="tiny muted">Muscle kg<input type="number" id="essSM" step="0.1" inputmode="decimal"${ph(f.sm)}></label><button class="btn sm pri" data-a="compAdd" data-p="ess">Log</button></div><div class="tiny muted" style="margin-top:6px">A weigh-in from Apple Health or your scale ticks this by itself.</div>`; }},
   {id:"read", t:"Reading", v:"journal", c:"read", st:d=>[(d.pages||0)>=S.settings.pagesGoal, `${d.pages||0} / ${S.settings.pagesGoal} pages`],
@@ -4306,6 +4355,13 @@ const A = {
   essTog(){ essSet(!essOpen); },
   essFold(el){ const k=el.dataset.k; if(essShut.has(k)) essShut.delete(k); else essShut.add(k); essRender(); },
   essEdit(){ essPick=!essPick; essRender(); },
+  balRange(el){ S.settings.balRange=+el.dataset.n; commit(); },
+  balGo(){ setView("money"); setTimeout(()=>{ const c=[...document.querySelectorAll("#pane .card")].find(x=>x.querySelector(".balsay")); if(c) c.scrollIntoView({behavior:REDUCED?"auto":"smooth", block:"center"}); }, 140); },
+  balDel(el){ const d=el.dataset.d, t=el.dataset.t, v=+el.dataset.v; if(!confirm(`Delete the ${money(v)} entry from ${fmtDate(d)}?`)) return;
+    const f=S.finance; if(!f.log) f.log=(f.history||[]).map(x=>({d:x.d, t:"", v:x.v}));
+    const i=f.log.findIndex(x=>x.d===d && (x.t||"")===t && x.v===v); if(i>=0) f.log.splice(i,1);
+    f.history=(f.history||[]).filter(x=>x.d!==d); const left=balPts().filter(x=>x.d===d).pop(); if(left) f.history.push({d, v:left.v}); f.history.sort((a,b)=>a.d.localeCompare(b.d));
+    const l=balPts().pop(); f.balance=l?l.v:null; f.at=l?l.d:null; commit(); },
   essSameBal(){ const f=S.finance||{}; if(f.balance!=null) CHANGE.finBal({value:f.balance}); },
   essSameWheel(){ wheelLog(); wheelSnap(); commit(); },
   essGo(el){ const v=el.dataset.v, k=el.dataset.k; essSet(false); if(VIEW!==v) setView(v);
@@ -4442,7 +4498,16 @@ const CHANGE = {
   quranPage(el){ const v=num(el.value); if(v!=null){ S.quran.page=clamp(Math.round(v),0,QPAGES); delete S.quran.surah; commit(); } },
   quranKhatams(el){ const v=num(el.value); if(v!=null&&v>=0){ S.quran.khatams=Math.round(v); commit(); } },
   quranToday(el){ const v=num(el.value)??0; quranMove(Math.max(0,Math.round(v))-((S.daily[today()]||{}).qp||0)); commit(); },
-  finBal(el){ const v=num(el.value); S.finance=Object.assign({payday:12}, S.finance||{}, {balance: v==null?null:Math.round(v*100)/100, at: v==null?null:today()});
+  finBal(el){ const v0=num(el.value), v=v0==null?null:Math.round(v0*100)/100;
+    if(v!=null){ const f=S.finance||(S.finance={payday:12}), t=today(), now=new Date();
+      if(!f.log) f.log=(f.history||[]).map(x=>({d:x.d, t:"", v:x.v}));
+      else (f.history||[]).forEach(x=>{ if(!f.log.some(y=>y.d===x.d)) f.log.push({d:x.d, t:"", v:x.v}); });
+      const P=balPts(), l=P[P.length-1];
+      if(l && l.t && l.d===t && now-new Date(l.t)<18e4) f.log=f.log.filter(y=>y.t!==l.t);   // a quick correction
+      const Q=balPts().filter(y=>f.log.some(z=>z.d===y.d)), k=Q[Q.length-1];
+      if(!k || k.d!==t || k.v!==v) f.log.push({d:t, t:now.toISOString(), v});
+      f.log=f.log.slice(-2000); }
+    S.finance=Object.assign({payday:12}, S.finance||{}, {balance: v==null?null:Math.round(v*100)/100, at: v==null?null:today()});
     if(v!=null){ const h=(S.finance.history||[]).filter(x=>x.d!==today()); h.push({d:today(), v:Math.round(v*100)/100}); S.finance.history=h.slice(-730); }
     commit(); },
   bField(el){ const x=(B()[el.dataset.k]||[]).find(r=>r.id===el.dataset.id); if(!x) return; const f=el.dataset.f;
