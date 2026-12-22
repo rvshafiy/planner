@@ -480,6 +480,13 @@ details.explain p{margin:0 0 6px}details.explain p:last-child{margin:0}
 .hft{font-size:calc(11px * var(--fs,1));color:rgba(255,255,255,.62);margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14)}
 .jprompt.wheelp{border-left:3px solid var(--accent)}.wtag{display:block;font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:3px;font-style:normal}
 .wwrite{margin-top:10px}
+.bks{display:grid;gap:6px}.bk{display:grid;grid-template-columns:18px 1fr auto;gap:9px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--faint);background:rgba(var(--card),.04);cursor:pointer}
+.bk:hover{background:rgba(var(--card),.08)}.bk.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.bk .rd{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted)}.bk.on .rd{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 42%,transparent 46%)}
+.bk .bt{min-width:0}.bk .bt b{display:block;font-weight:650;line-height:1.3;overflow-wrap:anywhere}.bk .bn{font-size:calc(12px * var(--fs,1));color:var(--good);font-weight:700;white-space:nowrap}
+.pgl0{margin-top:10px}.pgl0>.tiny{margin-bottom:5px}.pgr{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.pgr input[type=number]{width:104px}
+.pgh{min-height:1.45em;margin-top:5px}.pgh.go{color:var(--text);font-weight:600}
+.bkf{display:grid;gap:7px;margin-top:8px}.bkf .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bkf label{display:grid;gap:3px;min-width:0}.bkf .two input{width:100%}
 label.jprompt{display:flex;gap:9px;align-items:flex-start;cursor:pointer;line-height:1.45;transition:color .2s}label.jprompt input{flex:none;width:19px;height:19px;margin:calc((1.45em - 19px) / 2) 0 0;accent-color:var(--accent);cursor:pointer}label.jprompt>span{min-width:0}label.jprompt.wheelp{padding-left:9px}
 label.jprompt:hover,label.jprompt.on{color:var(--text)}label.jprompt.on{font-weight:600}
 .jtopic{font-size:calc(13px * var(--fs,1));font-weight:650;line-height:1.4;border-left:3px solid var(--accent);padding-left:8px;margin:5px 0 6px;overflow-wrap:anywhere}
@@ -1615,27 +1622,71 @@ const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platfo
 const mfpBtn = (big=false) => `<a class="btn sm mfp${big?" big":""}" href="${MFP_URL}" ${IS_IOS?"":`target="_blank" rel="noopener"`} title="Open your food diary in MyFitnessPal"><span class="mfpi">M</span>${big?"Log food in MyFitnessPal":"MyFitnessPal"}</a>`;
 card("food","s3","Nutrition \u00b7 Body",()=>`${nutritionHtml()}<div style="margin:2px 0 12px">${mfpBtn(true)}</div><div class="sect"><div class="row between"><b>Body composition</b><span class="tiny muted">kg \u00b7 %</span></div>${compHtml()}</div>`,()=>`<button class="btn sm ghost" data-a="syncNow" title="Sync Garmin and MyFitnessPal now">\u21bb Sync</button>`);
 
-// 9. Reading
+// Logging by the page you stopped at (Quran and books): the pages read are worked out from where you were last time.
+// k: "q" for the Quran or a book's id \u00b7 id: the input's id (one in the card, one in Essentials)
+const pgState = k => { const dd=S.daily[today()]||{}; if(k==="q"){ const q=S.quran||{page:0}; return {from:q.page||0, did:dd.qp||0, max:QPAGES}; }
+  const b=bookOf(k)||{}; return {from:b.page, did:bookDay(today())[k]||0, max:b.total||0}; };
+function pgSay(k, v){   // one line under the box: where you were, then what this page adds up to
+  const {from,did,max}=pgState(k);
+  if(from==null) return v==null ? "First, type the page you're already on. That sets your place and isn't counted." : `Sets your place to page ${v}`;
+  if(v==null) return from ? `Last time you stopped at page ${from}` : "You haven't started yet";
+  if(max && v>max) return `This one ends at page ${max}`;
+  const n=v-from, at=k==="q" && v>0 ? ` \u00b7 ${SURAHS[surahOn(v)][0]}` : "";
+  if(!n) return `You're already at page ${v}`;
+  if(n>0) return `+${n} page${n===1?"":"s"}${at}`;
+  return -n<=did ? `Corrects today to ${did+n} page${did+n===1?"":"s"}` : `Page ${v} is before page ${from}, where you stopped last time`; }
+function pgBox(k, id){
+  const from=pgState(k).from;
+  return `<div class="pgl0"><div class="tiny muted">${from==null?"Which page are you on?":"Which page did you stop at?"}</div>
+    <div class="pgr"><input type="number" min="0" inputmode="numeric" id="${id}" data-pg="${esc(k)}" data-enter="pgLog" aria-label="Page you stopped at" placeholder="${from==null?"page":esc("e.g. "+(from+(k==="q"?(S.settings.quranGoal||4):S.settings.pagesGoal)))}"><button class="btn sm pri" data-a="pgLog" data-f="${id}">${from==null?"Set":"Log"}</button>
+    ${k!=="q"&&from!=null?[1,5,10].map(n=>`<button class="btn sm" data-a="pages" data-n="${n}" title="Read ${n} more page${n>1?"s":""} of this book">+${n}</button>`).join(""):""}</div>
+    <div class="tiny muted pgh" id="${id}H" aria-live="polite">${esc(pgSay(k,null))}</div></div>`; }
+function pgHint(el){ const h=document.getElementById(el.id+"H"), v=num(el.value); if(h){ h.textContent=pgSay(el.dataset.pg, v==null?null:Math.round(v)); h.classList.toggle("go", v!=null); } }
+const pgHints = () => document.querySelectorAll("input[data-pg]").forEach(el=>{ if(el.value) pgHint(el); });
+
+// 9. Reading. S.books: [{id, title, page (last page read, null = not set yet), total, done}], S.bookCur = the one being logged.
+// A day keeps its total in dd.pages; dd.plog lists each log and dd.pbk the book it was for (same order).
+function books(){ if(!Array.isArray(S.books)) S.books = S.book&&S.book.title ? [{id:"b0", title:S.book.title, page:null, total:S.book.total||0}] : []; return S.books; }
+const bookOf = id => books().find(b=>b.id===id);
+const bookOpen = () => books().filter(b=>!b.done);
+const bookCur = () => { const L=bookOpen(); return L.find(b=>b.id===S.bookCur) || L[0] || null; };
+function bookDay(d){ const dd=S.daily[d]||{}, o={}; (dd.pbk||[]).forEach((id,i)=>{ if(id) o[id]=(o[id]||0)+((dd.plog||[])[i]||0); }); return o; }
+const bookSay = d => Object.entries(bookDay(d)).filter(([id,n])=>n>0&&bookOf(id)).map(([id,n])=>`${bookOf(id).title} ${n}`).join(", ");
+function bookLog(id, n){   // n pages of a book today (negative = correction)
+  const dd=dayOf(today()), L=dd.plog||(dd.plog=[]), K=dd.pbk||(dd.pbk=[]); if(dd.pages&&!L.length) L.push(dd.pages);
+  while(K.length<L.length) K.push(""); K.length=L.length; L.push(n); K.push(id||""); dd.pages=Math.max(0,(dd.pages||0)+n);
+  const b=id&&bookOf(id); if(!b) return; b.page=Math.max(0,(b.page||0)+n);
+  if(b.total && b.page>=b.total){ b.page=b.total; bookFinish(b); } }
+function bookFinish(b){ b.done=today(); if(S.bookCur===b.id) S.bookCur=(bookOpen()[0]||{}).id; setTimeout(confettiBurst, 60); }
+let bookAdding=false, bookEditId=null;
+const bookClear = () => ["bkT","bkP","bkN"].forEach(id=>{ const x=document.getElementById(id); if(x){ x.value=""; x.blur(); } });
+const bookForm = b => `<div class="bkf"><input type="text" id="bkT" autocomplete="off" value="${b?esc(b.title):""}" placeholder="Book title" aria-label="Book title" data-enter="bookSave">
+    <div class="two"><label class="tiny muted">Page I'm at<input type="number" min="0" inputmode="numeric" id="bkP" value="${b&&b.page!=null?b.page:""}" placeholder="0" data-enter="bookSave"></label><label class="tiny muted">Pages in the book<input type="number" min="0" inputmode="numeric" id="bkN" value="${b&&b.total?b.total:""}" placeholder="optional" data-enter="bookSave"></label></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm pri" data-a="bookSave">${b?"Save":"Add book"}</button><button class="btn sm ghost" data-a="bookCancel">Cancel</button>${b?`${b.done?`<button class="btn sm" data-a="bookAgain" data-id="${b.id}">Still reading</button>`:`<button class="btn sm" data-a="bookDone" data-id="${b.id}">Finished it</button>`}<button class="btn sm ghost" data-a="bookDel" data-id="${b.id}">Remove</button>`:""}</div></div>`;
+function bookPick(pfx){   // choose the book, then the page you stopped at
+  const L=bookOpen(), c=bookCur(), dn=bookDay(today()); if(!c) return "";
+  return `<div class="bks" role="radiogroup" aria-label="Which book did you read?">${L.map(b=>`<button class="bk${b===c?" on":""}" role="radio" aria-checked="${b===c}" data-a="bookSel" data-id="${b.id}"><span class="rd"></span><span class="bt"><b>${esc(b.title)}</b><span class="tiny muted">${b.page==null?"page not set yet":`page ${b.page}${b.total?` of ${b.total} \u00b7 ${Math.round(b.page/b.total*100)}%`:""}`}</span></span><span class="bn">${dn[b.id]>0?`+${dn[b.id]} today`:""}</span></button>`).join("")}</div>${pgBox(c.id, pfx)}`; }
 card("read","s4","Reading",()=>{
-  const t=today(), dd=S.daily[t]||{}, st=S.settings, p=dd.pages||0;
-  const days=lastNDays(7), yr=String(new Date().getFullYear());
+  const t=today(), dd=S.daily[t]||{}, st=S.settings, p=dd.pages||0, L=bookOpen(), c=bookCur(), fin=books().filter(b=>b.done).sort((a,b)=>b.done.localeCompare(a.done));
+  const days=lastNDays(7), yr=String(new Date().getFullYear()), finY=fin.filter(b=>b.done.startsWith(yr)).length;
   const yearPages=Object.entries(S.daily).filter(([d])=>d.startsWith(yr)).reduce((a,[,v])=>a+(v.pages||0),0);
   let streak=0; for(let i=0;i<400;i++){ const d=ymd(addDays(new Date(),-i)); if((S.daily[d]||{}).pages) streak++; else if(i>0) break; }
-  const max=Math.max(st.pagesGoal,...days.map(d=>(S.daily[d]||{}).pages||0));
-  return `<input type="text" value="${esc(S.book.title)}" data-c="bookTitle" placeholder="What are you reading?">
-    <div class="row between" style="margin-top:12px"><div><div class="big">${p}<small class="muted" style="font-size:calc(14px * var(--fs,1));font-weight:500"> / ${st.pagesGoal} pages</small></div>
+  const max=Math.max(st.pagesGoal,...days.map(d=>(S.daily[d]||{}).pages||0)), eb=bookEditId&&bookOf(bookEditId);
+  return `<div class="big">${p}<small class="muted" style="font-size:calc(14px * var(--fs,1));font-weight:500"> / ${st.pagesGoal} pages today</small></div>
     <div class="tiny muted">${streak?`\ud83d\udcd6 ${streak} day streak \u00b7 `:""}${yearPages.toLocaleString()} pages in ${yr}</div>
-    ${p?`<div class="tiny muted" style="margin-top:4px">Today: ${(dd.plog&&dd.plog.length?dd.plog:[p]).map(n=>(n>0?"+":"")+n).join(", ")} <button class="btn sm ghost" data-a="pagesUndo" style="padding:1px 8px;margin-left:4px">Undo last</button></div>`:""}</div>
-    <div class="row">${[1,5,10].map(n=>`<button class="btn sm" data-a="pages" data-n="${n}">+${n}</button>`).join("")}</div></div>
-    <div class="bar" style="margin-top:10px"><i style="width:${clamp(p/st.pagesGoal,0,1)*100}%"></i></div>
-    <div class="row" style="gap:6px;align-items:flex-end;height:44px;margin-top:12px">${days.map(d=>{const v=(S.daily[d]||{}).pages||0;
-      return `<div style="flex:1;text-align:center"><div style="height:${Math.max(3,v/max*30)}px;border-radius:4px;background:${v?"var(--accent)":"var(--faint)"}"></div><div class="tiny muted">${DN[wd(fromYmd(d))][0]}</div></div>`;}).join("")}</div>
-    <div class="row" style="margin-top:8px"><input type="number" min="0" value="${p||""}" data-c="pagesSet" placeholder="pages"><span class="tiny muted">set today's total</span></div>
-    <details id="readLog" class="readlog" ${readLogOpen?"open":""}><summary class="tiny muted">Edit earlier days</summary>
-      <div class="rlg">${lastNDays(14).slice(0,-1).reverse().map(d=>`<label class="rl"><span class="small">${fmtDate(d,{weekday:"short",day:"numeric",month:"short"})}</span><input type="number" min="0" inputmode="numeric" value="${(S.daily[d]||{}).pages||""}" placeholder="0" data-c="pagesDay" data-d="${d}"><span class="tiny muted">pages</span></label>`).join("")}</div></details>`;
+    ${p?`<div class="tiny muted" style="margin-top:4px">Today: ${(dd.plog&&dd.plog.length?dd.plog:[p]).map(n=>(n>0?"+":"")+n).join(", ")} <button class="btn sm ghost" data-a="pagesUndo" style="padding:1px 8px;margin-left:4px">Undo last</button></div>`:""}
+    <div class="bar" style="margin:10px 0 12px"><i style="width:${clamp(p/st.pagesGoal,0,1)*100}%"></i></div>
+    ${eb?bookForm(eb):`${L.length?bookPick("rdIn"):""}
+    ${bookAdding||!books().length?bookForm(null):`<div class="row" style="gap:6px;margin-top:4px"><button class="btn sm ghost" data-a="bookNew">+ Add a book</button>${c?`<button class="btn sm ghost" data-a="bookEdit" data-id="${c.id}" title="Change ${esc(c.title)}: title, page, length, or mark it finished">\u270e Edit this book</button>`:""}</div>`}`}
+    <div class="row" style="gap:6px;align-items:flex-end;height:44px;margin-top:24px">${days.map(d=>{const v=(S.daily[d]||{}).pages||0;
+      return `<div style="flex:1;text-align:center" title="${esc(`${fmtDate(d)} \u00b7 ${v} page${v===1?"":"s"}${bookSay(d)?` \u00b7 ${bookSay(d)}`:""}`)}"><div style="height:${Math.max(3,v/max*30)}px;border-radius:4px;background:${v?"var(--accent)":"var(--faint)"}"></div><div class="tiny muted">${DN[wd(fromYmd(d))][0]}</div></div>`;}).join("")}</div>
+    ${fin.length?`<details id="readDone" class="readlog" ${readDoneOpen?"open":""}><summary class="tiny muted">Finished books${finY?` \u00b7 ${finY} in ${yr}`:""}</summary><div class="rlg">${fin.map(b=>`<div class="row between small"><span style="min-width:0;overflow-wrap:anywhere">${esc(b.title)}<span class="tiny muted"> \u00b7 ${fmtDate(b.done,{day:"numeric",month:"short",year:"numeric"})}</span></span><button class="btn sm ghost" data-a="bookEdit" data-id="${b.id}">Edit</button></div>`).join("")}</div></details>`:""}
+    <details id="readLog" class="readlog" ${readLogOpen?"open":""}><summary class="tiny muted">Fix a day's total</summary>
+      <div class="rlg">${lastNDays(14).reverse().map(d=>`<label class="rl"><span class="small">${d===t?"Today":fmtDate(d,{weekday:"short",day:"numeric",month:"short"})}${bookSay(d)?`<span class="tiny muted" style="display:block">${esc(bookSay(d))}</span>`:""}</span><input type="number" min="0" inputmode="numeric" value="${(S.daily[d]||{}).pages||""}" placeholder="0" data-c="${d===t?"pagesSet":"pagesDay"}" data-d="${d}"><span class="tiny muted">pages</span></label>`).join("")}</div><div class="tiny muted" style="margin-top:4px">This changes the count only, not the page you're at in a book.</div></details>`;
 });
+let readDoneOpen = false;
 let readLogOpen = false;
-document.addEventListener("toggle", e=>{ if(e.target.id==="readLog") readLogOpen=e.target.open; }, true);
+document.addEventListener("toggle", e=>{ if(e.target.id==="readLog") readLogOpen=e.target.open; if(e.target.id==="readDone") readDoneOpen=e.target.open; }, true);
 
 // 9a. Salah: today's five prayers, a 7-day grid, and a running count of missed prayers made up (qada)
 const PRAYERS = [["f","Fajr"],["d","Dhuhr"],["a","Asr"],["m","Maghrib"],["i","Isha"]];
@@ -1705,8 +1756,8 @@ card("quran","s4","Quran",()=>{
     <div class="tiny muted" style="margin-top:4px">${eta?`At your recent pace you finish around ${eta}.`:"Log a few days to see when you'll finish."}</div>
     <div class="row between" style="margin-top:12px"><div><div class="big">${qp}<small class="muted" style="font-size:calc(14px * var(--fs,1));font-weight:500"> / ${goal} pages today</small></div>
       <div class="tiny muted">${streak?`\ud83d\udd4c ${streak} day streak`:"Start your streak today"}</div>
-      ${qp?`<div class="tiny muted" style="margin-top:4px">Today: ${(dd.qlog&&dd.qlog.length?dd.qlog:[qp]).map(n=>(n>0?"+":"")+n).join(", ")} <button class="btn sm ghost" data-a="quranUndo" style="padding:1px 8px;margin-left:4px">Undo last</button></div>`:""}</div>
-      <div class="row" style="gap:6px"><input type="number" min="0" max="604" inputmode="numeric" id="quranIn" data-enter="quranLog" placeholder="pages" style="width:80px"><button class="btn sm pri" data-a="quranLog">Log</button></div></div>
+      ${qp?`<div class="tiny muted" style="margin-top:4px">Today: ${(dd.qlog&&dd.qlog.length?dd.qlog:[qp]).map(n=>(n>0?"+":"")+n).join(", ")} <button class="btn sm ghost" data-a="quranUndo" style="padding:1px 8px;margin-left:4px">Undo last</button></div>`:""}</div></div>
+    ${pgBox("q","quranIn")}
     <div class="row" style="gap:6px;align-items:flex-end;height:44px;margin-top:12px">${days.map(d=>{const v=(S.daily[d]||{}).qp||0;
       return `<div style="flex:1;text-align:center" title="${fmtDate(d)} \u00b7 ${v} page${v===1?"":"s"}"><div style="height:${Math.max(3,v/max*30)}px;border-radius:4px;background:${v?"var(--accent)":"var(--faint)"}"></div><div class="tiny muted">${DN[wd(fromYmd(d))][0]}</div></div>`;}).join("")}</div>
     <details class="opt" style="margin-top:10px"><summary>Change where I am</summary>
@@ -4001,7 +4052,7 @@ const ESS = [
   {id:"salah", t:"Salah", v:"faith", c:"salah", st:()=>{ const n=salahCount(today()); return [n===5, `${n} of 5`]; },
     b:d=>{ const x=d.salah||{}; return `<div class="prayers">${PRAYERS.map(([k,n])=>`<button class="pr ${x[k]?"on":""}" data-a="salahTog" data-d="${today()}" data-k="${k}" aria-pressed="${!!x[k]}"><span class="nm">${n}</span><span class="ck">${x[k]?"\u2713":""}</span></button>`).join("")}</div>`; }},
   {id:"quran", t:"Quran", v:"faith", c:"quran", st:d=>{ const g=S.settings.quranGoal||4; return [(d.qp||0)>=g, `${d.qp||0} / ${g} pages`]; },
-    b:()=>{ const pg=Math.min(QPAGES,((S.quran||{}).page||0)+1); return `<div class="tiny muted" style="margin-bottom:6px">Next: ${esc(SURAHS[surahOn(pg)][0])}, page ${pg}</div><div class="esr"><input type="number" min="0" max="604" inputmode="numeric" id="essQuran" data-enter="quranLog" placeholder="pages"><button class="btn sm pri" data-a="quranLog" data-f="essQuran">Log</button></div>`; }},
+    b:()=>{ const pg=Math.min(QPAGES,((S.quran||{}).page||0)+1); return `<div class="tiny muted">Next: ${esc(SURAHS[surahOn(pg)][0])}, page ${pg}</div>${pgBox("q","essQuran")}`; }},
   {id:"water", t:"Water", v:"health", c:"body", st:d=>[(d.water||0)>=S.settings.waterGoal, `${d.water||0} / ${S.settings.waterGoal} glasses`],
     b:d=>{ const w=d.water||0; return `<div class="glasses">${Array.from({length:Math.max(S.settings.waterGoal,w)},(_,i)=>`<button class="gl ${i<w?"on":""}" data-a="water" data-n="${i+1}" aria-label="${i+1} glass${i?"es":""}"></button>`).join("")}<button class="btn sm" data-a="water" data-n="${w+1}">+1</button></div>`; }},
   {id:"food", t:"Food", v:"health", c:"food", st:d=>{ const f=gd(today()).food, k=f&&f.kcal!=null?f.kcal:d.kcal; return [k>0, k>0?`${Math.round(k).toLocaleString()} kcal so far`:"nothing yet"]; },
@@ -4011,7 +4062,7 @@ const ESS = [
   {id:"bodyc", t:"Body composition", v:"health", c:"food", icon:"body", st:()=>{ const e=compEntries().filter(x=>x.w!=null||x.bf!=null||x.sm!=null).slice(-1)[0]; return [!!e&&e.date===today(), e?(e.date===today()?[e.w!=null?`${r1(e.w)} kg`:"",e.bf!=null?`${r1(e.bf)}%`:""].filter(Boolean).join(" \u00b7 "):`last ${fmtDate(e.date,{day:"numeric",month:"short"})}`):""]; },
     b:()=>{ const f=bodyFill(today(),{}), ph=v=>v!=null?` placeholder="${r1(v)}"`:""; return `<div class="complog"><label class="tiny muted">Weight kg<input type="number" id="essW" step="0.1" inputmode="decimal"${ph(f.w)}></label><label class="tiny muted">Body fat %<input type="number" id="essBF" step="0.1" inputmode="decimal"${ph(f.bf)}></label><label class="tiny muted">Muscle kg<input type="number" id="essSM" step="0.1" inputmode="decimal"${ph(f.sm)}></label><button class="btn sm pri" data-a="compAdd" data-p="ess">Log</button></div><div class="tiny muted" style="margin-top:6px">A weigh-in from Apple Health or your scale ticks this by itself.</div>`; }},
   {id:"read", t:"Reading", v:"journal", c:"read", st:d=>[(d.pages||0)>=S.settings.pagesGoal, `${d.pages||0} / ${S.settings.pagesGoal} pages`],
-    b:d=>`${S.book&&S.book.title?`<div class="tiny muted" style="margin-bottom:6px">${esc(S.book.title)}</div>`:""}<div class="esr">${[1,5,10].map(n=>`<button class="btn sm" data-a="pages" data-n="${n}">+${n}</button>`).join("")}<input type="number" min="0" inputmode="numeric" id="essPages" data-c="pagesSet" value="${d.pages||""}" placeholder="today's total">${d.pages?`<button class="btn sm ghost" data-a="pagesUndo">Undo last</button>`:""}</div>`},
+    b:d=>bookOpen().length?`${bookPick("essRd")}${d.pages?`<button class="btn sm ghost" data-a="pagesUndo" style="margin-top:8px">Undo last</button>`:""}`:`<div class="tiny muted">Add the book you're reading on the full card first.</div>`},
   {id:"wheel", t:"Life wheel", v:"journal", c:"wheel", st:()=>{ const L=(S.wheelLog||[]).filter(x=>x.d), l=L[L.length-1]; return [!!l&&l.d===today(), l?(l.d===today()?`avg ${wheelAvg(l.v).toFixed(1)}`:`last ${fmtDate(l.d,{day:"numeric",month:"short"})}`):""]; },
     b:()=>`${AREAS.map(a=>`<div class="wl" style="grid-template-columns:minmax(96px,38%) 1fr 24px"><span>${esc(a)}</span><input type="range" min="1" max="10" value="${S.wheel[a]??5}" data-c="wheel" data-k="${esc(a)}" aria-label="${esc(a)}"><b>${S.wheel[a]??5}</b></div>`).join("")}${(S.wheelLog||[]).some(x=>x.d===today())?"":`<button class="btn sm" data-a="essSameWheel" style="margin-top:8px">Same as last time</button>`}`},
   {id:"journal", t:"Journal", v:"today", c:"journal", st:()=>{ const n=(S.journal||[]).filter(e=>e.d===today()).length; return [n>0, n?`${n} ${n>1?"entries":"entry"}`:""]; },
@@ -4028,12 +4079,13 @@ function essRender(){
   const L=essItems(), left=L.filter(e=>!e.done).length, btn=document.getElementById("sess"), box=document.getElementById("ess");
   if(btn) btn.innerHTML=`<button class="sn esb${essOpen?" open":""}${left?"":" alldone"}" data-a="essTog" aria-expanded="${essOpen}" title="${left?`${left} thing${left===1?"":"s"} left to log today`:"Everything is logged today"} (press E)"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M9 2.8h6v3H9zM8 12.5l2.6 2.6L16 9.8"/></svg></span><span class="sl">Essentials</span><span class="sb">${left||"\u2713"}</span></button>`;
   if(!box || !essOpen) return;
-  const sc=box.querySelector(".esl"), top=sc?sc.scrollTop:0, keep={}; ["essQuran","essW","essBF","essSM","essJ"].forEach(id=>{ const el=document.getElementById(id); if(el&&el.value) keep[id]=el.value; });
+  const sc=box.querySelector(".esl"), top=sc?sc.scrollTop:0, keep={}; ["essQuran","essRd","essW","essBF","essSM","essJ"].forEach(id=>{ const el=document.getElementById(id); if(el&&el.value) keep[id]=el.value; });
   box.innerHTML=`<div class="esh">${ring(L.length?(L.length-left)/L.length:1,58,7,`${L.length-left}/${L.length}`)}<div><h2>Essentials</h2><div class="small muted">${left?`${left} left to log today`:"All logged. Well done."}</div></div><button class="btn sm" data-a="essTog">Close</button></div>
     <div class="esl">${L.map(e=>`<section class="esi${e.done?" done":""}${essShut.has(e.id)?" shut":""}" id="es-${e.id}"><button class="esb-h" data-a="essFold" data-k="${e.id}" aria-expanded="${!essShut.has(e.id)}"><span class="eck">${e.done?"\u2713":""}</span><b>${esc(e.t)}</b><span class="est">${esc(e.txt)}</span></button><div class="esb-b">${e.b(e.d)}<button class="esgo" data-a="essGo" data-v="${e.v}" data-k="${e.c}">Open the full card \u2192</button></div></section>`).join("")}</div>
     <div class="esf"><button class="btn sm ghost" data-a="essEdit">${essPick?"Done":"Choose what's here"}</button>${essPick?`<div class="espick small">${ESS.map(e=>`<label><input type="checkbox" data-c="essShow" data-k="${e.id}" ${(S.settings.essOff||[]).includes(e.id)?"":"checked"}>${esc(e.t)}</label>`).join("")}</div>`:""}</div>`;
   const n=box.querySelector(".esl"); if(n) n.scrollTop=top;
   for(const id in keep){ const el=document.getElementById(id); if(el && !el.value) el.value=keep[id]; }
+  pgHints();
 }
 function essSet(on){
   const box=document.getElementById("ess"), sc=document.getElementById("essScrim"); if(on===essOpen) return; essOpen=on;
@@ -4217,7 +4269,7 @@ function render(){
   else { cc.className="chip"; document.getElementById("cchipt").textContent="Calendar \u00b7 not synced"; }
   const grid=document.getElementById("grid"), focus=document.activeElement, fid=focus&&focus.id, fval=focus&&focus.value;
   const fsel = focus && !fid && focus.dataset && focus.dataset.enter ? `[data-enter="${focus.dataset.enter}"]${focus.dataset.g?`[data-g="${focus.dataset.g}"]`:""}` : null;
-  const dumpVal=(document.getElementById("dumpText")||{}).value, keepVals={}; ["jQuick","jMain","jEditText"].forEach(id=>{ const el=document.getElementById(id); if(el&&el.value) keepVals[id]=el.value; });
+  const dumpVal=(document.getElementById("dumpText")||{}).value, keepVals={}; ["jQuick","jMain","jEditText","quranIn","rdIn","bkT","bkP","bkN"].forEach(id=>{ const el=document.getElementById(id); if(el&&el.value) keepVals[id]=el.value; });
   const pane=document.getElementById("pane");
   document.querySelectorAll(".tabs .tb button").forEach(b=>b.classList.toggle("on", b.dataset.v===VIEW));
   document.getElementById("tabr").innerHTML = tabsRight();
@@ -4239,9 +4291,10 @@ function render(){
   moveTabInd(); gameAfterRender(); if(!GAME) heroWins(); renderSide(); essRender();
   if(rec && recIds){ const b=document.getElementById(recIds.b); if(b) b.classList.add("rec"); }
   if(dumpVal) document.getElementById("dumpText").value=dumpVal;
-  for(const id in keepVals){ const el=document.getElementById(id); if(el && !el.value) el.value=keepVals[id]; }
+  for(const id in keepVals){ const el=document.getElementById(id); if(el && (!el.value || /^bk[TPN]$/.test(id))) el.value=keepVals[id]; }
   if(fsel){ const el=document.querySelector(fsel); if(el) el.focus({preventScroll:true}); }
   if(fid && document.getElementById(fid)){ const el=document.getElementById(fid); if(fid!=="dumpText" && fval!=null) el.value=fval; el.focus({preventScroll:true}); }
+  pgHints();
   if(VIEW===keepView && Math.abs(window.scrollY-keepY) > 1) window.scrollTo(0, keepY);
 }
 function applyTheme(){
@@ -4349,7 +4402,30 @@ const A = {
   bDel(el){ const k=el.dataset.k, b=B(), x=(b[k]||[]).find(r=>r.id===el.dataset.id); if(!x || !confirm(`Remove "${x.name}"?`)) return;
     b[k]=b[k].filter(r=>r.id!==x.id); commit(); },
   quranAdd(el){ quranMove(+el.dataset.n); commit(); },
-  quranLog(b){ const el=document.getElementById((b&&b.dataset&&b.dataset.f)||"quranIn"), v=num(el&&el.value); if(!v || v<0) return; el.value=""; quranMove(Math.round(v)); commit(); },
+  pgLog(b){ const el=document.getElementById(b.dataset.f||b.id), v0=num(el&&el.value); if(v0==null || v0<0) return;
+    const k=el.dataset.pg, v=Math.round(v0), {from,did,max}=pgState(k), bk=k==="q"?null:bookOf(k), name=k==="q"?"the Quran":bk&&bk.title; if(k!=="q"&&!bk) return;
+    const move = n => k==="q" ? quranMove(n) : bookLog(k,n), put = () => { if(k==="q"){ S.quran.page=v; delete S.quran.surah; } else bk.page=v; };
+    if(max && v>max){ alert(k==="q" ? `The Quran has ${QPAGES} pages.` : `You set ${name} to ${max} pages. If that's wrong, change it under "Edit this book".`); return; }
+    if(from==null) put();
+    else if(v===from){ pgHint(el); return; }
+    else if(v>from){ if(v-from>=80 && !confirm(`That's ${v-from} pages since page ${from}. Is that right?`)) return; move(v-from); }
+    else if(from-v<=did) move(v-from);
+    else if(k==="q" && from>QPAGES-80 && v<80){ if(!confirm(`Did you finish the Quran and start again, up to page ${v}?`)) return; move(QPAGES-from+v); }
+    else { if(!confirm(`Page ${v} is before page ${from}, where you stopped last time. Move your place in ${name} back to page ${v}? Today's count stays the same.`)) return; put(); }
+    el.value=""; commit(); },
+  bookSel(el){ if((bookCur()||{}).id===el.dataset.id) return; ["rdIn","essRd"].forEach(id=>{ const x=document.getElementById(id); if(x) x.value=""; }); S.bookCur=el.dataset.id; commit(); },
+  bookNew(){ bookAdding=true; bookEditId=null; render(); const x=document.getElementById("bkT"); if(x) x.focus({preventScroll:true}); },
+  bookEdit(el){ bookClear(); bookEditId=el.dataset.id; bookAdding=false; render(); },
+  bookCancel(){ bookAdding=false; bookEditId=null; bookClear(); render(); },
+  bookSave(){ const g=id=>document.getElementById(id), title=g("bkT").value.trim(), pg=num(g("bkP").value), tot=Math.max(0,Math.round(num(g("bkN").value)||0)); if(!title){ g("bkT").focus(); return; }
+    const page=pg==null?null:Math.max(0,Math.round(pg)); if(tot && page>tot){ alert(`Page ${page} is past the end of a ${tot}-page book.`); return; }
+    const b=bookEditId&&bookOf(bookEditId);
+    if(b){ b.title=title; b.total=tot; if(page!=null) b.page=page; }
+    else { const n={id:uid(), title, page:page||0, total:tot, at:today()}; books().push(n); S.bookCur=n.id; const x=g("rdIn"); if(x) x.value=""; }
+    bookAdding=false; bookEditId=null; commit(); },
+  bookDone(el){ const b=bookOf(el.dataset.id); if(!b) return; bookEditId=null; bookFinish(b); commit(); },
+  bookAgain(el){ const b=bookOf(el.dataset.id); if(!b) return; delete b.done; S.bookCur=b.id; bookEditId=null; commit(); },
+  bookDel(el){ const b=bookOf(el.dataset.id); if(!b || !confirm(`Remove "${b.title}"? The pages you logged still count.`)) return; S.books=books().filter(x=>x!==b); if(S.bookCur===b.id) delete S.bookCur; bookEditId=null; commit(); },
   quranUndo(){ const dd=S.daily[today()]; if(!dd||!dd.qp) return; const n=(dd.qlog&&dd.qlog.length) ? dd.qlog.pop() : dd.qp;
     quranMove(-n, false); if(dd.qlog&&!dd.qlog.length) delete dd.qlog; commit(); },
   trRange(el){ S.settings.trendRange=el.dataset.r; commit(); },
@@ -4448,9 +4524,10 @@ const A = {
   habDel(el){ const h=find(S.habits,el.dataset.id); if(h && confirm(`Delete the habit "${h.name}" and its history?`)){ S.habits=S.habits.filter(x=>x!==h); commit(); } },
   water(el){ const dd=dayOf(today()), n=+el.dataset.n; dd.water = (dd.water===n && n>0) ? n-1 : n; commit(); },
   moved(){ const dd=dayOf(today()); dd.moved=!dd.moved; commit(); },
-  pages(el){ const dd=dayOf(today()), n=+el.dataset.n; dd.pages=(dd.pages||0)+n; (dd.plog||(dd.plog=[])).push(n); commit(); },
-  pagesUndo(){ const dd=S.daily[today()]; if(!dd||!dd.pages) return; const n=(dd.plog&&dd.plog.length) ? dd.plog.pop() : dd.pages;
-    dd.pages=Math.max(0,dd.pages-n); if(dd.plog&&!dd.plog.length) delete dd.plog; if(!dd.pages) delete dd.pages; commit(); },
+  pages(el){ const c=bookCur(); if(!c||c.page==null) return; let n=+el.dataset.n; if(c.total) n=Math.min(n,c.total-c.page); if(n>0) bookLog(c.id,n); commit(); },
+  pagesUndo(){ const dd=S.daily[today()]; if(!dd||!dd.pages) return; const L=dd.plog||[], K=dd.pbk||[], n=L.length ? L[L.length-1] : dd.pages, id=L.length&&K.length===L.length ? K.pop() : ""; L.pop();
+    dd.pages=Math.max(0,dd.pages-n); if(!L.length){ delete dd.plog; delete dd.pbk; } if(!dd.pages) delete dd.pages;
+    const b=id&&bookOf(id); if(b){ b.page=Math.max(0,(b.page||0)-n); if(b.done===today()) delete b.done; S.bookCur=b.id; } commit(); },
   mood(el){ const dd=dayOf(today()), n=+el.dataset.n; dd.mood = dd.mood===n?undefined:n; commit(); },
   energy(el){ const dd=dayOf(today()), n=+el.dataset.n; dd.energy = dd.energy===n?undefined:n; commit(); },
   useGarminKcal(){ dayOf(today()).kcal=gd(today()).kcalIn; commit(); },
@@ -4500,7 +4577,8 @@ const A = {
   reset(){ if(confirm("Erase everything in this planner? This can't be undone unless you saved a backup.")){ S=defaults(); commit(); } },
 };
 const ENTER = {
-  quranLog(el){ A.quranLog({dataset:{f:el.id}}); },
+  pgLog(el){ A.pgLog({dataset:{f:el.id}}); },
+  bookSave(){ A.bookSave(); },
   weekAdd(el){ const r=parseEntry(el.value); if(!el.value.trim()) return;
     const date=r.date||ymd(addDays(monday(new Date()),weekOffset*7+ (weekOffset?0:wd(new Date()))));
     S.events.push({id:uid(),date,time:r.time,text:r.text,done:false});
@@ -4541,10 +4619,9 @@ const CHANGE = {
   mField(el){ const x=(B().medisave||[]).find(r=>r.id===el.dataset.id); if(!x) return; const f=el.dataset.f;
     x[f] = f==="amt" ? (num(el.value)||0) : f==="month" ? +el.value : el.value.trim(); commit(); },
   essShow(el){ const h=new Set(S.settings.essOff||[]); if(el.checked) h.delete(el.dataset.k); else h.add(el.dataset.k); S.settings.essOff=[...h]; commit(); },
-  bookTitle(el){ S.book.title=el.value.trim(); save(); },
   pagesDay(el){ const d=el.dataset.d; if(!d || d>=today()) return; const v=Math.max(0,Math.round(num(el.value)||0)), dd=dayOf(d); if((dd.pages||0)===v) return;
-    if(v) dd.pages=v; else delete dd.pages; delete dd.plog; commit(); },
-  pagesSet(el){ const dd=dayOf(today()), v=Math.max(0,Math.round(num(el.value)||0)), d=v-(dd.pages||0); if(!d) return; dd.pages=v; (dd.plog||(dd.plog=[])).push(d); commit(); },
+    if(v) dd.pages=v; else delete dd.pages; delete dd.plog; delete dd.pbk; commit(); },
+  pagesSet(el){ const v=Math.max(0,Math.round(num(el.value)||0)), d=v-((S.daily[today()]||{}).pages||0); if(!d) return; bookLog("",d); commit(); },
   wheel(el){ wheelLog(); S.wheel[el.dataset.k]=+el.value; wheelSnap(); commit(); },
   name(el){ S.profile.name=el.value.trim(); commit(); },
   motLines(el){ S.settings.motLines=el.value.replace(/\r/g,"").trim(); commit(); },
@@ -4568,6 +4645,7 @@ document.addEventListener("input", ev=>{ const el=ev.target;
     const rd=document.getElementById("radar"); if(rd) rd.innerHTML=radar(AREAS.map(a=>S.wheel[a]??5),220,pv&&AREAS.map(a=>pv.v[a]??5)); }
   if(el.dataset.c==="radius") document.documentElement.style.setProperty("--radius",el.value+"px");
   if(el.dataset.c==="accent") document.documentElement.style.setProperty("--accent",el.value);
+  if(el.dataset.pg) pgHint(el);
   if(el.id==="weekAdd"){ const h=document.getElementById("weekHint"), r=parseEntry(el.value);
     h.textContent = el.value.trim() ? `\u2192 ${r.text} \u00b7 ${r.date?fmtDate(r.date):"this week, today"}${r.time?" at "+fmtTime(r.time):""}` : ""; }
 });
