@@ -480,6 +480,9 @@ details.explain p{margin:0 0 6px}details.explain p:last-child{margin:0}
 .hft{font-size:calc(11px * var(--fs,1));color:rgba(255,255,255,.62);margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14)}
 .jprompt.wheelp{border-left:3px solid var(--accent)}.wtag{display:block;font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:3px;font-style:normal}
 .wwrite{margin-top:10px}
+label.jprompt{display:flex;gap:9px;align-items:flex-start;cursor:pointer;line-height:1.45;transition:color .2s}label.jprompt input{flex:none;width:19px;height:19px;margin:calc((1.45em - 19px) / 2) 0 0;accent-color:var(--accent);cursor:pointer}label.jprompt>span{min-width:0}label.jprompt.wheelp{padding-left:9px}
+label.jprompt:hover,label.jprompt.on{color:var(--text)}label.jprompt.on{font-weight:600}
+.jtopic{font-size:calc(13px * var(--fs,1));font-weight:650;line-height:1.4;border-left:3px solid var(--accent);padding-left:8px;margin:5px 0 6px;overflow-wrap:anywhere}
 @media (max-width:760px){.sn .lx{display:none}}
 .hwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:9px}
 .hwh b{font:400 calc(22px * var(--fs,1))/1 "Bebas Neue",-apple-system,sans-serif;letter-spacing:.07em;color:#ffd79a;text-shadow:0 0 18px rgba(242,169,59,.45)}
@@ -1282,23 +1285,29 @@ function wheelPrompts(){
   if(lo<hi){ out.push(`${los[0]} is your lowest at ${lo}/10. What is one small thing that would lift it by a point this week?`);
     out.push(`${his[0]} is your strongest at ${hi}/10. What are you doing there that you could bring to ${los[0]}?`); }
   out.push(`Look at your life wheel as a whole. If a friend showed you this shape, what would you tell them?`);
-  return out.map(t=>({t, d:last.d}));
+  return out.map(t=>({t, d:last.d, wheel:true}));
 }
 // show a wheel prompt by default on a day you did a check-in and haven't written about it yet
 function jWheelActive(){ const W=wheelPrompts(); if(!W.length) return null;
   if(jWheelI!=null) return jWheelI<0 ? null : W[jWheelI % W.length];
   const t=today(); return W[0].d===t && !(S.journal||[]).some(e=>e.d===t && e.wheel) ? W[0] : null; }
 const jPrompt = () => JPROMPTS[((Math.floor(fromYmd(today()).getTime()/864e5)+jPromptShift)%JPROMPTS.length+JPROMPTS.length)%JPROMPTS.length];
+// The tick box beside a prompt: jPick is the topic you ticked. It stays put (in every Journal box) until you save, untick it or ask for another prompt.
+let jPick = null, jEditTopicOff = false;
+const jShown = wheelOk => jPick || (wheelOk && jWheelActive()) || {t:jPrompt()};
+function jPromptBox(id, wheelOk){ const p=jShown(wheelOk);
+  return `<label class="jprompt${p.wheel?" wheelp":""}${jPick?" on":""}" title="Tick if you're writing about this. The topic then goes at the start of your entry."><input type="checkbox" id="${id}" data-c="jPick" data-w="${p.wheel?1:""}" data-t="${esc(p.t)}" ${jPick?"checked":""}><span>${p.wheel?`<span class="wtag">\ud83c\udfa1 From your life wheel</span>`:""}${esc(p.t)}</span></label>`; }
+const jTopic = e => e.topic ? `<div class="jtopic">${esc(e.topic)}</div>` : "";
 const jEntries = () => (S.journal||[]).slice().sort((a,b)=>(b.at||b.d).localeCompare(a.at||a.d));
 const jTime = e => e.at ? new Date(e.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "";
 const jWords = t => String(t||"").split(/\s+/).filter(Boolean).length;
 function jStreak(){ const days=new Set((S.journal||[]).map(e=>e.d)); let n=0, d=new Date(); if(!days.has(ymd(d))) d=addDays(d,-1); while(days.has(ymd(d))){ n++; d=addDays(d,-1); } return n; }
 card("journal","s4","Journal",()=>{
   const E=jEntries(), t=today(), tn=E.filter(e=>e.d===t).length, last=E[0], st=jStreak();
-  return `<div class="jprompt">${esc(jPrompt())}</div>
+  return `${jPromptBox("jPkQ")}
     <textarea id="jQuick" class="jta" placeholder="Write freely, or tap Speak and talk\u2026"></textarea>
     <div class="row between" style="margin-top:8px;gap:8px"><button class="btn speak" id="jMicQ" data-a="jMic" data-b="jMicQ" data-t="jQuick" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><span class="tiny muted" style="flex:1;text-align:right">${tn?`${tn} ${tn>1?"entries":"entry"} today`:"Nothing written today"}${st>1?` \u00b7 ${st}-day streak`:""}</span><button class="btn pri sm" data-a="jSave" data-src="jQuick">Save</button></div>
-    ${last?`<div class="jlast"><div class="tiny muted">Last entry \u00b7 ${fmtDate(last.d)}${jTime(last)?" \u00b7 "+jTime(last):""}</div><p>${esc(clipTxt(last.text,200))}</p></div>`:""}
+    ${last?`<div class="jlast"><div class="tiny muted">Last entry \u00b7 ${fmtDate(last.d)}${jTime(last)?" \u00b7 "+jTime(last):""}</div>${jTopic(last)}<p>${esc(clipTxt(last.text,200))}</p></div>`:""}
     <button class="btn sm jopen" data-a="view" data-v="journal">Open journal${E.length?` (${E.length})`:""} \u2192</button>`;
 });
 
@@ -2733,8 +2742,8 @@ function journalPage(){
   const E=jEntries(), t=today(), q=jQuery.trim().toLowerCase(), moods=["\ud83d\ude23","\ud83d\ude41","\ud83d\ude10","\ud83d\ude42","\ud83d\ude04"];
   const words=E.reduce((a,e)=>a+jWords(e.text),0), mo=t.slice(0,7), daysMo=new Set(E.filter(e=>e.d.startsWith(mo)).map(e=>e.d)).size, st=jStreak();
   const kpis = `<section class="card s12"><div class="kpis k4">${kpi("Entries",cu(E.length))}${kpi("Days this month",cu(daysMo),`of ${fromYmd(t).getDate()} so far`)}${kpi("Streak",cu(st),st===1?"day":"days in a row")}${kpi("Words",cu(words),E.length?`about ${Math.round(words/E.length)} per entry`:"")}</div></section>`;
-  const wp=jWheelActive(), hasW=wheelPrompts().length;
-  const write = panel("s8","Write", `<div class="row between" style="gap:10px"><div class="jprompt${wp?" wheelp":""}" style="margin:0">${wp?`<span class="wtag">\ud83c\udfa1 From your life wheel</span>`:""}${esc(wp?wp.t:jPrompt())}</div><span class="row" style="gap:4px;flex:none">${hasW?`<button class="btn sm ${wp?"pri":"ghost"}" data-a="jWheelP" title="${wp?"Another life wheel prompt":"Write about your life wheel"}">\ud83c\udfa1</button>`:""}<button class="btn sm ghost" data-a="jPromptNext" title="Another prompt">\u21bb</button></span></div>
+  const wp=jShown(true).wheel, hasW=wheelPrompts().length;
+  const write = panel("s8","Write", `<div class="row between" style="gap:10px">${jPromptBox("jPkM",true)}<span class="row" style="gap:4px;flex:none">${hasW?`<button class="btn sm ${wp?"pri":"ghost"}" data-a="jWheelP" title="${wp?"Another life wheel prompt":"Write about your life wheel"}">\ud83c\udfa1</button>`:""}<button class="btn sm ghost" data-a="jPromptNext" title="Another prompt">\u21bb</button></span></div>
       <textarea id="jMain" class="jta big" placeholder="Write freely, or tap Speak and just talk. Nobody is grading this."></textarea>
       <div class="row between" style="margin-top:8px;gap:10px"><button class="btn speak" id="jMicM" data-a="jMic" data-b="jMicM" data-t="jMain" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><span class="tiny muted" style="flex:1">Your words appear as you talk; tap again to stop, then Save. Thoughts from Clear your head land here too.</span><button class="btn pri sm" data-a="jSave" data-src="jMain">Save entry</button></div>`);
   // 12-week grid of days written
@@ -2744,14 +2753,14 @@ function journalPage(){
   const md=fromYmd(t), onThis=E.filter(e=>e.d!==t && e.d.slice(5)===t.slice(5));
   const side = panel("s4","Your writing", `<div class="jgrid">${cells.join("")}</div><div class="tiny muted" style="margin-top:6px">Last 12 weeks. Tap a day to see what you wrote and how that day went.</div>
       ${jDayPick?daySnapshot(jDayPick):""}
-      ${onThis.length?`<div class="sect"><div class="tiny muted">ON THIS DAY</div>${onThis.slice(0,2).map(e=>`<p class="small" style="margin:4px 0">${fmtDate(e.d,{year:"numeric",month:"short",day:"numeric"})}: ${esc(clipTxt(e.text,140))}</p>`).join("")}</div>`:""}`);
-  let F = q ? E.filter(e=>e.text.toLowerCase().includes(q)) : E;
+      ${onThis.length?`<div class="sect"><div class="tiny muted">ON THIS DAY</div>${onThis.slice(0,2).map(e=>`<p class="small" style="margin:4px 0">${fmtDate(e.d,{year:"numeric",month:"short",day:"numeric"})}: ${e.topic?`<b>${esc(e.topic)}</b> `:""}${esc(clipTxt(e.text,140))}</p>`).join("")}</div>`:""}`);
+  let F = q ? E.filter(e=>((e.topic||"")+" "+e.text).toLowerCase().includes(q)) : E;
   if(jDayPick) F = F.filter(e=>e.d===jDayPick);
   const byDay={}; F.forEach(e=>(byDay[e.d]||(byDay[e.d]=[])).push(e));
   const list = Object.keys(byDay).sort().reverse().map(d=>{ const dd=S.daily[d]||{};
     return `<div class="jday"><div class="jdh"><b>${fmtDate(d,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</b><span class="tiny muted">${dd.mood?moods[dd.mood-1]:""}${dd.energy?` \u26a1${dd.energy}`:""}</span></div>
-      ${byDay[d].map(e=>`<div class="jent">${jEdit===e.id?`<textarea id="jEditText" class="jta">${esc(e.text)}</textarea><div class="row" style="gap:6px;margin-top:6px"><button class="btn pri sm" data-a="jEditSave">Save</button><button class="btn sm ghost" data-a="jEditCancel">Cancel</button></div>`
-        :`<div class="row between"><span class="tiny muted">${jTime(e)}${e.src==="dump"?" \u00b7 from Clear your head":""}${e.wheel?` \u00b7 <span data-tip="${esc(esc(e.prompt||"Written from your life wheel"))}">\ud83c\udfa1 life wheel</span>`:""}${e.edited?" \u00b7 edited":""}</span><span class="row" style="gap:2px"><button class="btn sm ghost" data-a="jEditOpen" data-id="${e.id}">Edit</button><button class="btn sm ghost" data-a="jDel" data-id="${e.id}" title="Delete">\u2715</button></span></div><div class="jtext">${esc(e.text)}</div>`}</div>`).join("")}</div>`; }).join("");
+      ${byDay[d].map(e=>`<div class="jent">${jEdit===e.id?`${e.topic||e.prompt?`<label class="jprompt${jEditTopicOff?"":" on"}" title="Ticked: this topic shows at the start of the entry"><input type="checkbox" id="jPkEd" data-c="jEditTopic" ${jEditTopicOff?"":"checked"}><span>${esc(e.topic||e.prompt)}</span></label>`:""}<textarea id="jEditText" class="jta">${esc(e.text)}</textarea><div class="row" style="gap:6px;margin-top:6px"><button class="btn pri sm" data-a="jEditSave">Save</button><button class="btn sm ghost" data-a="jEditCancel">Cancel</button></div>`
+        :`<div class="row between"><span class="tiny muted">${jTime(e)}${e.src==="dump"?" \u00b7 from Clear your head":""}${e.wheel?` \u00b7 <span data-tip="${esc(esc(e.prompt||"Written from your life wheel"))}">\ud83c\udfa1 life wheel</span>`:""}${e.edited?" \u00b7 edited":""}</span><span class="row" style="gap:2px"><button class="btn sm ghost" data-a="jEditOpen" data-id="${e.id}">Edit</button><button class="btn sm ghost" data-a="jDel" data-id="${e.id}" title="Delete">\u2715</button></span></div>${jTopic(e)}<div class="jtext">${esc(e.text)}</div>`}</div>`).join("")}</div>`; }).join("");
   const entries = panel("s12","Entries", `<input type="text" id="jSearch" autocomplete="off" placeholder="Search your journal" value="${esc(jQuery)}" style="margin-bottom:10px">
       ${jDayPick?`<div class="tiny" style="margin-bottom:8px">Showing ${fmtDate(jDayPick)} \u00b7 <button class="btn sm ghost" data-a="jDay" data-d="${jDayPick}">Show all</button></div>`:""}
       ${list || `<div class="empty">${E.length?"Nothing matches.":"No entries yet. Write your first one above, or put a thought into Clear your head on the Today tab."}</div>`}`,
@@ -4006,7 +4015,7 @@ const ESS = [
   {id:"wheel", t:"Life wheel", v:"journal", c:"wheel", st:()=>{ const L=(S.wheelLog||[]).filter(x=>x.d), l=L[L.length-1]; return [!!l&&l.d===today(), l?(l.d===today()?`avg ${wheelAvg(l.v).toFixed(1)}`:`last ${fmtDate(l.d,{day:"numeric",month:"short"})}`):""]; },
     b:()=>`${AREAS.map(a=>`<div class="wl" style="grid-template-columns:minmax(96px,38%) 1fr 24px"><span>${esc(a)}</span><input type="range" min="1" max="10" value="${S.wheel[a]??5}" data-c="wheel" data-k="${esc(a)}" aria-label="${esc(a)}"><b>${S.wheel[a]??5}</b></div>`).join("")}${(S.wheelLog||[]).some(x=>x.d===today())?"":`<button class="btn sm" data-a="essSameWheel" style="margin-top:8px">Same as last time</button>`}`},
   {id:"journal", t:"Journal", v:"today", c:"journal", st:()=>{ const n=(S.journal||[]).filter(e=>e.d===today()).length; return [n>0, n?`${n} ${n>1?"entries":"entry"}`:""]; },
-    b:()=>`<div class="tiny muted" style="margin-bottom:6px">${esc(jPrompt())}</div><textarea id="essJ" class="jta" rows="3" placeholder="A line or two is enough"></textarea><div class="row between" style="margin-top:7px"><button class="btn speak" id="jMicE" data-a="jMic" data-b="jMicE" data-t="essJ" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><button class="btn sm pri" data-a="jSave" data-src="essJ">Save</button></div>`},
+    b:()=>`${jPromptBox("jPkE")}<textarea id="essJ" class="jta" rows="3" placeholder="A line or two is enough"></textarea><div class="row between" style="margin-top:7px"><button class="btn speak" id="jMicE" data-a="jMic" data-b="jMicE" data-t="essJ" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><button class="btn sm pri" data-a="jSave" data-src="essJ">Save</button></div>`},
   {id:"habits", t:"Habits", v:"today", c:"habits", on:()=>S.habits.some(h=>habitDue(h,today())), st:()=>{ const L=S.habits.filter(h=>habitDue(h,today())), n=L.filter(h=>h.log[today()]).length; return [n===L.length, `${n} of ${L.length}`]; },
     b:()=>S.habits.filter(h=>habitDue(h,today())).map(h=>`<button class="eshab ${h.log[today()]?"on":""}" data-a="habTog" data-id="${h.id}" data-d="${today()}"><i>${h.log[today()]?"\u2713":""}</i><span>${esc(h.name)}</span></button>`).join("")},
   {id:"train", t:"Today's training", v:"training", c:"workout", icon:"workout", on:()=>essTrain().length>0, st:()=>{ const L=essTrain(), n=L.filter(x=>x.done).length; return [n===L.length, `${n} of ${L.length} done`]; },
@@ -4414,17 +4423,17 @@ const A = {
     const txt=lastSorted.items.map(i=>i.raw).join("\n"); lastSorted=null; commit();
     document.getElementById("dumpText").value=txt; },
   jSave(el){ if(rec && recIds && recIds.t===el.dataset.src) rec.stop(); const ta=document.getElementById(el.dataset.src), v=ta&&ta.value.trim(); if(!v) return;
-    const wp = el.dataset.src==="jMain" ? jWheelActive() : null;
-    (S.journal||(S.journal=[])).push(Object.assign({id:uid(), d:today(), at:new Date().toISOString(), text:v}, wp?{wheel:true, prompt:wp.t}:{})); ta.value=""; if(wp) jWheelI=null; commit(); },
+    const pk = jPick;
+    (S.journal||(S.journal=[])).push(Object.assign({id:uid(), d:today(), at:new Date().toISOString(), text:v}, pk?{topic:pk.t}:{}, pk&&pk.wheel?{wheel:true}:{})); ta.value=""; jPick=null; if(pk&&pk.wheel) jWheelI=null; commit(); },
   jDel(el){ const e=(S.journal||[]).find(x=>x.id===el.dataset.id); if(e && confirm("Delete this journal entry? This can't be undone.")){ S.journal=S.journal.filter(x=>x!==e); commit(); } },
-  jEditOpen(el){ jEdit=el.dataset.id; render(); const ta=document.getElementById("jEditText"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); } },
-  jEditSave(el){ const e=(S.journal||[]).find(x=>x.id===jEdit), ta=document.getElementById("jEditText"); if(e&&ta&&ta.value.trim()){ e.text=ta.value.trim(); e.edited=new Date().toISOString(); } jEdit=null; commit(); },
+  jEditOpen(el){ jEdit=el.dataset.id; jEditTopicOff=!((S.journal||[]).find(x=>x.id===jEdit)||{}).topic; render(); const ta=document.getElementById("jEditText"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); } },
+  jEditSave(el){ const e=(S.journal||[]).find(x=>x.id===jEdit), ta=document.getElementById("jEditText"); if(e&&ta&&ta.value.trim()){ e.text=ta.value.trim(); if(jEditTopicOff){ if(e.topic){ e.prompt=e.topic; delete e.topic; delete e.wheel; } } else if(!e.topic&&e.prompt){ e.topic=e.prompt; delete e.prompt; } e.edited=new Date().toISOString(); } jEdit=null; commit(); },
   jEditCancel(){ jEdit=null; render(); },
-  jPromptNext(){ jPromptShift++; jWheelI=null; const t=today(); if(jWheelActive()) jWheelI=-1; render(); },
+  jPromptNext(){ jPick=null; jPromptShift++; jWheelI=null; const t=today(); if(jWheelActive()) jWheelI=-1; render(); },
   whyNext(){ whyShow(); whyTick(); },
   remNext(){ remNext(); render(); heroWins(); setTimeout(()=>{ if(REM) REM.fresh=0; }, 600); },
-  jWheelP(){ const W=wheelPrompts(); if(!W.length) return; jWheelI = (jWheelI==null||jWheelI<0) ? (jWheelActive()?1:0) : jWheelI+1; render(); },
-  wheelWrite(){ jWheelI=0; if(VIEW!=="journal") setView("journal"); else render();
+  jWheelP(){ const W=wheelPrompts(); if(!W.length) return; const own=jPick&&!jPick.wheel; jPick=null; jWheelI = own ? 0 : (jWheelI==null||jWheelI<0) ? (jWheelActive()?1:0) : jWheelI+1; render(); },
+  wheelWrite(){ jWheelI=0; const w=wheelPrompts()[0]; jPick = w ? {t:w.t, wheel:true} : null; if(VIEW!=="journal") setView("journal"); else render();
     setTimeout(()=>{ const ta=document.getElementById("jMain"); if(ta){ ta.scrollIntoView({behavior:REDUCED?"auto":"smooth", block:"center"}); ta.focus({preventScroll:true}); } }, 120); },
   jDay(el){ jDayPick = jDayPick===el.dataset.d ? null : el.dataset.d; render(); },
   calView(el){ S.settings.calView=el.dataset.id; commit(); },
@@ -4506,6 +4515,8 @@ const ENTER = {
     const inp=document.querySelector(`[data-enter=stepAdd][data-g="${g.id}"]`); if(inp) inp.focus(); },
 };
 const CHANGE = {
+  jPick(el){ jPick = el.checked ? Object.assign({t:el.dataset.t}, el.dataset.w?{wheel:true}:{}) : null; render(); },
+  jEditTopic(el){ jEditTopicOff=!el.checked; render(); },
   sleepH(el){ const dd=dayOf(today()); dd.sleepH=num(el.value)??undefined; commit(); },
   nut(el){ const dd=dayOf(today()); dd[el.dataset.k]=num(el.value)??undefined; commit(); },
   quranSurah(el){ const i=+el.value; S.quran.page=Math.max(0,SURAHS[i][2]-1); S.quran.surah=i; commit(); },
