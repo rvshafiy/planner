@@ -461,7 +461,7 @@ body.resizing.rzv,body.resizing.rzv *{cursor:ns-resize!important}
   background:linear-gradient(135deg,rgba(8,14,32,.62),rgba(8,14,32,.34));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 18px 44px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);
   transform:translate(calc(var(--hx,0) * -10px), calc(var(--hy,0) * -5px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.hwins[hidden]{display:none}.hwins>*{flex-shrink:0}header.hero .hwins.note{padding:11px 15px 9px}.hwins.note .hwh{margin-bottom:6px}.hwins.note .hwh b{font-size:calc(19px * var(--fs,1))}.hwins.note .hq{font-size:calc(13px * var(--fs,1));line-height:1.35}.hwins.note .hft{margin-top:6px;padding-top:5px}.hwins.note .hmot{margin-top:6px}.hwins.note .hwhy{margin-bottom:4px}.hq.c2{-webkit-line-clamp:2}
+.hwins[hidden]{display:none}.hwins>*{flex-shrink:0}header.hero .hwins.note{padding:11px 15px 9px}.hwins.note .hwh{margin-bottom:6px}.hwins.note .hwh b{font-size:calc(19px * var(--fs,1))}.hwins.note .hq{font-size:calc(13px * var(--fs,1));line-height:1.35}.hwins.note .hft{margin-top:6px;padding-top:5px}.hwins.note .hmot{margin-top:6px}.hwins.note .hwhy{margin-bottom:4px}.hq.c2{-webkit-line-clamp:4}
 .hwc{max-height:calc(2 * (1.9em + 10px));overflow:hidden}
 .hq{font-size:calc(14px * var(--fs,1));line-height:1.4;font-style:italic;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .hq.ins{font-style:normal;color:rgba(255,255,255,.92)}
@@ -496,7 +496,9 @@ details.explain p{margin:0 0 6px}details.explain p:last-child{margin:0}
 .hwe{font-size:calc(12.5px * var(--fs,1));color:rgba(255,255,255,.78)}
 .remnx{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--card,#fff));color:var(--text);font:800 16px/1 -apple-system,sans-serif;cursor:pointer;display:inline-grid;place-items:center;padding:0;transition:transform .35s,background .2s}
 .remnx:hover{background:color-mix(in srgb,var(--accent) 28%,transparent)}.remnx:active{transform:rotate(180deg)}
-.hwh .remnx{align-self:center;margin-left:auto;width:24px;height:24px;font-size:13px;color:#ffd79a;border-color:rgba(255,215,154,.5);background:rgba(255,215,154,.1)}.hwh .rsrc{margin-left:0}
+@media (max-width:700px){.hwh{flex-wrap:wrap;gap:3px 6px}.hwh b{white-space:nowrap}.hwb{flex-wrap:wrap}}
+.whyrow{display:flex!important;align-items:flex-start;gap:8px}.whyrow>span{flex:1;min-width:0}.whyt{display:inline-block}
+.whynx,.hwh .remnx{align-self:center;margin-left:auto;width:24px;height:24px;font-size:13px;color:#ffd79a;border-color:rgba(255,215,154,.5);background:rgba(255,215,154,.1)}.hwh .rsrc{margin-left:0}
 .bspirit{position:relative}.bspirit .remnx{position:absolute;top:9px;right:9px}.bspirit .q{padding-right:30px}.bspirit .src{display:block;font-size:calc(11px * var(--fs,1));color:var(--muted);margin-top:6px}
 .remin{animation:remIn .45s ease both}@keyframes remIn{from{opacity:0;transform:translateY(5px)}}
 .hwb{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.14);font-size:calc(11.5px * var(--fs,1));color:rgba(255,255,255,.75)}
@@ -2070,7 +2072,7 @@ const MONEY_QUOTES = [
   ["Wealth is like sea-water; the more we drink, the thirstier we become.","Arthur Schopenhauer"],
 ];
 // "Remember why you started": the theme of a song you like (Fearless Motivation). These lines are written for the
-// planner in that spirit, not taken from the song. Your own lines (Me > Motivation) are mixed in, and your "why" leads.
+// planner in that spirit, not taken from the song. They only show while you have no lines of your own (Me > Motivation).
 const WHY_SONG = "https://www.youtube.com/watch?v=HoFizLtAZMo";
 const WHY_LINES = [
   "Remember why you started. The reason hasn't gone anywhere, even on the days the feeling has.",
@@ -2090,8 +2092,29 @@ const WHY_LINES = [
   "Think of the person you'll be when you finish. Go and meet them.",
   "Quitting lasts much longer than the pain of pushing through.",
 ];
-function whyLines(){ const own=String(S.settings.motLines||"").split("\n").map(x=>x.trim()).filter(Boolean); return own.concat(WHY_LINES); }
-const whyPick = (salt=0) => { const L=whyLines(), n=Math.floor(fromYmd(today()).getTime()/864e5)+salt; return L[((n%L.length)+L.length)%L.length]; };
+// Your lines replace the built-in ones as soon as you have any. One shows at a time: the button brings the next,
+// and it also changes by itself after a random 45 seconds to 3 minutes. Every line gets a turn before one repeats.
+function whyLines(){ const own=String(S.settings.motLines||"").split("\n").map(x=>x.trim()).filter(Boolean); return own.length?own:WHY_LINES; }
+let WHY = {t:"", seen:(()=>{ try{ const a=JSON.parse(localStorage.getItem(KEY+".why")||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } })()};
+function whyNext(){
+  const L=whyLines(); let pool=L.filter(x=>x!==WHY.t && !WHY.seen.includes(x));
+  if(!pool.length){ WHY.seen=[]; pool=L.filter(x=>x!==WHY.t); }
+  WHY.t=(pool.length?pool:L)[Math.floor(Math.random()*(pool.length||L.length))];
+  WHY.seen=[...WHY.seen, WHY.t].slice(-300);
+  try{ localStorage.setItem(KEY+".why", JSON.stringify(WHY.seen)); }catch(e){}
+}
+const whyNow = () => { if(!WHY.t || !whyLines().includes(WHY.t)) whyNext(); return WHY.t; };
+const whyTxt = () => `<span class="whyt">${esc(whyNow())}</span>`;
+const whyBtn = `<button class="remnx whynx" data-a="whyNext" title="Show another line" aria-label="Show another line">\u21bb</button>`;
+// On the Training banner the coach's note gives up lines (3, then 2, then 1) so the reminder is never cut off.
+function whyFit(){ const el=document.getElementById("hwins"), ins=el&&el.querySelector(".ins"); if(!ins) return;
+  for(const n of [3,2,1]){ ins.style.webkitLineClamp=n; if(el.scrollHeight<=el.clientHeight+1) break; } }
+function whyShow(){ whyNext(); document.querySelectorAll(".whyt").forEach(e=>{ e.classList.remove("remin"); e.textContent=WHY.t; }); whyFit();
+  document.querySelectorAll(".whyt").forEach(e=>{ void e.offsetWidth; e.classList.add("remin"); }); }
+let whyTimer=0;
+function whyTick(){ clearTimeout(whyTimer); whyTimer=setTimeout(()=>{ const el=document.querySelector(".whyt");
+  if(document.visibilityState==="visible" && el && !el.closest("#hwins:hover")) whyShow(); whyTick(); }, 45e3+Math.random()*135e3); }
+whyTick();
 const MOTIV = ["Consistency beats intensity. Show up again tomorrow.","You don't need a perfect week, just another good day.","Rest is part of the plan, not a break from it.",
   "Small sessions, stacked for weeks, become a different body.","Fitness is built in the sessions you almost skipped.","Train for the person you'll be in twelve weeks.",
   "Easy days done easy make hard days count.","The streak is the point. Keep it honest."];
@@ -2100,18 +2123,15 @@ const sents = (t, n, max) => { const p=String(t||"").replace(/\s+/g," ").trim(),
   for(const x of m.slice(0,n)){ if(o && (o+x).length>max) break; o+=x; } return (o||p.slice(0,max)).trim(); };
 function trainingNote(){
   const L=adList().filter(m=>m.kind==="workout"||m.kind==="morning"), m=L[0], C=COACH&&COACH.data, p=C&&C.plan;
-  let ins="", lab="", push="";
+  let ins="", lab="";
   if(m && (Date.now()-new Date(m.at))/864e5 < 4){
     const paras=m.text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean), l=adLocal(m.at);
     ins=sents(paras[0], 2, 230); lab=(m.kind==="workout"?"After your session":"Morning check-in")+" \u00b7 "+fmtDate(l.day,{weekday:"short"});
-    const verdict=paras.slice(1).find(x=>!/^[-\u2022*]/.test(x) && !/^(next|the fix|tomorrow|today|if you)/i.test(x) && x.length<260);
-    if(verdict) push=sents(verdict, 1, 160);
   }
-  push=whyPick(0);
   const mv=GAME&&GAME.streaks.find(s=>s.id==="move");
   const foot=[p&&p.week&&p.weeks?`${esc(p.name||"Plan")} \u00b7 week ${p.week} of ${p.weeks}`:"", mv?`${mv.thisWeek} active day${mv.thisWeek===1?"":"s"} this week`:""].filter(Boolean).join(" \u00b7 ");
-  return `<div class="hwh"><b>Coach says</b><span>${esc(lab||"Your training")}</span></div>
-    ${ins?`<div class="hq ins">${esc(ins)}</div>`:""}<div class="hmot">\ud83d\udcaa ${esc(push)}</div><div class="hft">${foot?foot+" \u00b7 ":""}<a class="hsong" href="${WHY_SONG}" target="_blank" rel="noopener">\u25b6 Remember why you started</a></div>`;
+  return `<div class="hwh"><b>Coach says</b><a class="hsong" href="${WHY_SONG}" target="_blank" rel="noopener" title="Remember Why You Started \u00b7 Fearless Motivation">\u25b6 the song</a><span style="margin-left:auto">${esc(lab||"Your training")}</span></div>
+    ${ins?`<div class="hq ins">${esc(ins)}</div>`:""}<div class="hmot whyrow">\ud83d\udcaa ${whyTxt()}${whyBtn}</div>${foot?`<div class="hft">${foot}</div>`:""}`;
 }
 function moneyNote(){
   const q=MONEY_QUOTES[dayNo()%MONEY_QUOTES.length], f=S.finance||{}, t=today(), pay=nextPayday(), days=Math.round((fromYmd(pay)-fromYmd(t))/864e5);
@@ -2122,9 +2142,9 @@ function moneyNote(){
 function healthNote(){
   const why=(S.profile.why||"").trim(), days=Object.keys(S.daily||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort(), first=days[0];
   const n=first?Math.round((fromYmd(today())-fromYmd(first))/864e5)+1:0;
-  return `<div class="hwh"><b>Remember why</b><a class="hsong" href="${WHY_SONG}" target="_blank" rel="noopener" title="Remember Why You Started \u00b7 Fearless Motivation">\u25b6 the song</a></div>
+  return `<div class="hwh"><b>Remember why</b><a class="hsong" href="${WHY_SONG}" target="_blank" rel="noopener" title="Remember Why You Started \u00b7 Fearless Motivation">\u25b6 the song</a>${whyBtn}</div>
     ${why?`<div class="hwhy">Your why: <b>${esc(why)}</b></div>`:`<div class="hwhy muted">Add your reason in Me \u2192 Motivation, and it will show here.</div>`}
-    <div class="hq c2">${esc(whyPick(3))}</div>${n>1?`<div class="hft">Day ${fmt0(n)} of the journey \u00b7 since ${fmtDate(first,{day:"numeric",month:"short",year:"numeric"})}</div>`:""}`;
+    <div class="hq c2">${whyTxt()}</div>${n>1?`<div class="hft">Day ${fmt0(n)} of the journey \u00b7 since ${fmtDate(first,{day:"numeric",month:"short",year:"numeric"})}</div>`:""}`;
 }
 function faithNote(){
   const sp=remNow(), a=REM&&REM.fresh?" remin":"";
@@ -2136,7 +2156,7 @@ function heroWins(){
   const el=document.getElementById("hwins"), g=GAME; if(!el) return;
   const other = {faith:faithNote, training:trainingNote, money:moneyNote, health:healthNote}[VIEW];
   el.classList.toggle("note", !!other);
-  if(other){ el.hidden=false; el.innerHTML=other(); return; }
+  if(other){ el.hidden=false; el.innerHTML=other(); whyFit(); return; }
   if(VIEW!=="today" || !g){ el.hidden=true; return; } el.hidden=false;
   const at=badgeAt(), wk=ymd(addDays(fromYmd(today()),-6));
   const newB=g.badges.filter(b=>b.on && at[b.id] && at[b.id]>=wk).sort((a,b)=>at[b.id].localeCompare(at[a.id]));
@@ -2151,7 +2171,7 @@ function heroWins(){
   const foot = newB.length ? `<div class="hwb"><span>New badge${newB.length===1?"":"s"}</span>${newB.slice(0,6).map(b=>`<i data-tip="${esc(`<b>${b.icon} ${esc(b.name)}</b><div>${esc(b.desc)}</div><div>Unlocked ${fmtDate(at[b.id],{weekday:"short",day:"numeric",month:"short"})}</div>`)}">${b.icon}</i>`).join("")}${newB.length>6?`<span>+${newB.length-6}</span>`:""}</div>`
     : nb ? `<div class="hwb"><span>Next badge</span><i>${nb.icon}</i><span class="nbn">${esc(nb.name)} \u00b7 ${fmt0(nb.cur)}/${fmt0(nb.goal)}</span><span class="nbb"><b style="width:${(nb.cur/nb.goal*100).toFixed(0)}%"></b></span></div>` : "";
   el.innerHTML=`<div class="hwh"><b>Today's wins</b><span>${g.todayParts.length?`${g.todayParts.length} win${g.todayParts.length===1?"":"s"} \u00b7 `:""}+${fmt0(g.today)} XP</span></div>
-    ${items.length?`<div class="hwc">${chips}</div>`:`<div class="hwe">Nothing ticked yet today. ${esc(whyPick(5))}</div>`}${foot}`;
+    ${items.length?`<div class="hwc">${chips}</div>`:`<div class="hwe whyrow"><span>Nothing ticked yet today. ${whyTxt()}</span>${whyBtn}</div>`}${foot}`;
   winsFit();
 }
 // The wins panel sits top-right of the banner; when it would run into the greeting or the buttons, it drops below the greeting.
@@ -4279,9 +4299,9 @@ function renderMe(){
   <h3>Motivation</h3>
   <label class="small muted" for="whyIn">Why you started (shows on the Health banner)</label>
   <input type="text" id="whyIn" value="${esc(S.profile.why||"")}" data-c="why" placeholder="e.g. to run 5K under 30 min and be strong for my family" style="width:100%;margin:4px 0 10px">
-  <label class="small muted" for="motIn">Your own lines, one per line (mixed into the Health, Training and Today banners)</label>
+  <label class="small muted" for="motIn">Your reminder lines, one per line (shown one at a time on the Health, Training and Today banners)</label>
   <textarea id="motIn" data-c="motLines" rows="4" style="width:100%;margin-top:4px" placeholder="Paste lines that keep you going">${esc(S.settings.motLines||"")}</textarea>
-  <p class="small muted">The banners also use lines written in the spirit of <a href="https://www.youtube.com/watch?v=HoFizLtAZMo" target="_blank" rel="noopener">Remember Why You Started</a>.</p>
+  <p class="small muted">Press \u21bb on the banner for another line. It also changes by itself every 45 seconds to 3 minutes. If you clear this box, the planner's own lines come back.</p>
   <h3>This device</h3>
   <p class="small muted">${PKEY?"Linked to your planner data.":"Not linked yet."} To add another device (your phone), scan this code with its camera, or open the setup link there. Treat the link like a password.</p>
   <div class="row"><button class="btn sm" data-a="showQR">Show QR code</button><button class="btn sm" data-a="copySetup">Copy setup link</button><button class="btn sm ghost" data-a="unlinkDevice">Unlink this device</button></div>
@@ -4408,6 +4428,7 @@ const A = {
   jEditSave(el){ const e=(S.journal||[]).find(x=>x.id===jEdit), ta=document.getElementById("jEditText"); if(e&&ta&&ta.value.trim()){ e.text=ta.value.trim(); e.edited=new Date().toISOString(); } jEdit=null; commit(); },
   jEditCancel(){ jEdit=null; render(); },
   jPromptNext(){ jPromptShift++; jWheelI=null; const t=today(); if(jWheelActive()) jWheelI=-1; render(); },
+  whyNext(){ whyShow(); whyTick(); },
   remNext(){ remNext(); render(); heroWins(); setTimeout(()=>{ if(REM) REM.fresh=0; }, 600); },
   jWheelP(){ const W=wheelPrompts(); if(!W.length) return; jWheelI = (jWheelI==null||jWheelI<0) ? (jWheelActive()?1:0) : jWheelI+1; render(); },
   wheelWrite(){ jWheelI=0; if(VIEW!=="journal") setView("journal"); else render();
