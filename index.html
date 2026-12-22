@@ -461,7 +461,7 @@ body.resizing.rzv,body.resizing.rzv *{cursor:ns-resize!important}
   background:linear-gradient(135deg,rgba(8,14,32,.62),rgba(8,14,32,.34));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 18px 44px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);
   transform:translate(calc(var(--hx,0) * -10px), calc(var(--hy,0) * -5px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.hwins[hidden]{display:none}.hwins>*{flex-shrink:0}header.hero .hwins.note{padding:11px 15px 9px}.hwins.note .hwh{margin-bottom:6px}.hwins.note .hwh b{font-size:calc(19px * var(--fs,1))}.hwins.note .hq{font-size:calc(13px * var(--fs,1));line-height:1.35}.hwins.note .hft{margin-top:6px;padding-top:5px}.hwins.note .hmot{margin-top:6px}.hwins.note .hwhy{margin-bottom:4px}.hq.c2{-webkit-line-clamp:4}
+.hwins[hidden]{display:none}.hwins>*{flex-shrink:0}header.hero .hwins.note{padding:11px 15px 9px}.hwins.note .hwh{margin-bottom:6px}.hwins.note .hwh b{font-size:calc(19px * var(--fs,1))}.hwins.note .hq{font-size:calc(13px * var(--fs,1));line-height:1.35}.hwins.note .hft{margin-top:6px;padding-top:5px}.hwins.note .hmot{margin-top:6px}.hwins.note .hq.solo{font-size:calc(16px * var(--fs,1));line-height:1.4}
 .hwc{max-height:calc(2 * (1.9em + 10px));overflow:hidden}
 .hq{font-size:calc(14px * var(--fs,1));line-height:1.4;font-style:italic;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .hq.ins{font-style:normal;color:rgba(255,255,255,.92)}
@@ -476,8 +476,6 @@ details.explain p{margin:0 0 6px}details.explain p:last-child{margin:0}
 .kguide{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}.kguide dt{font-weight:700}.kguide dd{margin:0}
 @media (max-width:720px){.kguide{grid-template-columns:1fr}.kguide dd{margin-bottom:6px}}
 .tr-solo{display:grid;gap:14px}
-.hwhy{font-size:calc(12.5px * var(--fs,1));color:rgba(255,255,255,.85);margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hwhy b{color:#ffd79a}
-.hsong{color:#ffd79a;text-decoration:none;font-weight:700;font-size:calc(11px * var(--fs,1));white-space:nowrap}.hsong:hover{text-decoration:underline}
 .hmot{font-size:calc(12.5px * var(--fs,1));font-weight:700;color:#ffd79a;margin-top:8px;line-height:1.35}
 .hft{font-size:calc(11px * var(--fs,1));color:rgba(255,255,255,.62);margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14)}
 .jprompt.wheelp{border-left:3px solid var(--accent)}.wtag{display:block;font-size:.78em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:3px;font-style:normal}
@@ -2073,7 +2071,6 @@ const MONEY_QUOTES = [
 ];
 // "Remember why you started": the theme of a song you like (Fearless Motivation). These lines are written for the
 // planner in that spirit, not taken from the song. They only show while you have no lines of your own (Me > Motivation).
-const WHY_SONG = "https://www.youtube.com/watch?v=HoFizLtAZMo";
 const WHY_LINES = [
   "Remember why you started. The reason hasn't gone anywhere, even on the days the feeling has.",
   "Motivation gets you going. Your reason keeps you going when it doesn't.",
@@ -2130,7 +2127,7 @@ function trainingNote(){
   }
   const mv=GAME&&GAME.streaks.find(s=>s.id==="move");
   const foot=[p&&p.week&&p.weeks?`${esc(p.name||"Plan")} \u00b7 week ${p.week} of ${p.weeks}`:"", mv?`${mv.thisWeek} active day${mv.thisWeek===1?"":"s"} this week`:""].filter(Boolean).join(" \u00b7 ");
-  return `<div class="hwh"><b>Coach says</b><a class="hsong" href="${WHY_SONG}" target="_blank" rel="noopener" title="Remember Why You Started \u00b7 Fearless Motivation">\u25b6 the song</a><span style="margin-left:auto">${esc(lab||"Your training")}</span></div>
+  return `<div class="hwh"><b>Coach says</b><span>${esc(lab||"Your training")}</span></div>
     ${ins?`<div class="hq ins">${esc(ins)}</div>`:""}<div class="hmot whyrow">\ud83d\udcaa ${whyTxt()}${whyBtn}</div>${foot?`<div class="hft">${foot}</div>`:""}`;
 }
 function moneyNote(){
@@ -2140,11 +2137,9 @@ function moneyNote(){
     <div class="hq">\u201c${esc(q[0])}\u201d</div><div class="hqc">\u2014 ${esc(q[1])}</div>${left!=null&&days>0?`<div class="hft">About ${money(Math.max(0,left)/days)} a day to live on until payday</div>`:""}`;
 }
 function healthNote(){
-  const why=(S.profile.why||"").trim(), days=Object.keys(S.daily||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort(), first=days[0];
+  const days=Object.keys(S.daily||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort(), first=days[0];
   const n=first?Math.round((fromYmd(today())-fromYmd(first))/864e5)+1:0;
-  return `<div class="hwh"><b>Remember why</b><a class="hsong" href="${WHY_SONG}" target="_blank" rel="noopener" title="Remember Why You Started \u00b7 Fearless Motivation">\u25b6 the song</a>${whyBtn}</div>
-    ${why?`<div class="hwhy">Your why: <b>${esc(why)}</b></div>`:`<div class="hwhy muted">Add your reason in Me \u2192 Motivation, and it will show here.</div>`}
-    <div class="hq c2">${whyTxt()}</div>${n>1?`<div class="hft">Day ${fmt0(n)} of the journey \u00b7 since ${fmtDate(first,{day:"numeric",month:"short",year:"numeric"})}</div>`:""}`;
+  return `<div class="hq whyrow solo">${whyTxt()}${whyBtn}</div>${n>1?`<div class="hft">Day ${fmt0(n)} of the journey \u00b7 since ${fmtDate(first,{day:"numeric",month:"short",year:"numeric"})}</div>`:""}`;
 }
 function faithNote(){
   const sp=remNow(), a=REM&&REM.fresh?" remin":"";
@@ -4297,8 +4292,6 @@ function renderMe(){
   <div class="row"><input type="password" id="adKey" placeholder="sk_soma_\u2026" autocomplete="off"><button class="btn sm pri" data-a="saveAdKey">Save &amp; sync</button></div>
   ${SERVER.hasKey?`</details>`:""}
   <h3>Motivation</h3>
-  <label class="small muted" for="whyIn">Why you started (shows on the Health banner)</label>
-  <input type="text" id="whyIn" value="${esc(S.profile.why||"")}" data-c="why" placeholder="e.g. to run 5K under 30 min and be strong for my family" style="width:100%;margin:4px 0 10px">
   <label class="small muted" for="motIn">Your reminder lines, one per line (shown one at a time on the Health, Training and Today banners)</label>
   <textarea id="motIn" data-c="motLines" rows="4" style="width:100%;margin-top:4px" placeholder="Paste lines that keep you going">${esc(S.settings.motLines||"")}</textarea>
   <p class="small muted">Press \u21bb on the banner for another line. It also changes by itself every 45 seconds to 3 minutes. If you clear this box, the planner's own lines come back.</p>
@@ -4543,7 +4536,6 @@ const CHANGE = {
   pagesSet(el){ const dd=dayOf(today()), v=Math.max(0,Math.round(num(el.value)||0)), d=v-(dd.pages||0); if(!d) return; dd.pages=v; (dd.plog||(dd.plog=[])).push(d); commit(); },
   wheel(el){ wheelLog(); S.wheel[el.dataset.k]=+el.value; wheelSnap(); commit(); },
   name(el){ S.profile.name=el.value.trim(); commit(); },
-  why(el){ S.profile.why=el.value.trim(); commit(); },
   motLines(el){ S.settings.motLines=el.value.replace(/\r/g,"").trim(); commit(); },
   goalYear(el){ const v=num(el.value); if(v) { S.profile.goalYear=v; commit(); } },
   set(el){ const v=num(el.value); if(v!=null && v>=0){ S.settings[el.dataset.k]=v; commit(); } },
