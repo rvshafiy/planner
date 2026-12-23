@@ -1,53 +1,112 @@
 //RVSH-ESSENTIALS
 // The RVSH Essentials widget (runs inside Scriptable, loaded by widget_loader.js). Read-only: it never changes the planner.
 const API_URL = "https://script.google.com/macros/s/AKfycbzfeq55fnMGCEkqHBSiuvJ7reEKTCz3ok-2AhKIJmUKf5PiGn3XNJh6opNbIX4aKUfe/exec", SITE = "https://rvshafiy.github.io/planner/", KEYNAME = "rvsh.planner.key";
-const REST = {"v9-full-ul4":{"w":4,"s":[0,1,3,4],"d":[0,0,0,0]},"v9-full-tb4":{"w":4,"s":[0,1,3,4],"d":[0,0,0,0]},"v9-full-tb3":{"w":4,"s":[0,2,4],"d":[0,0,0]},"v9-full-h3":{"w":4,"s":[0,2,4],"d":[0,0,0]},"v9-full-tb2":{"w":4,"s":[0,3],"d":[0,0]},"v9-lite-ul4":{"w":4,"s":[0,1,3,4],"d":[0,0,0,0]},"v9-lite-tb4":{"w":4,"s":[0,1,3,4],"d":[0,0,0,0]},"v9-lite-tb3":{"w":4,"s":[0,2,4],"d":[0,0,0]},"v9-lite-h3":{"w":4,"s":[0,2,4],"d":[0,0,0]},"v9-lite-tb2":{"w":4,"s":[0,3],"d":[0,0]},"v8-full-ul4":{"w":4,"s":[0,1,3,4],"d":[0,0,0,0]},"v8-full-tb4":{"w":4,"s":[0,1,3,4],"d":[0,0,0,0]},"v8-full-tb3":{"w":4,"s":[0,2,4],"d":[0,0,0]},"v8-full-h3":{"w":4,"s":[0,2,4],"d":[0,0,0]},"v8-full-tb2":{"w":4,"s":[0,3],"d":[0,0]},"isp-guerrillazen":{"w":12,"s":[0,1,2,3,4],"d":[0,0,0,0,0],"ph":[[4,[0,0,0,0,0]],[4,[0,0,0,0,0]],[4,[0,0,0,0,0]]]},"kg-hardcore":{"w":8,"s":[0,1,2,3,4,5,6],"d":[0,0,0,0,0,1,1],"ph":[[1,[0,0,0,0,0,1,1]],[1,[0,0,0,0,0,1,1]],[1,[0,0,0,0,0,1,1]],[1,[0,0,0,0,0,1,1]],[1,[0,0,0,0,0,1,1]],[1,[0,0,0,0,0,1,1]],[1,[0,0,0,0,0,1,1]],[1,[0,0,0,0,0,1,1]]]}};   // per program: weeks, day offsets, and which days are rest days
-
-/* ---------- what's done: the same rules as ESS in planner.html (web/test_widget.js checks the two agree) */
+var ESS_PROGRAMS = {"v9-full-ul4":{"w":4,"s":[0,1,3,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v9-full-tb4":{"w":4,"s":[0,1,3,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v9-full-tb3":{"w":4,"s":[0,2,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v9-full-h3":{"w":4,"s":[0,2,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v9-full-tb2":{"w":4,"s":[0,3],"d":[[0,"Workout"],[0,"Workout"]]},"v9-lite-ul4":{"w":4,"s":[0,1,3,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v9-lite-tb4":{"w":4,"s":[0,1,3,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v9-lite-tb3":{"w":4,"s":[0,2,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v9-lite-h3":{"w":4,"s":[0,2,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v9-lite-tb2":{"w":4,"s":[0,3],"d":[[0,"Workout"],[0,"Workout"]]},"v8-full-ul4":{"w":4,"s":[0,1,3,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v8-full-tb4":{"w":4,"s":[0,1,3,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v8-full-tb3":{"w":4,"s":[0,2,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v8-full-h3":{"w":4,"s":[0,2,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"]]},"v8-full-tb2":{"w":4,"s":[0,3],"d":[[0,"Workout"],[0,"Workout"]]},"isp-guerrillazen":{"w":12,"s":[0,1,2,3,4],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]],"ph":[[4,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]],[4,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]],[4,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"]]]]},"kg-hardcore":{"w":8,"s":[0,1,2,3,4,5,6],"d":[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]],"ph":[[1,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]]],[1,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]]],[1,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]]],[1,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]]],[1,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]]],[1,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]]],[1,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]]],[1,[[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[0,"Workout"],[1,"Workout"],[1,"Workout"]]]]}};
+var ESS_AREAS = ["Health","Career","Money","Relationships","Family & friends","Fun","Growth","Home"];
+var ESS_SURAHS = [["Al-Fatihah",1,1],["Al-Baqarah",2,49],["Ali 'Imran",50,76],["An-Nisa",77,106],["Al-Ma'idah",106,127],["Al-An'am",128,150],["Al-A'raf",151,176],["Al-Anfal",177,186],["At-Tawbah",187,207],["Yunus",208,221],["Hud",221,235],["Yusuf",235,248],["Ar-Ra'd",249,255],["Ibrahim",255,261],["Al-Hijr",262,267],["An-Nahl",267,281],["Al-Isra",282,293],["Al-Kahf",293,304],["Maryam",305,312],["Taha",312,321],["Al-Anbya",322,331],["Al-Hajj",332,341],["Al-Mu'minun",342,349],["An-Nur",350,359],["Al-Furqan",359,366],["Ash-Shu'ara",367,376],["An-Naml",377,385],["Al-Qasas",385,396],["Al-'Ankabut",396,404],["Ar-Rum",404,410],["Luqman",411,414],["As-Sajdah",415,417],["Al-Ahzab",418,427],["Saba",428,434],["Fatir",434,440],["Ya-Sin",440,445],["As-Saffat",446,452],["Sad",453,458],["Az-Zumar",458,467],["Ghafir",467,476],["Fussilat",477,482],["Ash-Shuraa",483,489],["Az-Zukhruf",489,495],["Ad-Dukhan",496,498],["Al-Jathiyah",499,502],["Al-Ahqaf",502,506],["Muhammad",507,510],["Al-Fath",511,515],["Al-Hujurat",515,517],["Qaf",518,520],["Adh-Dhariyat",520,523],["At-Tur",523,525],["An-Najm",526,528],["Al-Qamar",528,531],["Ar-Rahman",531,534],["Al-Waqi'ah",534,537],["Al-Hadid",537,541],["Al-Mujadila",542,545],["Al-Hashr",545,548],["Al-Mumtahanah",549,551],["As-Saf",551,552],["Al-Jumu'ah",553,554],["Al-Munafiqun",554,555],["At-Taghabun",556,557],["At-Talaq",558,559],["At-Tahrim",560,561],["Al-Mulk",562,564],["Al-Qalam",564,566],["Al-Haqqah",566,568],["Al-Ma'arij",568,570],["Nuh",570,571],["Al-Jinn",572,573],["Al-Muzzammil",574,575],["Al-Muddaththir",575,577],["Al-Qiyamah",577,578],["Al-Insan",578,580],["Al-Mursalat",580,581],["An-Naba",582,583],["An-Nazi'at",583,584],["'Abasa",585,585],["At-Takwir",586,586],["Al-Infitar",587,587],["Al-Mutaffifin",587,589],["Al-Inshiqaq",589,589],["Al-Buruj",590,590],["At-Tariq",591,591],["Al-A'la",591,592],["Al-Ghashiyah",592,592],["Al-Fajr",593,594],["Al-Balad",594,594],["Ash-Shams",595,595],["Al-Layl",595,596],["Ad-Duhaa",596,596],["Ash-Sharh",596,596],["At-Tin",597,597],["Al-'Alaq",597,597],["Al-Qadr",598,598],["Al-Bayyinah",598,599],["Az-Zalzalah",599,599],["Al-'Adiyat",599,600],["Al-Qari'ah",600,600],["At-Takathur",600,600],["Al-'Asr",601,601],["Al-Humazah",601,601],["Al-Fil",601,601],["Quraysh",602,602],["Al-Ma'un",602,602],["Al-Kawthar",602,602],["Al-Kafirun",603,603],["An-Nasr",603,603],["Al-Masad",603,603],["Al-Ikhlas",604,604],["Al-Falaq",604,604],["An-Nas",604,604]];
+function essSurah(q, pg) { var h = q.surah, L = ESS_SURAHS; if (h != null && L[h] && L[h][1] <= pg && L[h][2] >= pg) return L[h][0]; for (var i = 0; i < L.length; i++) if (L[i][2] >= pg) return L[i][0]; return L[113][0]; }
+/* RVSH Essentials core: one set of rules shared by the planner page, the data service (Code.gs) and the iPhone app.
+   essentials(D, now): what's left to log. essApply(S, op): one log from the iPhone app, applied to the planner's state.
+   Plain JavaScript with no browser features. test_core.js checks both against the real page. */
+var ESS_PAGES = 604;
+function essYmd(d) { var p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+function essSwift(v) { return typeof v === "number" ? new Date((v + 978307200) * 1000) : (v ? new Date(v) : null); }
 function essentials(D, now) {
-  const pad = n => String(n).padStart(2, "0"), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; }, day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const sw = v => typeof v === "number" ? new Date((v + 978307200) * 1000) : (v ? new Date(v) : null);
+  const ymd = essYmd, sw = essSwift, addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; }, day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const t = ymd(now), S = D.state || {}, G = D.health || {}, RW = (D.workout && D.workout.data) || null, COACH = (D.coach && D.coach.data) || {};
   const st = Object.assign({waterGoal: 8, pagesGoal: 20, quranGoal: 4}, S.settings || {}), d = (S.daily || {})[t] || {}, g = (G.days || {})[t] || {};
-  const on = x => { const [y, m, k] = x.split("-").map(Number); return new Date(y, m - 1, k).toLocaleDateString([], {day: "numeric", month: "short"}); };
+  const on = x => { const m = x.split("-").map(Number); return m[2] + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[1] - 1]; };
   const last = x => x ? (x === t ? "today" : `last ${on(x)}`) : "", out = [];
-  const add = (id, name, done, txt) => { if (!(st.essOff || []).includes(id)) out.push({id, t: name, done: !!done, txt: txt || "to do"}); };
+  const add = (id, name, done, txt, x) => { if (!(st.essOff || []).includes(id)) out.push({id, t: name, done: !!done, txt: txt || "to do", x: x || {}}); };
 
-  add("check", "Check-in", d.mood && d.energy, d.mood && d.energy ? "logged" : d.mood ? "energy left" : d.energy ? "mood left" : "");
-  const pr = ["f", "d", "a", "m", "i"].filter(k => (d.salah || {})[k]).length; add("salah", "Salah", pr === 5, `${pr} of 5`);
-  add("quran", "Quran", (d.qp || 0) >= (st.quranGoal || 4), `${d.qp || 0} / ${st.quranGoal || 4} pages`);
-  add("water", "Water", (d.water || 0) >= st.waterGoal, `${d.water || 0} / ${st.waterGoal} glasses`);
-  const kcal = g.food && g.food.kcal != null ? g.food.kcal : d.kcal; add("food", "Food", kcal > 0, kcal > 0 ? "logged" : "nothing yet");
-  const f = S.finance || {}; add("balance", "Bank balance", f.balance != null && f.at === t, f.at === t ? "updated today" : last(f.at));
+  add("check", "Check-in", d.mood && d.energy, d.mood && d.energy ? "logged" : d.mood ? "energy left" : d.energy ? "mood left" : "", {mood: d.mood || 0, energy: d.energy || 0});
+  const pk = ["f", "d", "a", "m", "i"], pr = pk.filter(k => (d.salah || {})[k]).length; add("salah", "Salah", pr === 5, `${pr} of 5`, {on: pk.map(k => !!(d.salah || {})[k])});
+  const q = S.quran || {}, qg = st.quranGoal || 4, qn = Math.min(ESS_PAGES, (q.page || 0) + 1);
+  add("quran", "Quran", (d.qp || 0) >= qg, `${d.qp || 0} / ${qg} pages`, {page: q.page || 0, did: d.qp || 0, goal: Math.ceil(qg), max: ESS_PAGES, surah: typeof essSurah === "function" ? essSurah(q, qn) : ""});
+  add("water", "Water", (d.water || 0) >= st.waterGoal, `${d.water || 0} / ${st.waterGoal} glasses`, {n: d.water || 0, goal: Math.ceil(st.waterGoal)});
+  const kcal = g.food && g.food.kcal != null ? g.food.kcal : d.kcal; add("food", "Food", kcal > 0, kcal > 0 ? "logged" : "nothing yet", {kcal: Math.round(kcal || 0)});
+  const f = S.finance || {}; add("balance", "Bank balance", f.balance != null && f.at === t, f.at === t ? "updated today" : last(f.at), {bal: f.balance == null ? null : f.balance});
 
-  const by = {};   // body check-ins: RVSHworkout, then the planner's own, then Apple Health or a scale
-  ((RW && RW.bodyLog) || []).forEach(b => { const x = sw(b.date); if (x && !isNaN(x) && b.id) by[String(b.id).toUpperCase()] = {d: ymd(x), v: [b.weightKg, b.bodyFat, b.muscleKg]}; });
-  (S.comp || []).forEach(e => { by["OLD-" + e.date] = {d: e.date, v: [e.w, e.bf, e.sm]}; });
-  (S.bodyOps || []).forEach(o => { if (o.op === "del") delete by[o.id]; else by[o.id] = {d: o.date, v: [o.w, o.bf, o.sm]}; });
-  const body = Object.values(by), have = new Set(body.map(e => e.d));
+  const by = {}, body = [];   // body check-ins: RVSHworkout, then the planner's own, then Apple Health or a scale (same as compEntries)
+  ((RW && RW.bodyLog) || []).forEach(b => { const x = sw(b.date); if (x && !isNaN(x) && b.id) by[String(b.id).toUpperCase()] = {id: String(b.id).toUpperCase(), d: ymd(x), v: [b.weightKg, b.bodyFat, b.muscleKg]}; });
+  (S.comp || []).forEach(e => { by["OLD-" + e.date] = {id: "OLD-" + e.date, d: e.date, v: [e.w, e.bf, e.sm]}; });
+  (S.bodyOps || []).forEach(o => { if (o.op === "del") delete by[o.id]; else by[o.id] = {id: o.id, d: o.date, v: [o.w, o.bf, o.sm]}; });
+  Object.keys(by).forEach(k => body.push(by[k])); const have = new Set(body.map(e => e.d));
   for (const [k, v] of Object.entries(G.days || {})) if (v.ah && !have.has(k)) { body.push({d: k, v: [v.ah.weightKg, v.ah.bodyFat]}); have.add(k); }
   for (const [k, v] of Object.entries(G.days || {})) if (v.scale && !have.has(k)) body.push({d: k, v: [v.scale.weightKg, v.scale.bodyFat, v.scale.muscleKg]});
-  const bl = body.filter(e => e.v.some(x => x != null)).map(e => e.d).sort().pop(); add("bodyc", "Body composition", bl === t, last(bl));
+  body.sort((a, b) => a.d.localeCompare(b.d));
+  const known = body.filter(e => e.v.some(x => x != null)), bl = known.length ? known[known.length - 1].d : "";
+  const fill = i => { const same = body.filter(e => e.d === t), all = body.filter(e => e.d <= t); for (const L of [same, all]) for (let j = L.length - 1; j >= 0; j--) if (L[j].v[i] != null) return L[j].v[i]; return null; };
+  const old = body.find(e => e.d === t && e.id);
+  add("bodyc", "Body composition", bl === t, last(bl), {w: fill(0), bf: fill(1), sm: fill(2), id: old ? old.id : ""});
 
-  add("read", "Reading", (d.pages || 0) >= st.pagesGoal, `${d.pages || 0} / ${st.pagesGoal} pages`);
-  const wl = (S.wheelLog || []).filter(x => x.d).slice(-1)[0]; add("wheel", "Life wheel", wl && wl.d === t, last(wl && wl.d));
-  const jn = (S.journal || []).filter(e => e.d === t).length; add("journal", "Journal", jn > 0, jn ? `${jn} ${jn > 1 ? "entries" : "entry"}` : "");
+  const bk = (Array.isArray(S.books) ? S.books : []).filter(b => !b.done), did = {}; (d.pbk || []).forEach((id, i) => { if (id) did[id] = (did[id] || 0) + ((d.plog || [])[i] || 0); });
+  const cur = bk.find(b => b.id === S.bookCur) || bk[0];
+  add("read", "Reading", (d.pages || 0) >= st.pagesGoal, `${d.pages || 0} / ${st.pagesGoal} pages`, {goal: Math.ceil(st.pagesGoal), did: d.pages || 0, cur: cur ? cur.id : "", books: bk.map(b => ({id: b.id, title: b.title, page: b.page == null ? null : b.page, total: b.total || 0, did: did[b.id] || 0}))});
+  const wl = (S.wheelLog || []).filter(x => x.d).slice(-1)[0]; add("wheel", "Life wheel", wl && wl.d === t, last(wl && wl.d), {areas: ESS_AREAS.map(a => ({k: a, n: (S.wheel || {})[a] == null ? 5 : S.wheel[a]}))});
+  const jn = (S.journal || []).filter(e => e.d === t).length; add("journal", "Journal", jn > 0, jn ? `${jn} ${jn > 1 ? "entries" : "entry"}` : "", {n: jn});
   const hb = (S.habits || []).filter(h => h.days[(now.getDay() + 6) % 7]), hn = hb.filter(h => h.log[t]).length;
-  if (hb.length) add("habits", "Habits", hn === hb.length, `${hn} of ${hb.length}`);
+  if (hb.length) add("habits", "Habits", hn === hb.length, `${hn} of ${hb.length}`, {list: hb.map(h => ({id: h.id, name: h.name, on: !!h.log[t]}))});
 
-  const tr = [], ran = (G.activities || []).some(a => a.date === t && /RUN/i.test(String(a.type || "")));   // done or not, one per session
-  (Array.isArray(COACH.workouts) ? COACH.workouts : []).filter(w => w.date === t && w.title).forEach(w => { const s = ran && w.status !== "skipped" ? "completed" : w.status || "upcoming"; if (s !== "tbd" && s !== "skipped") tr.push(s === "completed"); });
-  if (RW) { const logs = RW.logs || {}, ids = new Set(), run = RW.programRun || 1, dn = id => !!(logs[id] && logs[id].completedAt);
-    const rest = (p, w, i) => { if (p.ph) { let s = 1, ph = null; for (const x of p.ph) { if (w < s + x[0]) { ph = x; break; } s += x[0]; } ph = ph || p.ph[p.ph.length - 1]; if (i < ph[1].length) return ph[1][i]; } return p.d[Math.min(i, p.d.length - 1)]; };
-    const p = REST[RW.programId];
+  const tr = [], ran = (G.activities || []).some(a => a.date === t && /RUN/i.test(String(a.type || "")));   // one per session
+  (Array.isArray(COACH.workouts) ? COACH.workouts : []).filter(w => w.date === t && w.title).forEach(w => { const s = ran && w.status !== "skipped" ? "completed" : w.status || "upcoming"; if (s !== "tbd" && s !== "skipped") tr.push({t: w.title, run: true, done: s === "completed"}); });
+  if (RW) { const logs = RW.logs || {}, ids = new Set(), run = RW.programRun || 1, dn = id => !!(logs[id] && logs[id].completedAt), put = (P, done) => tr.push({t: P[1], run: false, done});
+    const plan = (p, w, i) => { if (p.ph) { let s = 1, ph = null; for (const x of p.ph) { if (w < s + x[0]) { ph = x; break; } s += x[0]; } ph = ph || p.ph[p.ph.length - 1]; if (i < ph[1].length) return ph[1][i]; } return p.d[Math.min(i, p.d.length - 1)]; };
+    const p = ESS_PROGRAMS[RW.programId];
     if (p) for (let w = 1; w <= p.w; w++) p.s.forEach((o, i) => { if (i >= p.d.length) return; const id = `${RW.programId}${run > 1 ? "-r" + run : ""}-w${w}-d${i + 1}`; ids.add(id);
-      const when = ymd(addDays(day0(sw(RW.startDate)), (w - 1) * 7 + o + ((RW.moveOffsets || {})[id] || 0))); if (when === t && !rest(p, w, i)) tr.push(dn(id)); });
-    (RW.extras || []).forEach(x => { const q = REST[x.programId]; if (!q) return; ids.add("extra-" + x.id); if (ymd(day0(sw(x.date))) === t && !rest(q, x.week, x.dayIndex)) tr.push(dn("extra-" + x.id)); });
-    Object.values(logs).forEach(l => { const q = REST[l.programId]; if (l.completedAt && !ids.has(l.id) && q && ymd(sw(l.completedAt)) === t && !rest(q, l.week, l.dayIndex)) tr.push(true); }); }
-  if (tr.length) add("train", "Today's training", tr.every(Boolean), `${tr.filter(Boolean).length} of ${tr.length} done`);
-  return {day: t, items: out};
+      const when = ymd(addDays(day0(sw(RW.startDate)), (w - 1) * 7 + o + ((RW.moveOffsets || {})[id] || 0))), P = plan(p, w, i); if (when === t && !P[0]) put(P, dn(id)); });
+    (RW.extras || []).forEach(x => { const z = ESS_PROGRAMS[x.programId]; if (!z) return; ids.add("extra-" + x.id); const P = plan(z, x.week, x.dayIndex); if (ymd(day0(sw(x.date))) === t && !P[0]) put(P, dn("extra-" + x.id)); });
+    Object.values(logs).forEach(l => { const z = ESS_PROGRAMS[l.programId]; if (!l.completedAt || ids.has(l.id) || !z || ymd(sw(l.completedAt)) !== t) return; const P = plan(z, l.week, l.dayIndex); if (!P[0]) put(P, true); }); }
+  if (tr.length) add("train", "Today's training", tr.every(x => x.done), `${tr.filter(x => x.done).length} of ${tr.length} done`, {list: tr});
+  return {day: t, theme: st.theme || "auto", accent: st.accent || "", items: out};
 }
+
+/* One log: {id, d: day, t: time, k: kind, ...}. Counts are changes (by: +1), switches say on or off, so a log lands
+   correctly even if the planner moved on in the meantime. Returns false when there was nothing to do. */
+function essApply(S, op) {
+  if (!op || !/^\d{4}-\d\d-\d\d$/.test(op.d || "") || !op.id) return false;
+  const D = S.daily || (S.daily = {}), day = () => D[op.d] || (D[op.d] = {}), by = Math.round(+op.by || 0), n = Math.round(+op.n || 0), K = op.k;
+  if (K === "mood" || K === "energy") { if (n < 0 || n > 5) return false; if (n) day()[K] = n; else delete day()[K]; return true; }
+  if (K === "salah") { if (!/^[fdami]$/.test(op.p || "")) return false; const dd = day(), x = dd.salah || (dd.salah = {}); if (op.on) x[op.p] = 1; else delete x[op.p]; if (!Object.keys(x).length) delete dd.salah; return true; }
+  if (K === "water") { if (!by || Math.abs(by) > 30) return false; const dd = day(); dd.water = Math.max(0, (dd.water || 0) + by); return true; }
+  if (K === "habit") { const h = (S.habits || []).find(x => x.id === op.h); if (!h) return false; if (op.on) h.log[op.d] = true; else delete h.log[op.d]; return true; }
+  if (K === "quran") { if (!by || Math.abs(by) > ESS_PAGES) return false; const q = S.quran || (S.quran = {page: 0, khatams: 0}), dd = day();
+    if (by < 0 && -by > (dd.qp || 0)) return false;
+    (dd.qlog || (dd.qlog = [])).push(by); dd.qp = Math.max(0, (dd.qp || 0) + by); q.page = (q.page || 0) + by; delete q.surah;
+    while (q.page >= ESS_PAGES) { q.page -= ESS_PAGES; q.khatams = (q.khatams || 0) + 1; q.lastKhatam = op.d; }
+    if (q.page < 0 && q.khatams && q.lastKhatam === op.d) { q.page += ESS_PAGES; q.khatams--; delete q.lastKhatam; }
+    if (q.page < 0) q.page = 0; return true; }
+  if (K === "book") { const b = (S.books || []).find(x => x.id === op.b && !x.done); if (!b) return false; S.bookCur = b.id; return true; }
+  if (K === "read") { const b = (S.books || []).find(x => x.id === op.b); if (!b || !by || Math.abs(by) > 3000) return false; const dd = day();
+    if (op.set) { if (b.page != null) return false; b.page = Math.max(0, by); return true; }   // the first page you give only sets your place
+    if (b.page == null) return false;
+    let m = by; const L = dd.plog || [], Q = dd.pbk || [], did = Q.reduce((a, id, i) => a + (id === b.id ? L[i] || 0 : 0), 0);
+    if (b.total) m = Math.min(m, b.total - b.page); if (!m || (m < 0 && -m > did)) return false;
+    dd.plog = L; dd.pbk = Q; if (dd.pages && !L.length) L.push(dd.pages); while (Q.length < L.length) Q.push(""); Q.length = L.length;
+    L.push(m); Q.push(b.id); dd.pages = Math.max(0, (dd.pages || 0) + m); b.page = Math.max(0, b.page + m); if (!b.done) S.bookCur = b.id;
+    if (b.total && b.page >= b.total) { b.page = b.total; b.done = op.d; if (S.bookCur === b.id) { const o = S.books.find(x => !x.done); if (o) S.bookCur = o.id; else delete S.bookCur; } }
+    else if (b.done && m < 0) delete b.done;
+    return true; }
+  if (K === "balance") { const f = S.finance || (S.finance = {payday: 12}), raw = op.same ? f.balance : op.v; if (raw == null || isNaN(+raw)) return false; const v = Math.round(raw * 100) / 100;
+    if (f.at && f.at > op.d) return false;   // a newer balance is already in
+    if (!f.log) f.log = (f.history || []).map(x => ({d: x.d, t: "", v: x.v})); else (f.history || []).forEach(x => { if (!f.log.some(y => y.d === x.d)) f.log.push({d: x.d, t: "", v: x.v}); });
+    const pts = () => f.log.map((x, i) => ({d: x.d, t: x.t || "", v: x.v, i})).sort((a, b) => a.d.localeCompare(b.d) || a.t.localeCompare(b.t) || a.i - b.i), at = new Date(op.t);
+    const l = pts().pop(); if (l && l.t && l.d === op.d && at - new Date(l.t) < 18e4 && at >= new Date(l.t)) f.log = f.log.filter(y => y.t !== l.t);   // a quick correction
+    const e = pts().pop(); if (!e || e.d !== op.d || e.v !== v) f.log.push({d: op.d, t: op.t, v}); f.log = f.log.slice(-2000);
+    f.balance = v; f.at = op.d; f.history = (f.history || []).filter(x => x.d !== op.d).concat([{d: op.d, v}]).slice(-730); return true; }
+  if (K === "wheel") { const W = S.wheel || (S.wheel = {}), vals = () => { const o = {}; ESS_AREAS.forEach(a => { o[a] = W[a] == null ? 5 : W[a]; }); return o; };
+    if (!Array.isArray(S.wheelLog)) { S.wheelLog = []; if (ESS_AREAS.some(a => (W[a] == null ? 5 : W[a]) !== 5)) S.wheelLog.push({d: null, v: vals()}); }
+    if (op.v) ESS_AREAS.forEach(a => { const x = Math.round(+op.v[a]); if (x >= 1 && x <= 10) W[a] = x; });
+    const i = S.wheelLog.findIndex(x => x.d === op.d), snap = {d: op.d, v: vals()}; if (i >= 0) S.wheelLog[i] = snap; else S.wheelLog.push(snap); return true; }
+  if (K === "body") { const x = {w: op.w, bf: op.bf, sm: op.sm}, ok = (v, a, b) => v == null || (typeof v === "number" && v >= a && v <= b);
+    if (!ok(x.w, 20, 300) || !ok(x.bf, 2, 70) || !ok(x.sm, 5, 120) || (x.w == null && x.bf == null && x.sm == null) || !/^[0-9A-F-]{36}$/.test(op.b || "")) return false;
+    if (op.old) S.comp = (S.comp || []).filter(e => e.date !== op.d);
+    const ty = S.bodyTyped || (S.bodyTyped = {}); ty[op.b] = {d: op.d, k: ["w", "bf", "sm"].filter(k => (op.typed || []).includes(k))};
+    S.bodyOps = (S.bodyOps || []).filter(o => !(o.op === "add" && o.id === op.b)).concat([{o: op.id, op: "add", id: op.b, date: op.d, w: x.w == null ? null : x.w, bf: x.bf == null ? null : x.bf, sm: x.sm == null ? null : x.sm, t: op.t}]); return true; }
+  if (K === "journal") { const text = String(op.text || "").trim().slice(0, 20000); if (!text) return false; const J = S.journal || (S.journal = []); if (J.some(e => e.id === op.id)) return false; J.push({id: op.id, d: op.d, at: op.t, text}); return true; }
+  return false;
+}
+
 if (typeof RVSH_TEST !== "undefined") return {essentials, draw};
 
 /* ---------- the data: only the finished list is kept on the phone, never the planner itself */
