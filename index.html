@@ -581,6 +581,7 @@ body.dragging .card:hover{transform:none}body.dragging .card.lifting{transform:s
 .speak.rec{background:var(--bad);border-color:var(--bad);color:#fff}
 .speak.rec .wave i{animation:wave .9s ease-in-out infinite}.speak.rec .wave i:nth-child(2){animation-delay:.15s}.speak.rec .wave i:nth-child(3){animation-delay:.3s}.speak.rec .wave i:nth-child(4){animation-delay:.45s}
 @keyframes wave{50%{height:14px}}
+.jrow{flex-wrap:wrap}@media (max-width:720px){.jrow .jhint{order:3;flex:1 1 100%!important}}
 .speak.rec .lb{font-size:0}.speak.rec .lb::after{content:"Listening\002026 tap to stop";font-size:calc(13px * var(--fs,1))}
 @media (max-width:720px){header.hero{padding:22px 16px 16px;min-height:170px}.dayline{white-space:nowrap;font-size:calc(11px * var(--fs,1))}.dayline i{width:60px}
   header.hero .hbtns{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}header.hero .hbtns::-webkit-scrollbar{display:none}
@@ -2822,7 +2823,7 @@ function journalPage(){
   const wp=jShown(true).wheel, hasW=wheelPrompts().length;
   const write = panel("s8","Write", `<div class="row between" style="gap:10px">${jPromptBox("jPkM",true)}<span class="row" style="gap:4px;flex:none">${hasW?`<button class="btn sm ${wp?"pri":"ghost"}" data-a="jWheelP" title="${wp?"Another life wheel prompt":"Write about your life wheel"}">\ud83c\udfa1</button>`:""}<button class="btn sm ghost" data-a="jPromptNext" title="Another prompt">\u21bb</button></span></div>
       <textarea id="jMain" class="jta big" placeholder="Write freely, or tap Speak and just talk. Nobody is grading this."></textarea>
-      <div class="row between" style="margin-top:8px;gap:10px"><button class="btn speak" id="jMicM" data-a="jMic" data-b="jMicM" data-t="jMain" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><span class="tiny muted" style="flex:1">Your words appear as you talk; tap again to stop, then Save. Thoughts from Clear your head land here too.</span><button class="btn pri sm" data-a="jSave" data-src="jMain">Save entry</button></div>`);
+      <div class="row between jrow" style="margin-top:8px;gap:10px"><button class="btn speak" id="jMicM" data-a="jMic" data-b="jMicM" data-t="jMain" title="Speak instead of typing"><span class="wave"><i></i><i></i><i></i><i></i></span><span class="lb">Speak</span></button><span class="tiny muted jhint" style="flex:1">Your words appear as you talk; tap again to stop, then Save. Thoughts from Clear your head land here too.</span><button class="btn pri sm" data-a="jSave" data-src="jMain">Save entry</button></div>`);
   // 12-week grid of days written
   const start=addDays(monday(new Date()),-11*7), have={}; E.forEach(e=>have[e.d]=(have[e.d]||0)+1);
   const cells=[]; for(let k=0;k<84;k++){ const d=ymd(addDays(start,k)), n=have[d]||0;
@@ -4388,10 +4389,10 @@ function renderMe(){
   <div class="row"><button class="btn sm" data-a="showQR">Show QR code</button><button class="btn sm" data-a="copySetup">Copy setup link</button><button class="btn sm ghost" data-a="unlinkDevice">Unlink this device</button></div>
   <div id="qrBox" style="margin-top:10px"></div>
   <h3>iPhone app and widget</h3>
-  <p class="small muted">RVSH Planner for iPhone puts Essentials on your Home Screen, and you can log straight from the widget. Install RVSHplanner.ipa with AltStore, then:</p>
+  ${/RVSHPlannerApp/.test(navigator.userAgent) ? `<p class="small muted">You're in the RVSH Planner app. To log from your Home Screen, hold it, tap Edit \u203a Add Widget \u203a RVSH Planner, and pick a size. If the widget asks for your setup link, hold it, tap Edit Widget and paste the link there.</p>` : `<p class="small muted">RVSH Planner for iPhone is this whole planner as an app, with a widget that logs Essentials straight from your Home Screen. Install RVSHplanner.ipa with AltStore, then:</p>
   <ol class="small" style="margin:0 0 10px;padding-left:20px;line-height:1.6"><li>On the iPhone, tap <b>Copy setup link</b> above.</li>
     <li>Open RVSH Planner and tap <b>Paste</b>.</li>
-    <li>Hold your Home Screen, tap Edit \u203a Add Widget \u203a RVSH Planner, and pick a size.</li></ol>
+    <li>Hold your Home Screen, tap Edit \u203a Add Widget \u203a RVSH Planner, and pick a size.</li></ol>`}
   <h3>Layout</h3>
   <p class="small muted">Press and hold a card's title, then drag it to where you want it. To change a card's width, hover its left or right edge until an amber bar shows, then drag the bar. Drag the bar on its bottom edge to change its height (a shorter card scrolls inside). Double-click a bar to put that card back to normal. This works on every page in the sidebar. Hold and drag a section in the sidebar to change the sidebar's order.</p>
   <button class="btn" data-a="resetLayout">Reset layout, sizes and sidebar</button>
