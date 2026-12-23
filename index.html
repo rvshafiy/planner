@@ -960,6 +960,7 @@ async function gcall(fn, ...args){
   if(!j.ok) throw new Error(j.error || "Request failed");
   return typeof j.result === "string" ? JSON.parse(j.result) : j.result;
 }
+const WIDGET_JS = "// RVSH Essentials: what's left to log today, on your iPhone Home Screen.\n// Paste this into a new Scriptable script once. It fetches the widget itself from your planner's\n// site, so design changes reach your phone without pasting again. Your planner key stays in the\n// iPhone's Keychain and is only ever sent to your own planner data service.\nconst SITE = \"https://rvshafiy.github.io/planner/\";\nconst fm = FileManager.local(), file = fm.joinPath(fm.documentsDirectory(), \"rvsh-essentials.js\");\nconst good = t => typeof t === \"string\" && t.startsWith(\"//RVSH-ESSENTIALS\") && t.trimEnd().endsWith(\"//END\");\nlet code = fm.fileExists(file) ? fm.readString(file) : \"\";\nconst age = good(code) ? (Date.now() - fm.modificationDate(file).getTime()) / 36e5 : 1e9;\nif (age > 6 || !config.runsInWidget) {\n  try {\n    const r = new Request(SITE + \"essentials-widget.js?t=\" + Date.now()); r.timeoutInterval = 10;\n    const t = await r.loadString();\n    if (good(t)) { fm.writeString(file, t); code = t; }\n  } catch (e) {}\n}\nif (good(code)) await new Function(\"return (async () => {\" + code + \"\\n})()\")();\nelse {\n  const w = new ListWidget(); w.addText(\"Open Scriptable once while you're online.\"); Script.setWidget(w);\n}\nScript.complete();\n";
 function setupLink(){ return location.origin + location.pathname + "#k=" + PKEY; }
 window.addEventListener("hashchange", ()=>{ const m=location.hash.match(/[#&]k=([A-Za-z0-9]{32,})/);
   if(m){ localStorage.setItem(KEY+".key", m[1]); history.replaceState(null, "", location.pathname + location.search); location.reload(); } });
@@ -2536,7 +2537,11 @@ let VIEW = (location.hash.match(/^#(faith|health|training|money|insurance|journa
 if(VIEW==="life") VIEW="journal";   // Life now lives inside Journal
 function setView(v){ const from = VIEW; VIEW = v; ANIM = v !== "today"; if(v==="today") INTRO = true; history.replaceState(null, "", v === "today" ? location.pathname + location.search : "#" + v);
   window.scrollTo({top:0}); render(); if(from!==v) slideIn(navIds().indexOf(v) >= navIds().indexOf(from) ? "r" : "l"); }
-window.addEventListener("hashchange", ()=>{ const m=location.hash.match(/^#(faith|health|training|money|insurance|journal|life)$/); const v=m?(m[1]==="life"?"journal":m[1]):"today"; if(v!==VIEW){ VIEW=v; ANIM=v!=="today"; render(); } });
+// #ess opens Essentials, #ess=quran opens it at Quran (the iPhone widget's links)
+function essLink(){ const m=location.hash.match(/^#ess(?:=(\w+))?$/); if(!m) return false; history.replaceState(null,"",location.pathname+location.search); essSet(true);
+  if(m[1]) setTimeout(()=>{ essShut.delete(m[1]); essRender(); const e=document.getElementById("es-"+m[1]); if(e) e.scrollIntoView({block:"start"}); }, 60); return true; }
+window.addEventListener("load", ()=>setTimeout(essLink, 50));
+window.addEventListener("hashchange", ()=>{ if(essLink()) return; const m=location.hash.match(/^#(faith|health|training|money|insurance|journal|life)$/); const v=m?(m[1]==="life"?"journal":m[1]):"today"; if(v!==VIEW){ VIEW=v; ANIM=v!=="today"; render(); } });
 
 // ---------- small building blocks
 const fmt0 = n => Math.round(n).toLocaleString();
@@ -4361,6 +4366,13 @@ function renderMe(){
   <p class="small muted">${PKEY?"Linked to your planner data.":"Not linked yet."} To add another device (your phone), scan this code with its camera, or open the setup link there. Treat the link like a password.</p>
   <div class="row"><button class="btn sm" data-a="showQR">Show QR code</button><button class="btn sm" data-a="copySetup">Copy setup link</button><button class="btn sm ghost" data-a="unlinkDevice">Unlink this device</button></div>
   <div id="qrBox" style="margin-top:10px"></div>
+  <h3>iPhone widget</h3>
+  <p class="small muted">Shows what's left to log today, from your Essentials. It runs in Scriptable, a free app. Do this on your iPhone:</p>
+  <ol class="small" style="margin:0 0 10px;padding-left:20px;line-height:1.6"><li>Get <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a> from the App Store.</li>
+    <li>Tap <b>Copy widget script</b>. In Scriptable tap <b>+</b>, paste it, and name it RVSH Essentials.</li>
+    <li>Come back and tap <b>Copy setup link</b> above. In Scriptable, press \u25b6 and paste it.</li>
+    <li>Hold your Home Screen, tap Edit \u203a Add Widget \u203a Scriptable, and pick a size. Hold the new widget, tap Edit Widget, and choose RVSH Essentials.</li></ol>
+  <button class="btn sm" data-a="copyWidget">Copy widget script</button>
   <h3>Layout</h3>
   <p class="small muted">Press and hold a card's title, then drag it to where you want it. To change a card's width, hover its left or right edge until an amber bar shows, then drag the bar. Drag the bar on its bottom edge to change its height (a shorter card scrolls inside). Double-click a bar to put that card back to normal. This works on every page in the sidebar. Hold and drag a section in the sidebar to change the sidebar's order.</p>
   <button class="btn" data-a="resetLayout">Reset layout, sizes and sidebar</button>
@@ -4553,6 +4565,7 @@ const A = {
     if(!m){ alert("That isn't a setup link or planner key."); return; }
     localStorage.setItem(KEY+".key", m[1]); location.reload(); },
   unlinkDevice(){ if(confirm("Unlink this device? Your data stays in Google; you'd need the setup link to link it again.")){ localStorage.removeItem(KEY+".key"); location.reload(); } },
+  copyWidget(){ (navigator.clipboard ? navigator.clipboard.writeText(WIDGET_JS) : Promise.reject()).then(()=>showToast("Widget script copied. Paste it into Scriptable.")).catch(()=>window.open("essentials-loader.txt","_blank")); },
   copySetup(){ (navigator.clipboard ? navigator.clipboard.writeText(setupLink()) : Promise.reject()).then(()=>showToast("Setup link copied.")).catch(()=>prompt("Copy this setup link:", setupLink())); },
   showQR(){ const box=document.getElementById("qrBox"); const draw=()=>{ const q=qrcode(0,"M"); q.addData(setupLink()); q.make();
       box.innerHTML=`<div style="background:#fff;display:inline-block;padding:10px;border-radius:12px">${q.createSvgTag(4,0)}</div><div class="tiny muted">Point your phone's camera at it and open the link.</div>`; };

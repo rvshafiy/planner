@@ -1,0 +1,21 @@
+// RVSH Essentials: what's left to log today, on your iPhone Home Screen.
+// Paste this into a new Scriptable script once. It fetches the widget itself from your planner's
+// site, so design changes reach your phone without pasting again. Your planner key stays in the
+// iPhone's Keychain and is only ever sent to your own planner data service.
+const SITE = "https://rvshafiy.github.io/planner/";
+const fm = FileManager.local(), file = fm.joinPath(fm.documentsDirectory(), "rvsh-essentials.js");
+const good = t => typeof t === "string" && t.startsWith("//RVSH-ESSENTIALS") && t.trimEnd().endsWith("//END");
+let code = fm.fileExists(file) ? fm.readString(file) : "";
+const age = good(code) ? (Date.now() - fm.modificationDate(file).getTime()) / 36e5 : 1e9;
+if (age > 6 || !config.runsInWidget) {
+  try {
+    const r = new Request(SITE + "essentials-widget.js?t=" + Date.now()); r.timeoutInterval = 10;
+    const t = await r.loadString();
+    if (good(t)) { fm.writeString(file, t); code = t; }
+  } catch (e) {}
+}
+if (good(code)) await new Function("return (async () => {" + code + "\n})()")();
+else {
+  const w = new ListWidget(); w.addText("Open Scriptable once while you're online."); Script.setWidget(w);
+}
+Script.complete();
