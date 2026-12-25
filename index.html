@@ -3687,9 +3687,12 @@ wxLoad(); setInterval(wxLoad, 30*60e3);
 // --- Prayer times for Singapore: MUIS calculation method via the Aladhan API (free, no key). Only a fixed
 // central-Singapore point is sent. A month at a time, cached in localStorage; times are Singapore time (+08:00).
 const PT_K = [["f","Fajr"],["sr","Sunrise"],["d","Dhuhr"],["a","Asr"],["m","Maghrib"],["i","Isha"]];
-const PT_PR = PT_K.filter(([k])=>k!=="sr");
+const PT_PR = PT_K.filter(([k])=>k!=="sr");   // the five compulsory prayers
+const ISHRAQ_MIN = 15;   // Ishraq (optional) starts this many minutes after sunrise; shown only, never logged or counted
+const PT_ROWS = [["f","Fajr"],["sr","Sunrise"],["is","Ishraq"],["d","Dhuhr"],["a","Asr"],["m","Maghrib"],["i","Isha"]];
 let PT = null; try{ PT = JSON.parse(localStorage.getItem(KEY+".pt")||"null"); }catch(e){}
-const ptDay = d => PT && PT[d] || null;
+const ptAddMin = (hm,n) => { const m=(+hm.slice(0,2))*60 + (+hm.slice(3,5)) + n; return `${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
+const ptDay = d => { const x=PT && PT[d]; return x ? (x.sr ? {...x, is:ptAddMin(x.sr, ISHRAQ_MIN)} : x) : null; };
 const ptAt = (d,k) => { const x=ptDay(d); return x&&x[k] ? new Date(`${d}T${x[k]}:00+08:00`) : null; };
 function ptState(now=new Date()){   // the prayer whose time it is now, and the next one
   const t=today(), y=ymd(addDays(new Date(),-1)), tm=ymd(addDays(new Date(),1)); if(!ptDay(t)) return null;
@@ -3708,14 +3711,14 @@ function prBtns(d, x){   // the five prayer buttons (Salah card, Essentials), wi
 }
 function ptStrip(){
   const st=ptState(); if(!st) return "";
-  return `<div class="ptstrip tiny muted"><span>Sunrise ${ptDay(today()).sr}</span>${st.next?`<span>${st.next.n} ${st.next.d!==today()?"tomorrow ":""}in <b data-ptc>${ptLeft(st.next.at-new Date())}</b></span>`:""}</div>`;
+  return `<div class="ptstrip tiny muted"><span>Sunrise ${ptDay(today()).sr} \u00b7 Ishraq ${ptDay(today()).is}</span>${st.next?`<span>${st.next.n} ${st.next.d!==today()?"tomorrow ":""}in <b data-ptc>${ptLeft(st.next.at-new Date())}</b></span>`:""}</div>`;
 }
 function ptPanel(){
   const t=today(), x=ptDay(t), st=ptState();
   if(!x) return panel("s4","Prayer times", `<div class="empty">Prayer times load when you're online.</div>`);
   const now=new Date(), tm=ptDay(ymd(addDays(new Date(),1)));
-  const rows=PT_K.map(([k,n])=>{ const at=ptAt(t,k), isCur=st.cur&&!st.cur.y&&st.cur.k===k, isNext=st.next&&st.next.d===t&&st.next.k===k;
-    return `<div class="ptr${k==="sr"?" sr":""}${isCur?" now":isNext?" next":at<=now?" past":""}"><span>${n}${isCur?' <span class="pill accent">now</span>':""}</span><span class="t">${x[k]}</span></div>`; }).join("");
+  const rows=PT_ROWS.map(([k,n])=>{ const at=ptAt(t,k), isCur=st.cur&&!st.cur.y&&st.cur.k===k, isNext=st.next&&st.next.d===t&&st.next.k===k;
+    return `<div class="ptr${k==="sr"||k==="is"?" sr":""}${isCur?" now":isNext?" next":at<=now?" past":""}"><span>${n}${k==="is"?' <span class="tiny muted">optional</span>':""}${isCur?' <span class="pill accent">now</span>':""}</span><span class="t">${x[k]}</span></div>`; }).join("");
   const head=st.next?`<div class="ptnext"><span><span class="tiny muted">Next</span><br><b>${st.next.n}</b> <span class="muted">${st.next.d!==t?"tomorrow ":""}${ptDay(st.next.d)[st.next.k]}</span></span><span class="small">in <b data-ptc>${ptLeft(st.next.at-now)}</b></span></div>`:"";
   return panel("s4","Prayer times", head+`<div class="ptrows">${rows}</div>${tm?`<div class="tiny muted" style="margin-top:8px">Tomorrow: Fajr ${tm.f} \u00b7 Maghrib ${tm.m}</div>`:""}`, `<span class="tiny muted">Singapore \u00b7 MUIS method</span>`);
 }
@@ -3724,7 +3727,7 @@ function ptShow(){   // header pill + live countdowns, without a full redraw
   if(!st||!st.next){ el.hidden=true; return; }
   const left=ptLeft(st.next.at-new Date()), x=ptDay(today());
   el.hidden=false; el.textContent=`\ud83d\udd4c ${st.next.n} ${ptDay(st.next.d)[st.next.k]} \u00b7 ${left}`;
-  el.dataset.tip=`<b>Prayer times today</b>${PT_K.map(([k,n])=>`<div>${n} <b>${x[k]}</b></div>`).join("")}<div class="muted">Singapore \u00b7 MUIS method</div>`;
+  el.dataset.tip=`<b>Prayer times today</b>${PT_ROWS.map(([k,n])=>`<div>${n}${k==="is"?" (optional)":""} <b>${x[k]}</b></div>`).join("")}<div class="muted">Singapore \u00b7 MUIS method</div>`;
   document.querySelectorAll("[data-ptc]").forEach(e=>{ e.textContent=left; });
 }
 let PT_CUR=null;
