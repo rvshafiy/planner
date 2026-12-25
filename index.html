@@ -73,6 +73,7 @@ header .sub{color:var(--muted);margin-top:2px}
 .ptstrip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:8px}
 .ptnext{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}.ptnext b{font-size:1.5em}.ptrows{display:grid;gap:4px}
 .ptr{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:12px;border:1px solid transparent}.ptr .t{font-weight:700;font-variant-numeric:tabular-nums}
+.ishb{font:inherit;color:inherit;background:none;border:1px dashed var(--faint);border-radius:999px;padding:1px 9px 1px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}.ishb .c{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid var(--faint);font-size:9px;line-height:10px;text-align:center}.ishb.on{border-style:solid;border-color:var(--accent);color:var(--accent);opacity:1}.ishb.on .c{background:var(--accent);border-color:var(--accent);color:var(--onacc)}.ptr.past .ishb.on{opacity:1}
 .ptr.past{opacity:.5}.ptr.now{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}.ptr.next .t{color:var(--accent)}.ptr.sr{font-size:.9em}
 .sgrid{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:4px 2px;align-items:center;margin-top:10px}
 .sgrid .h{text-align:center}.sgrid .rl{font-size:calc(11px * var(--fs,1));opacity:.65}
@@ -1917,6 +1918,7 @@ function dayXP(d, c){
   const dd=S.daily[d]||{}, st=S.settings, g=gd(d), parts=[], add=(l,x)=>{ if(x>0) parts.push([l,x]); };
   const sal=dd.salah?Object.keys(dd.salah).filter(k=>dd.salah[k]).length:0;
   add(`${sal} prayer${sal===1?"":"s"}`, sal*10); if(sal>=5) add("All five prayers bonus", 20);
+  if(dd.ishraq) add("Ishraq (optional)", 5);
   const qd=dd.qada?Object.values(dd.qada).reduce((a,b)=>a+(+b||0),0):0; add(`${qd} missed prayer${qd===1?"":"s"} made up`, qd*5);
   if(dd.qp){ add(`${dd.qp} Quran page${dd.qp===1?"":"s"}`, Math.min(dd.qp,40)*5); if(dd.qp>=(st.quranGoal||4)) add("Quran goal", 15); }
   if(dd.pages){ add(`${dd.pages} pages read`, Math.min(dd.pages,60)); if(dd.pages>=st.pagesGoal) add("Reading goal", 10); }
@@ -3297,7 +3299,7 @@ function countUpText(root){
   });
 }
 // A little burst when you tick something off
-const POP = new Set(["todoToggle","evToggle","habTog","stepTog","salahTog","mood","energy","water","qadaAdd","wheelGoal"]);
+const POP = new Set(["todoToggle","evToggle","habTog","stepTog","salahTog","ishTog","mood","energy","water","qadaAdd","wheelGoal"]);
 function popAfter(el){
   if(!POP.has(el.dataset.a)) return;
   const inEss=!!el.closest("#ess"), keys=["a","id","d","k","n","g","i"].filter(k=>el.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(el.dataset[k])}"]`).join("");
@@ -3709,18 +3711,20 @@ function prBtns(d, x){   // the five prayer buttons (Salah card, Essentials), wi
   const st = d===today() ? ptState() : null, cur = st&&st.cur&&!st.cur.y ? st.cur.k : null;
   return `<div class="prayers">${PRAYERS.map(([k,n])=>`<button class="pr ${x[k]?"on":""}${cur===k?" cur":""}" data-a="salahTog" data-d="${d}" data-k="${k}" aria-pressed="${!!x[k]}"><span class="nm">${n}</span>${ptTm(d,k)}<span class="ck">${x[k]?"\u2713":""}</span></button>`).join("")}</div>`;
 }
+const ishBtn = (d, x) => { const on=!!((S.daily[d]||{}).ishraq);   // optional Ishraq tick: saved as daily.ishraq, never part of salah or the 5-prayer count
+  return `<button class="ishb${on?" on":""}" data-a="ishTog" data-d="${d}" aria-pressed="${on}" title="Ishraq is optional: logging it doesn't count toward the five prayers"><span class="c">${on?"\u2713":""}</span>Ishraq${x?` ${x}`:""}</button>`; };
 function ptStrip(){
   const st=ptState(); if(!st) return "";
-  return `<div class="ptstrip tiny muted"><span>Sunrise ${ptDay(today()).sr} \u00b7 Ishraq ${ptDay(today()).is}</span>${st.next?`<span>${st.next.n} ${st.next.d!==today()?"tomorrow ":""}in <b data-ptc>${ptLeft(st.next.at-new Date())}</b></span>`:""}</div>`;
+  return `<div class="ptstrip tiny muted"><span>Sunrise ${ptDay(today()).sr} \u00b7 ${ishBtn(today(), ptDay(today()).is)}</span>${st.next?`<span>${st.next.n} ${st.next.d!==today()?"tomorrow ":""}in <b data-ptc>${ptLeft(st.next.at-new Date())}</b></span>`:""}</div>`;
 }
 function ptPanel(){
   const t=today(), x=ptDay(t), st=ptState();
   if(!x) return panel("s4","Prayer times", `<div class="empty">Prayer times load when you're online.</div>`);
   const now=new Date(), tm=ptDay(ymd(addDays(new Date(),1)));
   const rows=PT_ROWS.map(([k,n])=>{ const at=ptAt(t,k), isCur=st.cur&&!st.cur.y&&st.cur.k===k, isNext=st.next&&st.next.d===t&&st.next.k===k;
-    return `<div class="ptr${k==="sr"||k==="is"?" sr":""}${isCur?" now":isNext?" next":at<=now?" past":""}"><span>${n}${k==="is"?' <span class="tiny muted">optional</span>':""}${isCur?' <span class="pill accent">now</span>':""}</span><span class="t">${x[k]}</span></div>`; }).join("");
+    return `<div class="ptr${k==="sr"||k==="is"?" sr":""}${isCur?" now":isNext?" next":at<=now?" past":""}"><span>${k==="is"?`${ishBtn(t)} <span class="tiny muted">optional</span>`:n}${isCur?' <span class="pill accent">now</span>':""}</span><span class="t">${x[k]}</span></div>`; }).join("");
   const head=st.next?`<div class="ptnext"><span><span class="tiny muted">Next</span><br><b>${st.next.n}</b> <span class="muted">${st.next.d!==t?"tomorrow ":""}${ptDay(st.next.d)[st.next.k]}</span></span><span class="small">in <b data-ptc>${ptLeft(st.next.at-now)}</b></span></div>`:"";
-  return panel("s4","Prayer times", head+`<div class="ptrows">${rows}</div>${tm?`<div class="tiny muted" style="margin-top:8px">Tomorrow: Fajr ${tm.f} \u00b7 Maghrib ${tm.m}</div>`:""}`, `<span class="tiny muted">Singapore \u00b7 MUIS method</span>`);
+  return panel("s4","Prayer times", head+`<div class="ptrows">${rows}</div><div class="tiny muted" style="margin-top:8px">${tm?`Tomorrow: Fajr ${tm.f} \u00b7 Maghrib ${tm.m} \u00b7 `:""}Ishraq ${[...Array(7)].filter((_,i)=>(S.daily[ymd(addDays(new Date(),-i))]||{}).ishraq).length} of the last 7 days</div>`, `<span class="tiny muted">Singapore \u00b7 MUIS method</span>`);
 }
 function ptShow(){   // header pill + live countdowns, without a full redraw
   const el=document.getElementById("ptline"), st=ptState(); if(!el) return;
@@ -4599,6 +4603,7 @@ function essApply(S, op) {
 }
 
 const A = {
+  ishTog(el){ const d=el.dataset.d; if(!d || d>today()) return; const dd=dayOf(d); if(dd.ishraq) delete dd.ishraq; else dd.ishraq=1; commit(); },
   salahTog(el){ const d=el.dataset.d; if(d>today()) return; const dd=dayOf(d), x=dd.salah||(dd.salah={}), k=el.dataset.k;
     if(x[k]) delete x[k]; else x[k]=1; if(!Object.keys(x).length) delete dd.salah; commit(); },
   qadaAdd(el){ const k=el.dataset.k, q=S.qada||(S.qada={f:0,d:0,a:0,m:0,i:0}), dd=dayOf(today()), y=dd.qada||(dd.qada={});
