@@ -3686,13 +3686,13 @@ async function wxLoad(){
 }
 wxLoad(); setInterval(wxLoad, 30*60e3);
 
-// --- Prayer times for Singapore: MUIS calculation method via the Aladhan API (free, no key). Only a fixed
-// central-Singapore point is sent. A month at a time, cached in localStorage; times are Singapore time (+08:00).
+// --- Prayer times for Singapore: MUIS's official timetable from data.gov.sg (free, no key); Aladhan's MUIS-method
+// calculation only as a marked estimate for dates MUIS hasn't published there yet (it sends just a fixed central-Singapore point). Cached in localStorage; times are Singapore time (+08:00).
 const PT_K = [["f","Fajr"],["sr","Sunrise"],["d","Dhuhr"],["a","Asr"],["m","Maghrib"],["i","Isha"]];
 const PT_PR = PT_K.filter(([k])=>k!=="sr");   // the five compulsory prayers
 const ISHRAQ_MIN = 15;   // Ishraq (optional) starts this many minutes after sunrise; shown only, never logged or counted
 const PT_ROWS = [["f","Fajr"],["sr","Sunrise"],["is","Ishraq"],["d","Dhuhr"],["a","Asr"],["m","Maghrib"],["i","Isha"]];
-let PT = null; try{ PT = JSON.parse(localStorage.getItem(KEY+".pt")||"null"); }catch(e){}
+let PT = null; try{ PT = JSON.parse(localStorage.getItem(KEY+".pt2")||"null"); localStorage.removeItem(KEY+".pt"); }catch(e){}
 const ptAddMin = (hm,n) => { const m=(+hm.slice(0,2))*60 + (+hm.slice(3,5)) + n; return `${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
 const ptDay = d => { const x=PT && PT[d]; return x ? (x.sr ? {...x, is:ptAddMin(x.sr, ISHRAQ_MIN)} : x) : null; };
 const ptAt = (d,k) => { const x=ptDay(d); return x&&x[k] ? new Date(`${d}T${x[k]}:00+08:00`) : null; };
@@ -3724,14 +3724,15 @@ function ptPanel(){
   const rows=PT_ROWS.map(([k,n])=>{ const at=ptAt(t,k), isCur=st.cur&&!st.cur.y&&st.cur.k===k, isNext=st.next&&st.next.d===t&&st.next.k===k;
     return `<div class="ptr${k==="sr"||k==="is"?" sr":""}${isCur?" now":isNext?" next":at<=now?" past":""}"><span>${k==="is"?`${ishBtn(t)} <span class="tiny muted">optional</span>`:n}${isCur?' <span class="pill accent">now</span>':""}</span><span class="t">${x[k]}</span></div>`; }).join("");
   const head=st.next?`<div class="ptnext"><span><span class="tiny muted">Next</span><br><b>${st.next.n}</b> <span class="muted">${st.next.d!==t?"tomorrow ":""}${ptDay(st.next.d)[st.next.k]}</span></span><span class="small">in <b data-ptc>${ptLeft(st.next.at-now)}</b></span></div>`:"";
-  return panel("s4","Prayer times", head+`<div class="ptrows">${rows}</div><div class="tiny muted" style="margin-top:8px">${tm?`Tomorrow: Fajr ${tm.f} \u00b7 Maghrib ${tm.m} \u00b7 `:""}Ishraq ${[...Array(7)].filter((_,i)=>(S.daily[ymd(addDays(new Date(),-i))]||{}).ishraq).length} of the last 7 days</div>`, `<span class="tiny muted">Singapore \u00b7 MUIS method</span>`);
+  const src=x.est ? "Singapore \u00b7 estimate until MUIS publishes" : "Singapore \u00b7 MUIS timetable";
+  return panel("s4","Prayer times", head+`<div class="ptrows">${rows}</div><div class="tiny muted" style="margin-top:8px">${tm?`Tomorrow: Fajr ${tm.f} \u00b7 Maghrib ${tm.m} \u00b7 `:""}Ishraq ${[...Array(7)].filter((_,i)=>(S.daily[ymd(addDays(new Date(),-i))]||{}).ishraq).length} of the last 7 days</div>`, `<span class="tiny muted">${src}</span>`);
 }
 function ptShow(){   // header pill + live countdowns, without a full redraw
   const el=document.getElementById("ptline"), st=ptState(); if(!el) return;
   if(!st||!st.next){ el.hidden=true; return; }
   const left=ptLeft(st.next.at-new Date()), x=ptDay(today());
   el.hidden=false; el.textContent=`\ud83d\udd4c ${st.next.n} ${ptDay(st.next.d)[st.next.k]} \u00b7 ${left}`;
-  el.dataset.tip=`<b>Prayer times today</b>${PT_ROWS.map(([k,n])=>`<div>${n}${k==="is"?" (optional)":""} <b>${x[k]}</b></div>`).join("")}<div class="muted">Singapore \u00b7 MUIS method</div>`;
+  el.dataset.tip=`<b>Prayer times today</b>${PT_ROWS.map(([k,n])=>`<div>${n}${k==="is"?" (optional)":""} <b>${x[k]}</b></div>`).join("")}<div class="muted">${x.est?"Estimate \u00b7 MUIS hasn't published this date yet":"Singapore \u00b7 MUIS timetable"}</div>`;
   document.querySelectorAll("[data-ptc]").forEach(e=>{ e.textContent=left; });
 }
 let PT_CUR=null;
@@ -3740,20 +3741,53 @@ function ptTick(){
   if(PT_CUR!==null && k!==PT_CUR){ const a=document.activeElement; if(!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }
   PT_CUR=k;
 }
+// Times come from MUIS's own published timetable (data.gov.sg collection 2312 "Muslim Prayer Timetables", the same
+// numbers as the MuslimSG app). New years show up there on their own. Only for dates MUIS hasn't published there yet
+// does it fall back to Aladhan's MUIS-method calculation (0-2 min off), marked as an estimate.
+const PT_COLL="https://api-production.data.gov.sg/v2/public/api/collections/2312/metadata", PT_DS="https://data.gov.sg/api/action/datastore_search";
+const ptHM = (v, pm) => { const m=String(v||"").match(/(\d{1,2})\D+(\d{2})/); if(!m) return ""; let h=+m[1]; if(pm && h<11) h+=12; return `${String(h).padStart(2,"0")}:${m[2]}`; };
+const ptRow = r => ({f:ptHM(r.Subuh), sr:ptHM(r.Syuruk), d:ptHM(r.Zohor,1), a:ptHM(r.Asar,1), m:ptHM(r.Maghrib,1), i:ptHM(r.Isyak,1)});
+const PT_ALL="d_a6a206cba471fe04b62dd886ef5eaf22";   // MUIS "Muslim Prayer Timetable (consolidated)": one row a day from 2024-01-01, extended each year
+async function ptMuis(d, got){   // MUIS rows for about three months from d; false if MUIS hasn't published d
+  const off=Math.max(0, Math.round((Date.parse(d)-Date.parse("2024-01-01"))/864e5)-2);   // one request: rows are in date order
+  const r0=await fetch(`${PT_DS}?resource_id=${PT_ALL}&offset=${off}&limit=100`); if(!r0.ok) throw 0;
+  const add=recs=>(recs||[]).forEach(x=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(x.Date||"")) got[x.Date]=ptRow(x); });
+  const recs=((await r0.json()).result||{}).records||[]; add(recs);
+  if(got[d] || (recs.length && recs.some(x=>x.Date>d))) return !!got[d];
+  // not there (a new year not added yet): look through each dataset in MUIS's collection once
+  let c={}; try{ c=JSON.parse(localStorage.getItem(KEY+".ptds")||"{}"); }catch(e){}
+  if(!c.ids || Date.now()-(c.at||0) > 7*864e5){
+    const r=await fetch(PT_COLL); if(!r.ok) throw 0; const j=await r.json(), ids=(((j.data||{}).collectionMetadata||{}).childDatasets)||[];
+    if(ids.length){ c={ids, at:Date.now()}; localStorage.setItem(KEY+".ptds", JSON.stringify(c)); }
+  }
+  for(const id of [...(c.ids||[])].reverse().filter(i=>i!==PT_ALL)){
+    const r=await fetch(`${PT_DS}?resource_id=${id}&limit=1&filters=${encodeURIComponent(JSON.stringify({Date:d}))}`); if(!r.ok) continue;
+    const hit=(((await r.json()).result||{}).records||[])[0]; if(!hit) continue;
+    const w=await fetch(`${PT_DS}?resource_id=${id}&offset=${Math.max(0,hit._id-3)}&limit=45`); if(!w.ok) continue;
+    add(((await w.json()).result||{}).records);
+    return true;
+  }
+  return false;
+}
 async function ptLoad(){
-  const t=today(), tm=ymd(addDays(new Date(),1));
-  if(ptDay(t) && ptDay(tm)){ ptTick(); return; }
+  const t=today(), tm=ymd(addDays(new Date(),1)), ok=d=>{ const x=PT&&PT[d]; return x && !x.est; };
+  const retry=Date.now()-(+localStorage.getItem(KEY+".pttry")||0) > 12*3600e3;   // estimates: ask MUIS again twice a day
+  if(ok(t) && ok(tm) || (ptDay(t) && ptDay(tm) && !retry)){ ptTick(); return; }
   try{
-    const months=[...new Set([t,tm].filter(d=>!ptDay(d)).map(d=>d.slice(0,7)))], got={};
+    const got={}; localStorage.setItem(KEY+".pttry", Date.now());
+    for(const d of [t,tm]) if(!got[d] && !ok(d)) await ptMuis(d, got).catch(()=>false);
+    const months=[...new Set([t,tm].filter(d=>!got[d] && !ok(d) && !ptDay(d)).map(d=>d.slice(0,7)))];
     for(const ym of months){
       const r=await fetch(`https://api.aladhan.com/v1/calendar/${+ym.slice(0,4)}/${+ym.slice(5)}?latitude=1.35&longitude=103.82&method=11`);
-      if(!r.ok) return; const j=await r.json();
-      (j.data||[]).forEach(e=>{ const g=e.date.gregorian.date.split("-"), tt=e.timings, h=v=>String(v||"").slice(0,5);
-        got[`${g[2]}-${g[1]}-${g[0]}`]={f:h(tt.Fajr), sr:h(tt.Sunrise), d:h(tt.Dhuhr), a:h(tt.Asr), m:h(tt.Maghrib), i:h(tt.Isha)}; });
+      if(!r.ok) continue; const j=await r.json();
+      (j.data||[]).forEach(e=>{ const g=e.date.gregorian.date.split("-"), tt=e.timings, h=v=>String(v||"").slice(0,5), k=`${g[2]}-${g[1]}-${g[0]}`;
+        if(!got[k]) got[k]={f:h(tt.Fajr), sr:h(tt.Sunrise), d:h(tt.Dhuhr), a:h(tt.Asr), m:h(tt.Maghrib), i:h(tt.Isha), est:1}; });
     }
-    const keep=ymd(addDays(new Date(),-2)), all=Object.assign({}, PT||{}, got);
+    if(!Object.keys(got).length){ ptTick(); return; }
+    const keep=ymd(addDays(new Date(),-2)), all=Object.assign({}, PT||{});
+    for(const k in got) if(!(all[k] && !all[k].est && got[k].est)) all[k]=got[k];   // never replace MUIS times with an estimate
     PT={}; Object.keys(all).filter(d=>d>=keep).sort().forEach(d=>PT[d]=all[d]);
-    localStorage.setItem(KEY+".pt", JSON.stringify(PT)); PT_CUR=null; render(); ptTick();
+    localStorage.setItem(KEY+".pt2", JSON.stringify(PT)); PT_CUR=null; render(); ptTick();
   }catch(e){}
 }
 ptLoad(); setInterval(()=>{ if(document.visibilityState==="visible") ptTick(); }, 30e3); setInterval(ptLoad, 6*3600e3);
