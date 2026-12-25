@@ -69,6 +69,11 @@ header .sub{color:var(--muted);margin-top:2px}
 .pr{border:1px solid var(--faint);background:rgba(var(--card),.04);border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;color:inherit;font:inherit}
 .pr .nm{font-size:calc(12px * var(--fs,1));font-weight:600}.pr .ck{display:block;width:22px;height:22px;margin:6px auto 0;border-radius:50%;border:2px solid var(--faint);line-height:18px;font-size:calc(13px * var(--fs,1))}
 .pr.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}.pr.on .ck{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.pr .tm{display:block;margin-top:2px;font-size:calc(11px * var(--fs,1));opacity:.7;font-variant-numeric:tabular-nums}.pr.cur:not(.on){border-color:var(--accent);border-style:dashed}.pr.cur .tm{opacity:1;color:var(--accent);font-weight:700}
+.ptstrip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:8px}
+.ptnext{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}.ptnext b{font-size:1.5em}.ptrows{display:grid;gap:4px}
+.ptr{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:12px;border:1px solid transparent}.ptr .t{font-weight:700;font-variant-numeric:tabular-nums}
+.ptr.past{opacity:.5}.ptr.now{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}.ptr.next .t{color:var(--accent)}.ptr.sr{font-size:.9em}
 .sgrid{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:4px 2px;align-items:center;margin-top:10px}
 .sgrid .h{text-align:center}.sgrid .rl{font-size:calc(11px * var(--fs,1));opacity:.65}
 .sdot{width:16px;height:16px;margin:auto;display:block;border-radius:50%;border:1.5px solid var(--faint);background:none;padding:0;cursor:pointer}
@@ -882,7 +887,7 @@ details.cwx.next{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in sr
   <header class="hero">
     <div id="sky" aria-hidden="true"></div>
     <div class="brand"><img src="data:image/jpeg;base64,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" alt="" onerror="this.remove()">
-      <div><h1 id="greet">Hello</h1><div class="sub" id="subline"></div><span class="wxl" id="wxline" hidden></span><div class="dayline" id="dayline"></div></div>
+      <div><h1 id="greet">Hello</h1><div class="sub" id="subline"></div><span class="wxl" id="wxline" hidden></span><span class="wxl ptl" id="ptline" hidden></span><div class="dayline" id="dayline"></div></div>
     </div>
     <div class="hwins" id="hwins" hidden aria-label="Today's wins"></div>
     <div class="hbtns">
@@ -1725,7 +1730,7 @@ card("salah","s4","Salah",()=>{
   const days=lastNDays(7);
   let streak=0; for(let i=0;i<400;i++){ const d=ymd(addDays(new Date(),-i)); if(salahCount(d)===5) streak++; else if(i>0) break; }
   const wk=salahStats(7), mo=salahStats(30), qt=PRAYERS.reduce((a,[k])=>a+(q[k]||0),0), qToday=PRAYERS.reduce((a,[k])=>a+(((S.daily[t]||{}).qada||{})[k]||0),0);
-  return `<div class="prayers">${PRAYERS.map(([k,n])=>`<button class="pr ${x[k]?"on":""}" data-a="salahTog" data-d="${t}" data-k="${k}" aria-pressed="${!!x[k]}"><span class="nm">${n}</span><span class="ck">${x[k]?"\u2713":""}</span></button>`).join("")}</div>
+  return prBtns(t, x) + ptStrip() + `
     <div class="row between small" style="margin-top:10px"><span>${streak?`<b>${streak}</b> day${streak>1?"s":""} with all five`:"Pray all five for a full day"}</span><span class="muted">${wk.pct!=null?`week ${wk.pct}%`:""}${mo.pct!=null?` \u00b7 30 days ${mo.pct}%`:""}</span></div>
     <div class="sgrid"><span></span>${days.map(d=>`<span class="h tiny muted" title="${fmtDate(d)}">${DN[wd(fromYmd(d))][0]}</span>`).join("")}
       ${PRAYERS.map(([k,n])=>`<span class="rl">${n}</span>${days.map(d=>{ const on=!!(((S.daily[d]||{}).salah||{})[k]);
@@ -3679,6 +3684,74 @@ async function wxLoad(){
 }
 wxLoad(); setInterval(wxLoad, 30*60e3);
 
+// --- Prayer times for Singapore: MUIS calculation method via the Aladhan API (free, no key). Only a fixed
+// central-Singapore point is sent. A month at a time, cached in localStorage; times are Singapore time (+08:00).
+const PT_K = [["f","Fajr"],["sr","Sunrise"],["d","Dhuhr"],["a","Asr"],["m","Maghrib"],["i","Isha"]];
+const PT_PR = PT_K.filter(([k])=>k!=="sr");
+let PT = null; try{ PT = JSON.parse(localStorage.getItem(KEY+".pt")||"null"); }catch(e){}
+const ptDay = d => PT && PT[d] || null;
+const ptAt = (d,k) => { const x=ptDay(d); return x&&x[k] ? new Date(`${d}T${x[k]}:00+08:00`) : null; };
+function ptState(now=new Date()){   // the prayer whose time it is now, and the next one
+  const t=today(), y=ymd(addDays(new Date(),-1)), tm=ymd(addDays(new Date(),1)); if(!ptDay(t)) return null;
+  let cur=null, next=null;
+  for(const [k,n] of PT_PR){ const at=ptAt(t,k); if(at<=now) cur={k,n,at}; else if(!next) next={k,n,at,d:t}; }
+  if(!cur && ptDay(y)) cur={k:"i", n:"Isha", at:ptAt(y,"i"), y:1};   // before Fajr, Isha's time still runs
+  const sr=ptAt(t,"sr"); if(cur && cur.k==="f" && sr && now>=sr) cur=null;   // Fajr ends at sunrise
+  if(!next && ptDay(tm)) next={k:"f", n:"Fajr", at:ptAt(tm,"f"), d:tm};
+  return {cur, next, sr};
+}
+const ptLeft = ms => { const m=Math.max(0,Math.round(ms/60000)), h=Math.floor(m/60); return h ? `${h}h ${m%60}m` : `${m} min`; };
+const ptTm = (d,k) => { const x=ptDay(d); return x&&x[k] ? `<span class="tm">${x[k]}</span>` : ""; };
+function prBtns(d, x){   // the five prayer buttons (Salah card, Essentials), with today's times
+  const st = d===today() ? ptState() : null, cur = st&&st.cur&&!st.cur.y ? st.cur.k : null;
+  return `<div class="prayers">${PRAYERS.map(([k,n])=>`<button class="pr ${x[k]?"on":""}${cur===k?" cur":""}" data-a="salahTog" data-d="${d}" data-k="${k}" aria-pressed="${!!x[k]}"><span class="nm">${n}</span>${ptTm(d,k)}<span class="ck">${x[k]?"\u2713":""}</span></button>`).join("")}</div>`;
+}
+function ptStrip(){
+  const st=ptState(); if(!st) return "";
+  return `<div class="ptstrip tiny muted"><span>Sunrise ${ptDay(today()).sr}</span>${st.next?`<span>${st.next.n} ${st.next.d!==today()?"tomorrow ":""}in <b data-ptc>${ptLeft(st.next.at-new Date())}</b></span>`:""}</div>`;
+}
+function ptPanel(){
+  const t=today(), x=ptDay(t), st=ptState();
+  if(!x) return panel("s4","Prayer times", `<div class="empty">Prayer times load when you're online.</div>`);
+  const now=new Date(), tm=ptDay(ymd(addDays(new Date(),1)));
+  const rows=PT_K.map(([k,n])=>{ const at=ptAt(t,k), isCur=st.cur&&!st.cur.y&&st.cur.k===k, isNext=st.next&&st.next.d===t&&st.next.k===k;
+    return `<div class="ptr${k==="sr"?" sr":""}${isCur?" now":isNext?" next":at<=now?" past":""}"><span>${n}${isCur?' <span class="pill accent">now</span>':""}</span><span class="t">${x[k]}</span></div>`; }).join("");
+  const head=st.next?`<div class="ptnext"><span><span class="tiny muted">Next</span><br><b>${st.next.n}</b> <span class="muted">${st.next.d!==t?"tomorrow ":""}${ptDay(st.next.d)[st.next.k]}</span></span><span class="small">in <b data-ptc>${ptLeft(st.next.at-now)}</b></span></div>`:"";
+  return panel("s4","Prayer times", head+`<div class="ptrows">${rows}</div>${tm?`<div class="tiny muted" style="margin-top:8px">Tomorrow: Fajr ${tm.f} \u00b7 Maghrib ${tm.m}</div>`:""}`, `<span class="tiny muted">Singapore \u00b7 MUIS method</span>`);
+}
+function ptShow(){   // header pill + live countdowns, without a full redraw
+  const el=document.getElementById("ptline"), st=ptState(); if(!el) return;
+  if(!st||!st.next){ el.hidden=true; return; }
+  const left=ptLeft(st.next.at-new Date()), x=ptDay(today());
+  el.hidden=false; el.textContent=`\ud83d\udd4c ${st.next.n} ${ptDay(st.next.d)[st.next.k]} \u00b7 ${left}`;
+  el.dataset.tip=`<b>Prayer times today</b>${PT_K.map(([k,n])=>`<div>${n} <b>${x[k]}</b></div>`).join("")}<div class="muted">Singapore \u00b7 MUIS method</div>`;
+  document.querySelectorAll("[data-ptc]").forEach(e=>{ e.textContent=left; });
+}
+let PT_CUR=null;
+function ptTick(){
+  ptShow(); const st=ptState(), k=st ? `${st.cur?st.cur.k:"-"}/${st.next?st.next.k:"-"}` : null;
+  if(PT_CUR!==null && k!==PT_CUR){ const a=document.activeElement; if(!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }
+  PT_CUR=k;
+}
+async function ptLoad(){
+  const t=today(), tm=ymd(addDays(new Date(),1));
+  if(ptDay(t) && ptDay(tm)){ ptTick(); return; }
+  try{
+    const months=[...new Set([t,tm].filter(d=>!ptDay(d)).map(d=>d.slice(0,7)))], got={};
+    for(const ym of months){
+      const r=await fetch(`https://api.aladhan.com/v1/calendar/${+ym.slice(0,4)}/${+ym.slice(5)}?latitude=1.35&longitude=103.82&method=11`);
+      if(!r.ok) return; const j=await r.json();
+      (j.data||[]).forEach(e=>{ const g=e.date.gregorian.date.split("-"), tt=e.timings, h=v=>String(v||"").slice(0,5);
+        got[`${g[2]}-${g[1]}-${g[0]}`]={f:h(tt.Fajr), sr:h(tt.Sunrise), d:h(tt.Dhuhr), a:h(tt.Asr), m:h(tt.Maghrib), i:h(tt.Isha)}; });
+    }
+    const keep=ymd(addDays(new Date(),-2)), all=Object.assign({}, PT||{}, got);
+    PT={}; Object.keys(all).filter(d=>d>=keep).sort().forEach(d=>PT[d]=all[d]);
+    localStorage.setItem(KEY+".pt", JSON.stringify(PT)); PT_CUR=null; render(); ptTick();
+  }catch(e){}
+}
+ptLoad(); setInterval(()=>{ if(document.visibilityState==="visible") ptTick(); }, 30e3); setInterval(ptLoad, 6*3600e3);
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") ptLoad(); });
+
 // --- 3D banner: an open-world Singapore. You glide low along a winding river through park land, palms, rain trees and
 // HDB blocks, with the city skyline (Marina Bay Sands, the Flyer, the Supertrees, the CBD) on the horizon. The sun and moon follow the real time of day (sunrise and sunset from the forecast),
 // and the sky, clouds, fog, rain and lightning follow the current weather. The city lights up at night.
@@ -4077,7 +4150,7 @@ const ESS = [
     b:d=>`<div class="tiny muted" style="margin-bottom:4px">Mood</div><div class="scale">${["\ud83d\ude23","\ud83d\ude41","\ud83d\ude10","\ud83d\ude42","\ud83d\ude04"].map((m,i)=>`<button class="${d.mood===i+1?"on":""}" data-a="mood" data-n="${i+1}">${m}</button>`).join("")}</div>
       <div class="tiny muted" style="margin:9px 0 4px">Energy</div><div class="scale">${[1,2,3,4,5].map(n=>`<button class="${d.energy===n?"on":""}" data-a="energy" data-n="${n}">\u26a1${n}</button>`).join("")}</div>`},
   {id:"salah", t:"Salah", v:"faith", c:"salah", st:()=>{ const n=salahCount(today()); return [n===5, `${n} of 5`]; },
-    b:d=>{ const x=d.salah||{}; return `<div class="prayers">${PRAYERS.map(([k,n])=>`<button class="pr ${x[k]?"on":""}" data-a="salahTog" data-d="${today()}" data-k="${k}" aria-pressed="${!!x[k]}"><span class="nm">${n}</span><span class="ck">${x[k]?"\u2713":""}</span></button>`).join("")}</div>`; }},
+    b:d=>{ const x=d.salah||{}; return prBtns(today(), x) + ptStrip(); }},
   {id:"quran", t:"Quran", v:"faith", c:"quran", st:d=>{ const g=S.settings.quranGoal||4; return [(d.qp||0)>=g, `${d.qp||0} / ${g} pages`]; },
     b:()=>{ const pg=Math.min(QPAGES,((S.quran||{}).page||0)+1); return `<div class="tiny muted">Next: ${esc(SURAHS[surahOn(pg)][0])}, page ${pg}</div>${pgBox("q","essQuran")}`; }},
   {id:"water", t:"Water", v:"health", c:"body", st:d=>[(d.water||0)>=S.settings.waterGoal, `${d.water||0} / ${S.settings.waterGoal} glasses`],
@@ -4200,7 +4273,7 @@ function faithPage(){
   const qd=S.qada||{}, qmax=Math.max(1,...SALAH_K.map(([k])=>+qd[k]||0));
   const qadaP=panel("s6","Missed prayers made up", `<div class="qbars">${SALAH_K.map(([k,l])=>`<div class="qb"><span>${l}</span><i><b style="width:${((+qd[k]||0)/qmax*100).toFixed(0)}%"></b></i><b>${+qd[k]||0}</b></div>`).join("")}</div>
     <div class="tiny muted" style="margin-top:8px">Add one each time you make up a prayer on the Salah card.</div>`);
-  return {head, body: pgP + qP + qadaP};
+  return {head, body: ptPanel() + pgP + qP + qadaP};
 }
 
 /* ---------- Training */
