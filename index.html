@@ -879,6 +879,33 @@ details.cwx.next{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in sr
 .cst .csr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.cst .csr>span:first-child{font-weight:600;min-width:84px}.cst .csr>b{font-size:calc(17px * var(--fs,1))}
 .crep{margin-top:8px;padding:8px 9px 9px;border-radius:13px;border:1px dashed color-mix(in srgb,var(--accent) 50%,var(--faint))}.crep>b{color:var(--accent)}
 .clap{display:flex;align-items:center;gap:9px;margin-top:9px;color:var(--muted);font-size:calc(12.5px * var(--fs,1))}.clap::before,.clap::after{content:"";flex:1;height:1px;background:var(--faint)}
+
+/* Islamic calendar, Jumu'ah, Ramadan, bedtime, savings, subscriptions, week in review, year in review */
+.hjbig{display:flex;align-items:center;gap:12px;margin-bottom:10px}.hjbig>b{font:calc(54px * var(--fs,1))/1 "Bebas Neue",sans-serif;color:var(--accent)}.hjbig>span{flex:1;line-height:1.25}
+.hjevs{display:grid;gap:2px}.hjev{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--faint)}.hjev.soon .small{color:var(--accent);font-weight:600}.hji{font-size:calc(18px * var(--fs,1));text-align:center}
+.hjwd{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(var(--card),.05)}.hjadj{margin-top:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jmh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.jmstrip{display:flex;gap:6px;margin:10px 0 4px}.jmstrip>span{display:grid;gap:3px}.jmstrip i{display:block;width:16px;height:16px;border-radius:5px;background:rgba(var(--card),.1)}.jmstrip i.k{height:8px}.jmstrip i.on{background:var(--good)}.jmstrip i.k.on{background:var(--accent2)}
+.ramhero{display:grid;gap:2px}.ramhero b{font:calc(40px * var(--fs,1))/1 "Bebas Neue",sans-serif;color:var(--accent)}
+.ramtop{display:flex;gap:10px;flex-wrap:wrap}.ramt{flex:1;min-width:120px;display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(var(--card),.05)}.ramt b{font:calc(32px * var(--fs,1))/1.05 "Bebas Neue",sans-serif}.ramt.big b{color:var(--accent)}
+.ramgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.ramgrid span{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:8px;font-size:calc(11px * var(--fs,1));background:rgba(var(--card),.07);color:var(--muted)}
+.ramgrid span.f{background:var(--good);color:#06140c;font-weight:600}.ramgrid span.x{background:color-mix(in srgb,var(--bad) 55%,transparent);color:#fff}.ramgrid span.e{background:rgba(var(--card),.18)}.ramgrid span.fut{opacity:.55}.ramgrid span.now{outline:2px solid var(--accent);outline-offset:1px}.ramgrid span.odd{box-shadow:inset 0 -3px 0 var(--accent)}.ramgrid span i{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--accent2)}
+.ramq{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--faint)}
+.bedhero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}.bedhero>.bt>b{display:block;font:calc(48px * var(--fs,1))/1 "Bebas Neue",sans-serif;color:var(--accent)}.bedhero .small{flex:1;min-width:180px}
+.bedstrip{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.bedstrip span{height:22px;border-radius:6px;background:rgba(var(--card),.08)}.bedstrip .ok{background:var(--good)}.bedstrip .meh{background:var(--accent)}.bedstrip .bad{background:color-mix(in srgb,var(--bad) 70%,transparent)}
+.bedset{margin-top:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bedset input{padding:3px 6px}
+.svg{padding:10px 0;border-bottom:1px solid var(--faint);display:grid;gap:6px}.svg.done b{color:var(--good)}.svbar{display:block;height:9px;border-radius:99px;background:rgba(var(--card),.1);overflow:hidden}.svbar b{display:block;height:100%;border-radius:99px}
+.svedit{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.svedit input[type=text]{flex:1;min-width:120px}.svedit input[type=number]{width:100px}.svnew{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.svnew input[type=text]{flex:1;min-width:140px}.svnew input[type=number]{width:100px}
+.stbl.subt>div{grid-template-columns:minmax(0,1fr) auto 54px;row-gap:2px}.stbl.subt .sm2{grid-column:1/-1}.stbl.subt .subcut{justify-self:end}.stbl.subt .tot{grid-template-columns:1fr auto}.stbl.subt .nm{white-space:normal;display:block;line-height:1.5}.stbl.subt .nm .subtag,.stbl.subt .nm .subchg{margin-left:6px;vertical-align:1px}
+.subtag{font:inherit;font-size:calc(10px * var(--fs,1));text-transform:uppercase;letter-spacing:.05em;padding:0 6px;border-radius:99px;border:1px solid var(--faint);background:none;color:var(--muted);cursor:pointer}.subtag.sub{border-color:var(--accent2);color:var(--accent2)}
+.subchg{font-size:calc(10px * var(--fs,1));padding:0 5px;border-radius:6px}.subchg.up{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}.subchg.dn{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.subcut{font:inherit;font-size:calc(11px * var(--fs,1));background:none;border:0;color:var(--muted);cursor:pointer;padding:2px}.subcut.on{color:var(--bad);font-weight:600}.stbl .cut>.nm,.stbl .cut>b{opacity:.5;text-decoration:line-through}.stbl .cut>.subcut{opacity:1;text-decoration:none}.stbl .cutt b{color:var(--good)}
+.rvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.rvt{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(var(--card),.05)}.rvt b{font:calc(28px * var(--fs,1))/1.05 "Bebas Neue",sans-serif}.rvt b small{font-size:.55em;color:var(--muted)}
+.dlt{font-size:calc(11px * var(--fs,1));font-weight:600;color:var(--muted)}.dlt.up{color:var(--good)}.dlt.dn{color:var(--bad)}
+.rvhi{margin-top:12px;display:grid;gap:5px;font-size:calc(13px * var(--fs,1))}
+#wrapDlg{width:min(860px,94vw)}.wrapbox{max-height:86vh;overflow:auto}.wraphd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.wraphd h2{font:calc(44px * var(--fs,1))/1 "Bebas Neue",sans-serif;margin:2px 0 6px;color:var(--accent)}
+.wyrs{display:flex;gap:6px;margin:4px 0 8px}.wrapbox h3{margin:18px 0 8px;font-size:calc(13px * var(--fs,1));text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.wt{display:grid;gap:2px;padding:14px;border-radius:14px;background:rgba(var(--card),.06)}.wt .wi{font-size:calc(22px * var(--fs,1))}.wt b{font:calc(36px * var(--fs,1))/1.05 "Bebas Neue",sans-serif;color:var(--accent)}.wt span{font-size:calc(13px * var(--fs,1))}.wt em{font-style:normal;font-size:calc(11px * var(--fs,1));color:var(--muted)}
+.wrapimg{display:block;width:min(360px,100%);margin-top:12px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -908,6 +935,7 @@ details.cwx.next{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in sr
 <div id="essScrim" hidden></div>
 <aside id="ess" role="dialog" aria-label="Essentials: what to log today" hidden></aside>
 <dialog id="cwDlg"><div class="me" id="cwBox"></div></dialog>
+<dialog id="wrapDlg"><div class="me wrapbox" id="wrapBox"></div></dialog>
 <dialog id="meDlg"><div class="me" id="me"></div></dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <input type="file" id="rwFile" accept="application/json,.json" hidden>
@@ -1919,6 +1947,8 @@ function dayXP(d, c){
   const sal=dd.salah?Object.keys(dd.salah).filter(k=>dd.salah[k]).length:0;
   add(`${sal} prayer${sal===1?"":"s"}`, sal*10); if(sal>=5) add("All five prayers bonus", 20);
   if(dd.ishraq) add("Ishraq (optional)", 5);
+  if(dd.jumuah) add("Jumu'ah", 15); if(dd.kahf) add("Al-Kahf", 10);
+  if(dd.fast===1) add("Fasted", 30); if(dd.tarawih) add("Tarawih", 15); if(dd.fastQ) add("Fast made up", 30*dd.fastQ);
   const qd=dd.qada?Object.values(dd.qada).reduce((a,b)=>a+(+b||0),0):0; add(`${qd} missed prayer${qd===1?"":"s"} made up`, qd*5);
   if(dd.qp){ add(`${dd.qp} Quran page${dd.qp===1?"":"s"}`, Math.min(dd.qp,40)*5); if(dd.qp>=(st.quranGoal||4)) add("Quran goal", 15); }
   if(dd.pages){ add(`${dd.pages} pages read`, Math.min(dd.pages,60)); if(dd.pages>=st.pagesGoal) add("Reading goal", 10); }
@@ -2739,10 +2769,6 @@ function moneyPage(){
   billsBetween(today(), yr).filter(x=>!isInsurance(x)).forEach(x=>{ const k=x.name.toLowerCase().replace(/[^a-z0-9]/g,""); const g=groups[k]||(groups[k]={name:x.name,n:0,sum:0,next:x.date,cal:x.cal,last:x.amt}); g.n++; g.sum+=x.amt; });
   const subs=Object.values(groups).sort((a,b)=>b.sum-a.sum), subTot=sumN(subs.map(s=>s.sum));
   const soon=subs.filter(s=>s.next<=ymd(addDays(new Date(),30)));
-  const subP = panel("s6","Recurring bills and subscriptions",`<div class="stbl"><div class="sh"><span>Bill</span><span>How often</span><span>Next</span><span>A year</span></div>
-    ${subs.map(s=>`<div><span class="nm"><i class="cdot" style="background:${calColor(s.cal)}"></i>${esc(s.name)}</span><span class="muted">${s.n>=10?"Monthly":s.n===1?"Yearly":s.n+"\u00d7 a year"}</span><span class="muted">${fmtDate(s.next,{day:"numeric",month:"short"})}</span><b>${money(s.sum)}</b></div>`).join("")}
-    <div class="tot"><span>Total over the next 12 months</span><b>${money(subTot)}</b></div></div>`,
-    `<span class="small muted">${money(subTot/12)} a month</span>`);
   // Insurance year
   const insB=billsBetween(today(), yr).filter(isInsurance), months=Array.from({length:12},(_,i)=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+i); return {y:d.getFullYear(), m:d.getMonth()+1, label:d.toLocaleDateString([], {month:"short"})}; });
   const ms=b.medisave||[];
@@ -2774,8 +2800,9 @@ function moneyPage(){
   if(need) tips.push([setAside>=need?"\u2705":"\u26a0\ufe0f",`Insurance needs <b>${money(need)}</b> a month in cash; you set aside ${money(setAside)}, ${setAside>=need?`${money((setAside-need)*12)} spare a year`:`${money((need-setAside)*12)} short a year`}.`]);
   if(subs.length) tips.push(["\ud83d\udd01",`Recurring bills come to <b>${money(subTot)}</b> over the next year${soon.length?`; ${soon.length} due in the next 30 days (${soon.slice(0,3).map(s=>esc(s.name)).join(", ")}${soon.length>3?"\u2026":""})`:""}.`]);
   if(f.balance!=null && days>0) tips.push(["\ud83d\udcb5",`After bills due before payday you have <b>${money(f.balance-dueSum)}</b>, about <b>${money(Math.max(0,f.balance-dueSum)/days)}</b> a day for ${days} days.`]);
+  const sv=S.savings||[]; if(sv.length) tips.push(["\ud83d\udc16",`Savings goals: <b>${money(sumN(sv.map(g=>+g.saved||0)))}</b> saved of ${money(sumN(sv.map(g=>+g.target||0)))} across ${sv.length} goal${sv.length===1?"":"s"}.`]);
   const tipP = panel("s6","Insights", `<div class="tips">${tips.map(([i,t])=>`<div><span>${i}</span><p>${t}</p></div>`).join("")}</div>`);
-  return kpis + editor + donutP + bvaP + tipP + fcP + subP + insP + balP;
+  return kpis + editor + donutP + bvaP + tipP + fcP + subsPanel() + savingsPanel() + insP + balP;
 }
 
 /* ================================================================ Health tab */
@@ -2851,7 +2878,7 @@ function journalPage(){
       ${list || `<div class="empty">${E.length?"Nothing matches.":"No entries yet. Write your first one above, or put a thought into Clear your head on the Today tab."}</div>`}`,
       `<span class="small muted">${F.length} of ${E.length}</span>`);
   const wc=cards.find(c=>c.id==="wheel"), wt=cards.find(c=>c.id==="wheelTr");
-  return kpis + write + (wc?cardHtml(wc,1):"") + (wt?cardHtml(wt,2):"") + side + entries;
+  return kpis + write + (wc?cardHtml(wc,1):"") + (wt?cardHtml(wt,2):"") + side + yearPanel() + entries;
 }
 // athletedata coach messages (Telegram). Morning check-ins and notes go to "Coach insights"; post-workout ones sit with the session.
 const AD_TG = "https://t.me/athletedata_bot";
@@ -3045,7 +3072,7 @@ function healthPage(mode){
   const conn = panel("s12","How your numbers connect",`<div class="conns">${cn.map(c=>`<div class="conn ${c.weak?"weak":c.good?"pos":"neg"}"><div class="ci">${c.icon}</div><div><b>${esc(c.title)}</b><p>${c.text}</p>${c.n?`<span class="tiny muted">${c.n}</span>`:""}</div></div>`).join("")}</div>
     <div class="tiny muted" style="margin-top:8px">Worked out from all your history, not just this range. These are patterns in your own data, not proof of cause, and they firm up as more days come in.</div>`);
   if(mode==="training") return {head: trainHead, body: coachPanels() + pmc + week + volP + zones + race + effP};
-  return {head: healthHead, body: rec + sleepT + bbP + nut + conn};
+  return {head: healthHead, body: rec + bedPanel() + sleepT + bbP + nut + conn};
 }
 function tabsRight(){ return (VIEW==="health"||VIEW==="training") ? `<div class="seg">${H_RANGES.map(([k])=>`<button class="${(S.settings.hRange||"12W")===k?"on":""}" data-a="hRange" data-r="${k}">${k}</button>`).join("")}</div>` : ""; }
 
@@ -3299,7 +3326,7 @@ function countUpText(root){
   });
 }
 // A little burst when you tick something off
-const POP = new Set(["todoToggle","evToggle","habTog","stepTog","salahTog","ishTog","mood","energy","water","qadaAdd","wheelGoal"]);
+const POP = new Set(["todoToggle","evToggle","habTog","stepTog","salahTog","ishTog","jmTog","fastSet","mood","energy","water","qadaAdd","wheelGoal"]);
 function popAfter(el){
   if(!POP.has(el.dataset.a)) return;
   const inEss=!!el.closest("#ess"), keys=["a","id","d","k","n","g","i"].filter(k=>el.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(el.dataset[k])}"]`).join("");
@@ -3720,7 +3747,12 @@ const ishBtn = (d, x) => { const on=!!((S.daily[d]||{}).ishraq);   // optional I
   return `<button class="ishb${on?" on":""}" data-a="ishTog" data-d="${d}" aria-pressed="${on}" title="Ishraq is optional: logging it doesn't count toward the five prayers"><span class="c">${on?"\u2713":""}</span>Ishraq${x?` ${x}`:""}</button>`; };
 function ptStrip(){
   const st=ptState(); if(!st) return "";
-  return `<div class="ptstrip tiny muted"><span>Sunrise ${ptDay(today()).sr} \u00b7 ${ishBtn(today(), ptDay(today()).is)}</span>${st.next?`<span>${st.next.n} ${st.next.d!==today()?"tomorrow ":""}in <b data-ptc>${ptLeft(st.next.at-new Date())}</b></span>`:""}</div>`;
+  const t=today(), r=(()=>{ try{ return ramInfo(t); }catch(e){ return null; } })(), ram=r&&r.on, hr=new Date().getHours(), dd=S.daily[t]||{};
+  const extra=[ram?`Imsak ${imsakOf(ymd(addDays(new Date(), hr>=12?1:0)))||"\u2013"}`:"",
+    isFri(t)?`<button class="ishb${dd.kahf?" on":""}" data-a="jmTog" data-k="kahf"><span class="c">${dd.kahf?"\u2713":""}</span>Al-Kahf</button>`:"",
+    hr>=18||hr<2?(()=>{ const p=bedPlan(bedMorning()); return p?`<span data-tip="${esc(`<b>Bedtime for Fajr</b><div>${p.goal} h of sleep, up ${p.before} min before Subuh ${p.sub}</div>`)}">\ud83d\udecf Bed by ${p.bed}</span>`:""; })():""].filter(Boolean);
+  const nn=st.next?(ram&&st.next.k==="m"&&st.next.d===t?"Iftar":st.next.n):"";
+  return `<div class="ptstrip tiny muted"><span>Sunrise ${ptDay(t).sr} \u00b7 ${ishBtn(t, ptDay(t).is)}${extra.length?" \u00b7 "+extra.join(" \u00b7 "):""}</span>${st.next?`<span>${nn} ${st.next.d!==t?"tomorrow ":""}in <b data-ptc>${ptLeft(st.next.at-new Date())}</b></span>`:""}</div>`;
 }
 function ptPanel(){
   const t=today(), x=ptDay(t), st=ptState();
@@ -3739,6 +3771,7 @@ function ptShow(){   // header pill + live countdowns, without a full redraw
   el.hidden=false; el.textContent=`\ud83d\udd4c ${st.next.n} ${ptDay(st.next.d)[st.next.k]} \u00b7 ${left}`;
   el.dataset.tip=`<b>Prayer times today</b>${PT_ROWS.map(([k,n])=>`<div>${n}${k==="is"?" (optional)":""} <b>${x[k]}</b></div>`).join("")}<div class="muted">${x.est?"Estimate \u00b7 MUIS hasn't published this date yet":"Singapore \u00b7 MUIS timetable"}</div>`;
   document.querySelectorAll("[data-ptc]").forEach(e=>{ e.textContent=left; });
+  document.querySelectorAll("[data-ramc]").forEach(e=>{ const ms=+e.dataset.ramc-Date.now(); if(ms<0) render(); else e.textContent=ptLeft(ms); });
 }
 let PT_CUR=null;
 function ptTick(){
@@ -4119,8 +4152,352 @@ const ICON_PATHS = {
 };
 const cardIcon = id => ICON_PATHS[id] ? `<span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[id]}</svg></span>` : "";
 
+/* ================================================================ Hijri date and the Islamic year (Singapore follows MUIS)
+   The browser's Umm al-Qura calendar gives month starts; MUIS often begins a month a day later, so the dates we know from
+   Singapore's gazetted public holidays win: 1 Shawwal 1448 = Hari Raya Puasa Wed 10 Mar 2027, 10 Dhul Hijjah 1448 = Hari Raya Haji
+   Mon 17 May 2027. Ramadan 1448 is expected Mon 8 Feb 2027 until MUIS announces it (you can set it on the Faith page). */
+const HJ_M=["Muharram","Safar","Rabi' al-Awwal","Rabi' al-Akhir","Jumada al-Ula","Jumada al-Akhirah","Rajab","Sha'ban","Ramadan","Shawwal","Dhul Qa'dah","Dhul Hijjah"];
+const HJ_FIX={"1448-9":["2027-02-08",0], "1448-10":["2027-03-10",1], "1448-12":["2027-05-08",1]};   // [start, 1 = official MUIS date]
+const HJ_EV=[[7,27,"Isra' Mi'raj","\ud83c\udf19","the night before"],[8,15,"Nisfu Sha'ban","\ud83c\udf15","the night before"],[9,1,"Ramadan begins","\ud83c\udf19","first fast"],[9,17,"Nuzul Quran","\ud83d\udcd6",""],
+  [9,21,"Last ten nights","\u2728","from the evening before"],[10,1,"Hari Raya Puasa","\ud83c\udf89","Eid al-Fitr"],[12,9,"Day of Arafah","\ud83e\udd32","sunnah fast"],[12,10,"Hari Raya Haji","\ud83d\udc11","Eid al-Adha"],
+  [1,1,"Awal Muharram","\ud83d\uddd3\ufe0f","Islamic New Year"],[1,10,"Ashura","\ud83c\udf19","sunnah fast"],[3,12,"Maulidur Rasul","\ud83d\udc9a","the Prophet's birthday \ufdfa"]];
+let HJ_RAW=null;
+function hjRaw(){   // Umm al-Qura month starts from mid 2025 to 2029
+  if(HJ_RAW) return HJ_RAW; HJ_RAW=[];
+  let f; try{ f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric",timeZone:"Asia/Singapore"}); }catch(e){ return HJ_RAW; }
+  let d=new Date("2025-06-01T12:00:00+08:00");
+  for(let i=0;i<1500;i++){ const p={}; f.formatToParts(d).forEach(x=>{ p[x.type]=x.value; });
+    if(+p.day===1 && +p.year>1400) HJ_RAW.push({y:parseInt(p.year,10), m:+p.month, s:ymd(addDays(fromYmd("2025-06-01"),i))});
+    d=new Date(d.getTime()+864e5); }
+  return HJ_RAW;
+}
+function hjMonths(){
+  const adj=+S.settings.hijriAdj||0, rs=S.settings.ramStart||{};
+  return hjRaw().map(x=>{ const k=`${x.y}-${x.m}`, f=HJ_FIX[k], own=x.m===9 && rs[x.y];
+    return {y:x.y, m:x.m, s: own ? rs[x.y] : f ? f[0] : ymd(addDays(fromYmd(x.s),adj)), official: own ? 2 : f ? f[1] : 0}; });
+}
+function hijri(d){
+  const M=hjMonths(); let i=-1; for(let k=0;k<M.length;k++){ if(M[k].s<=d) i=k; else break; }
+  if(i<0 || i>=M.length-1) return null;
+  const m=M[i], day=dayGap(m.s,d)+1, len=dayGap(m.s,M[i+1].s); if(day>len) return null;
+  return {...m, day, len, name:HJ_M[m.m-1]};
+}
+const hjFmt = h => h ? `${h.day} ${h.name} ${h.y}` : "";
+const hjOn = (y,m,day) => { const x=hjMonths().find(z=>z.y===y && z.m===m); return x ? {d:ymd(addDays(fromYmd(x.s),day-1)), official:x.official} : null; };
+function hjUpcoming(n){
+  const t=today(), h=hijri(t); if(!h) return [];
+  const out=[]; [h.y, h.y+1].forEach(y=>HJ_EV.forEach(([m,day,name,ic,note])=>{ const yy=m<h.m && y===h.y ? null : y; if(!yy) return;
+    const o=hjOn(yy,m,day); if(o && o.d>=t) out.push({d:o.d, name, ic, note, hj:`${day} ${HJ_M[m-1]} ${yy}`, official:o.official}); }));
+  return out.sort((a,b)=>a.d.localeCompare(b.d)).slice(0,n);
+}
+function whiteDays(){   // 13-15 of this Hijri month, or next month's once they've passed
+  const t=today(), h=hijri(t); if(!h) return null;
+  let o=hjOn(h.y,h.m,13); if(!o || ymd(addDays(fromYmd(o.d),2))<t){ const nm=h.m===12?[h.y+1,1]:[h.y,h.m+1]; o=hjOn(nm[0],nm[1],13); if(!o) return null; return {from:o.d, m:nm[1]}; }
+  return {from:o.d, m:h.m};
+}
+const dLeft = d => dayGap(today(), d);
+const inDays = d => { const n=dLeft(d); return n===0?"today":n===1?"tomorrow":`in ${n} days`; };
+function hjPanel(){
+  const t=today(), h=hijri(t); if(!h) return "";
+  const ev=hjUpcoming(7), wd=whiteDays(), adj=+S.settings.hijriAdj||0;
+  const rows=ev.map(e=>`<div class="hjev${dLeft(e.d)<=7?" soon":""}"><span class="hji">${e.ic}</span><span><b>${esc(e.name)}</b><span class="tiny muted">${e.note?` \u00b7 ${esc(e.note)}`:""}</span><br><span class="tiny muted">${fmtDate(e.d,{weekday:"short",day:"numeric",month:"short",year:"numeric"})} \u00b7 ${esc(e.hj)}${e.official===1?" \u00b7 MUIS date":e.official===2?" \u00b7 date you set":" \u00b7 expected"}</span></span><span class="small">${inDays(e.d)}</span></div>`).join("");
+  const wdl = wd ? `<div class="hjwd tiny"><b>White days</b> (sunnah fasts) 13\u201315 ${HJ_M[wd.m-1]}: ${fmtDate(wd.from,{weekday:"short",day:"numeric",month:"short"})} \u2013 ${fmtDate(ymd(addDays(fromYmd(wd.from),2)),{weekday:"short",day:"numeric",month:"short"})}${dLeft(wd.from)<=0?" \u00b7 now":` \u00b7 ${inDays(wd.from)}`}</div>` : "";
+  return panel("s4","Islamic calendar", `<div class="hjbig"><b>${h.day}</b><span>${esc(h.name)}<br><span class="muted">${h.y} AH</span></span>${ring(h.day/h.len,58,7,`${h.day}/${h.len}`)}</div>
+    <div class="hjevs">${rows}</div>${wdl}
+    <div class="tiny muted hjadj">Hijri date a day off from MUIS? <button class="btn sm ghost" data-a="hjAdj" data-d="-1">\u22121</button><b>${adj>0?"+":""}${adj}</b><button class="btn sm ghost" data-a="hjAdj" data-d="1">+1</button><span> Hari Raya dates follow Singapore's public holidays.</span></div>`);
+}
+
+/* ---------- Jumu'ah: Fridays get a card with the khutbah link and Al-Kahf */
+const KHUTBAH_URL="https://www.muis.gov.sg/resources/khutbah-and-religious-advice/khutbah/";
+const isFri = d => fromYmd(d).getDay()===5;
+function jumuahPanel(){
+  const t=today(), fri=isFri(t), next=fri?t:ymd(addDays(fromYmd(t),(5-fromYmd(t).getDay()+7)%7||7)), dd=S.daily[t]||{}, x=ptDay(next);
+  const thuEve = fromYmd(t).getDay()===4 && ptAt(t,"m") && new Date()>=ptAt(t,"m");
+  const last=Array.from({length:8},(_,i)=>ymd(addDays(fromYmd(fri?t:ymd(addDays(fromYmd(next),-7))),-7*(7-i))));
+  const strip=`<div class="jmstrip">${last.map(d=>{ const z=S.daily[d]||{}; return `<span data-tip="${esc(`<b>${fmtDate(d,{day:"numeric",month:"short"})}</b><div>Jumu'ah ${z.jumuah?"\u2713":"\u2013"} \u00b7 Al-Kahf ${z.kahf?"\u2713":"\u2013"}</div>`)}"><i class="${z.jumuah?"on":""}"></i><i class="k${z.kahf?" on":""}"></i></span>`; }).join("")}</div>
+    <div class="tiny muted">Last 8 Fridays \u00b7 top Jumu'ah, bottom Al-Kahf</div>`;
+  const body = fri
+    ? `<div class="jmh"><b>Jumu'ah today</b><span class="small">Zohor ${x?x.d:"\u2013"}</span></div>
+       <div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0 10px">
+         <button class="ishb${dd.jumuah?" on":""}" data-a="jmTog" data-k="jumuah"><span class="c">${dd.jumuah?"\u2713":""}</span>Went for Jumu'ah</button>
+         <button class="ishb${dd.kahf?" on":""}" data-a="jmTog" data-k="kahf"><span class="c">${dd.kahf?"\u2713":""}</span>Read Al-Kahf</button></div>`
+    : `<div class="jmh"><b>Next Jumu'ah</b><span class="small">${fmtDate(next,{weekday:"short",day:"numeric",month:"short"})} \u00b7 ${inDays(next)}</span></div>
+       ${thuEve?`<div class="small" style="margin:8px 0">Friday has begun at Maghrib: a good night to read Al-Kahf. <button class="ishb${(S.daily[next]||{}).kahf?" on":""}" data-a="jmTog" data-k="kahf" data-d="${next}"><span class="c">${(S.daily[next]||{}).kahf?"\u2713":""}</span>Read Al-Kahf</button></div>`:""}`;
+  return panel("s4","Jumu'ah", body + strip + `<a class="btn sm ghost" href="${KHUTBAH_URL}" target="_blank" rel="noopener" style="margin-top:10px">This week's khutbah (MUIS) \u2197</a>`);
+}
+
+/* ---------- Ramadan mode: Sahur and Iftar times, a fast log, Tarawih, Quran pace; then the six of Shawwal */
+const IMSAK_MIN = 10;   // MUIS's Imsak is 10 minutes before Subuh
+function ramInfo(d){
+  const h=hijri(d); if(!h) return null;
+  if(h.m===9) return {on:true, day:h.day, len:h.len, start:h.s, end:ymd(addDays(fromYmd(h.s),h.len-1)), y:h.y, official:h.official};
+  const r=hjMonths().find(x=>x.m===9 && x.s>d); return r ? {on:false, start:r.s, y:r.y, official:r.official, h} : null;
+}
+const imsakOf = d => { const x=ptDay(d); return x&&x.f ? ptAddMin(x.f, -IMSAK_MIN) : null; };
+function fastOwed(){   // fasts still to make up: what you said you owe + Ramadan days marked not fasted - ones made up
+  const missed=Object.keys(S.daily||{}).filter(d=>{ const h=hijri(d); return h && h.m===9 && S.daily[d].fast===0; }).length;
+  return Math.max(0, (+S.fastQada||0) + missed - (+S.fastMade||0));
+}
+function ramPanel(){
+  const t=today(), r=ramInfo(t); if(!r) return "";
+  const dd=S.daily[t]||{}, h=hijri(t), owed=fastOwed();
+  const owedRow=`<div class="ramq small"><span>Fasts to make up</span><span class="row" style="gap:4px;align-items:center"><button class="btn sm ghost" data-a="fastQ" data-d="-1" title="One less owed">\u2212</button><b>${owed}</b><button class="btn sm ghost" data-a="fastQ" data-d="1" title="One more owed">+</button>${owed?`<button class="btn sm" data-a="fastMade">Made one up today</button>`:""}</span></div>`;
+  if(h && h.m===10){   // Shawwal: Eid, then the six fasts
+    const days=Object.keys(S.daily||{}).filter(d=>{ const z=hijri(d); return z && z.y===h.y && z.m===10 && z.day>1 && S.daily[d].fast===1; }).length;
+    if(h.day===1) return panel("s4","Hari Raya", `<div class="ramhero"><b>Selamat Hari Raya Aidilfitri</b><span class="muted small">Eid Mubarak. Taqabbalallahu minna wa minkum.</span></div>${owedRow}`);
+    return panel("s4","Six of Shawwal", `<div class="ramhero"><b>${days} / 6</b><span class="muted small">sunnah fasts this Shawwal \u00b7 ${h.len-h.day} days left</span></div>
+      <div class="row" style="gap:8px;margin:8px 0"><button class="ishb${dd.fast===1?" on":""}" data-a="fastSet" data-v="1"><span class="c">${dd.fast===1?"\u2713":""}</span>Fasting today</button></div>${owedRow}`);
+  }
+  if(!r.on){
+    const n=dLeft(r.start); if(n>60) return "";
+    const rs=(S.settings.ramStart||{})[r.y];
+    return panel("s4","Ramadan", `<div class="ramhero"><b>${n} day${n===1?"":"s"}</b><span class="muted small">until Ramadan ${r.y} \u00b7 ${rs?"you set":"expected"} ${fmtDate(r.start,{weekday:"long",day:"numeric",month:"short"})}</span></div>
+      <div class="tiny muted" style="margin:6px 0 10px">${rs?"Change it if MUIS announces another day.":"MUIS announces the first day the evening before. Set it here when they do:"}</div>
+      <div class="row" style="gap:8px;align-items:center"><input type="date" value="${rs||r.start}" data-c="ramStart" data-y="${r.y}" style="max-width:170px">${rs?`<button class="btn sm ghost" data-a="ramReset" data-y="${r.y}">Use expected date</button>`:""}</div>
+      <div class="small" style="margin-top:10px">Quran: to finish a khatam in Ramadan from where you are, read about <b>${Math.ceil((QPAGES-((S.quran&&S.quran.page)||0))/30)}</b> pages a day.</div>${owedRow}`);
+  }
+  const im=imsakOf(t), x=ptDay(t), imT=im?new Date(`${t}T${im}:00+08:00`):null, ifT=ptAt(t,"m"), now=new Date();
+  const tm=ymd(addDays(fromYmd(t),1)), imTm=imsakOf(tm), lastDay=r.day>=r.len;
+  const nextEv = imT && now<imT ? ["Sahur ends", imT] : ifT && now<ifT ? ["Iftar", ifT] : !lastDay && imTm ? ["Sahur ends", new Date(`${tm}T${imTm}:00+08:00`)] : null;
+  const days=Array.from({length:r.len},(_,i)=>ymd(addDays(fromYmd(r.start),i)));
+  const fasted=days.filter(d=>(S.daily[d]||{}).fast===1).length, tara=days.filter(d=>(S.daily[d]||{}).tarawih).length;
+  const left=r.len-r.day+1, pg=(S.quran&&S.quran.page)||0;
+  const grid=`<div class="ramgrid">${days.map((d,i)=>{ const z=S.daily[d]||{}, n=i+1, odd=n>=21 && n%2===1;
+    return `<span class="${z.fast===1?"f":z.fast===0?"x":z.fast==="e"?"e":""}${d===t?" now":""}${d>t?" fut":""}${odd?" odd":""}" data-tip="${esc(`<b>Ramadan ${n}</b> \u00b7 ${fmtDate(d,{weekday:"short",day:"numeric",month:"short"})}<div>${z.fast===1?"Fasted \u2713":z.fast===0?"Not fasted":z.fast==="e"?"Excused":"\u2013"}${z.tarawih?" \u00b7 Tarawih \u2713":""}</div>${odd?"<div>Odd night of the last ten</div>":""}`)}">${n}${z.tarawih?"<i></i>":""}</span>`; }).join("")}</div>`;
+  return panel("s8",`Ramadan ${r.y} \u00b7 day ${r.day}`, `<div class="ramtop">
+      <div class="ramt"><span class="tiny muted">Sahur ends (Imsak)</span><b>${im||"\u2013"}</b><span class="tiny muted">Subuh ${x?x.f:"\u2013"}</span></div>
+      <div class="ramt"><span class="tiny muted">Iftar (Maghrib)</span><b>${x?x.m:"\u2013"}</b><span class="tiny muted">${r.day>=21?"last ten nights":`${left} days left`}</span></div>
+      ${nextEv?`<div class="ramt big"><span class="tiny muted">${nextEv[0]} in</span><b data-ramc="${nextEv[1].getTime()}">${ptLeft(nextEv[1]-now)}</b></div>`:""}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0">
+      <button class="ishb${dd.fast===1?" on":""}" data-a="fastSet" data-v="1"><span class="c">${dd.fast===1?"\u2713":""}</span>Fasting today</button>
+      <button class="ishb${dd.fast===0?" on":""}" data-a="fastSet" data-v="0"><span class="c">${dd.fast===0?"\u2713":""}</span>Not fasting</button>
+      <button class="ishb${dd.fast==="e"?" on":""}" data-a="fastSet" data-v="e" title="Travel, illness or another excused reason; doesn't add to fasts to make up"><span class="c">${dd.fast==="e"?"\u2713":""}</span>Excused</button>
+      <button class="ishb${dd.tarawih?" on":""}" data-a="jmTog" data-k="tarawih"><span class="c">${dd.tarawih?"\u2713":""}</span>Tarawih</button></div>
+    ${grid}
+    <div class="kpis k3" style="margin-top:12px">${kpi("Fasted",`${fasted}<small> / ${r.day}</small>`,"days so far")}${kpi("Tarawih",`${tara}`,"nights")}${kpi("Quran pace",`${Math.ceil((QPAGES-pg)/left)}`,`pages a day to finish by Eid`)}</div>
+    ${owedRow}`);
+}
+
+/* ---------- Bedtime from Fajr: when to sleep so you get your sleep goal and still wake for Subuh */
+function bedPlan(morning){
+  const x=ptDay(morning)||ptDay(today()); if(!x||!x.f) return null;
+  const st=S.settings, before=+st.fajrWake||15, goal=+st.sleepGoal||8, settle=st.fallAsleep!=null?+st.fallAsleep:15;
+  const sub=hhmm(x.f)*60, wake=sub-before, bed=((wake-goal*60-settle)%1440+1440)%1440;
+  const mm=v=>{ v=((Math.round(v)%1440)+1440)%1440; return `${String(Math.floor(v/60)).padStart(2,"0")}:${String(v%60).padStart(2,"0")}`; };
+  return {sub:x.f, wake:mm(wake), bed:mm(bed), bedMin:bed<12*60?bed+1440:bed, settle, goal, before};
+}
+const bedMorning = () => { const f=ptAt(today(),"f"); return f && new Date()<f ? today() : ymd(addDays(new Date(),1)); };
+function bedNights(n){   // last n nights: when you fell asleep vs the plan for that morning
+  return Array.from({length:n},(_,i)=>ymd(addDays(new Date(),i-(n-1)))).map(d=>{ const g=gd(d), p=bedPlan(d), b=hhmm(g.bedtime);
+    if(b==null||!p) return {d}; const a=(b<12?b+24:b)*60, late=Math.round(a-(p.bedMin+p.settle)); return {d, asleep:g.bedtime, late, p, sec:g.sleepSec}; });
+}
+function bedPanel(){
+  const m=bedMorning(), p=bedPlan(m); if(!p) return "";
+  const N=bedNights(14), got=N.filter(x=>x.late!=null), ok=got.filter(x=>x.late<=15).length, avgLate=got.length?Math.round(avgN(got.map(x=>Math.max(0,x.late)))):null;
+  const st=S.settings, inp=(k,v,step)=>`<input type="number" min="0" max="120" step="${step}" value="${v}" data-c="bedSet" data-k="${k}" style="width:64px">`;
+  const mins=m=>m<60?`${m} min`:hm(m*60), lbl=x=>x.late<=15?(x.late<-30?`${mins(-x.late)} early`:"on time"):`${mins(x.late)} late`;
+  return panel("s6","Bedtime for Fajr", `<div class="bedhero"><div class="bt"><span class="tiny muted">Lights out by</span><b>${p.bed}</b></div>
+      <div class="small">for <b>${p.goal} h</b> of sleep and up at <b>${p.wake}</b>, ${p.before} min before Subuh (${p.sub}) ${m===today()?"this morning":"tomorrow"}.</div></div>
+    <div class="bedstrip">${N.map(x=>`<span class="${x.late==null?"na":x.late<=15?"ok":x.late<=60?"meh":"bad"}" data-tip="${esc(`<b>${nightName(x.d)} night</b>${x.late==null?"<div>No Garmin sleep</div>":`<div>Asleep ${x.asleep}, aim ${x.p.bed} + ${x.p.settle} min</div><div>${lbl(x)}${x.sec?` \u00b7 slept ${hm(x.sec)}`:""}</div>`}`)}"></span>`).join("")}</div>
+    <div class="small" style="margin-top:8px">${got.length?`On time <b>${ok} of ${got.length}</b> nights in the last two weeks${avgLate?` \u00b7 usually ${mins(avgLate)} late`:""}.`:"Your Garmin bedtimes show here after a few nights."}</div>
+    <div class="tiny muted bedset">Wake ${inp("fajrWake",+st.fajrWake||15,5)} min before Subuh \u00b7 ${inp("fallAsleep",st.fallAsleep!=null?+st.fallAsleep:15,5)} min to fall asleep \u00b7 sleep goal ${st.sleepGoal||8} h (in Me)</div>`);
+}
+
+/* ---------- Savings goals (private: kept in your Drive state only) */
+function svPace(g){   // dollars a month from the last 90 days of additions
+  const from=ymd(addDays(new Date(),-90)), L=(g.log||[]).filter(x=>x.d>=from); if(!L.length) return null;
+  const first=L.reduce((a,x)=>x.d<a?x.d:a, L[0].d), days=Math.max(30, dayGap(first,today())+1);
+  return sumN(L.map(x=>x.v))/days*30.44;
+}
+function savingsPanel(){
+  const L=S.savings||[], tot=sumN(L.map(g=>+g.saved||0)), tgt=sumN(L.map(g=>+g.target||0));
+  const rows=L.map(g=>{ const pct=g.target?Math.min(1,(+g.saved||0)/g.target):0, left=Math.max(0,(+g.target||0)-(+g.saved||0)), pace=svPace(g);
+    const mLeft=g.by?Math.max(0,(fromYmd(g.by)-fromYmd(today()))/864e5/30.44):null, need=g.by&&left?left/Math.max(1,Math.ceil(mLeft)):null;
+    const eta=left&&pace>0?ymd(addDays(new Date(),Math.round(left/pace*30.44))):null;
+    const say = !left ? "Reached \ud83c\udf89" : [need!=null?`${money(need)} a month to reach it by ${fmtDate(g.by,{month:"short",year:"numeric"})}`:null,
+      eta?`at your pace: ${fmtDate(eta,{month:"short",year:"numeric"})}${g.by?(eta<=g.by?" \u00b7 on track":" \u00b7 behind"):""}`:"add money to see your pace"].filter(Boolean).join(" \u00b7 ");
+    return `<div class="svg${left?"":" done"}"><div class="row between"><b><i class="cdot" style="background:${g.color||"var(--accent)"}"></i>${esc(g.name)}</b><span class="small"><b>${money(+g.saved||0)}</b><span class="muted"> / ${money(+g.target||0)}</span></span></div>
+      <i class="svbar"><b style="width:${(pct*100).toFixed(1)}%;background:${g.color||"var(--accent)"}"></b></i>
+      <div class="row between" style="gap:8px;flex-wrap:wrap"><span class="tiny muted">${Math.round(pct*100)}% \u00b7 ${say}</span>
+        <span class="row" style="gap:4px"><input type="number" step="0.01" id="sv-${g.id}-amt" placeholder="$" style="width:84px"><button class="btn sm" data-a="svPut" data-id="${g.id}" title="Add to this goal (a minus takes money out)">Add</button></span></div>
+      <details class="opt"><summary>Edit</summary><div class="svedit">
+        <input type="text" value="${esc(g.name)}" data-c="svField" data-id="${g.id}" data-f="name">
+        <input type="number" step="0.01" value="${+g.target||0}" data-c="svField" data-id="${g.id}" data-f="target" title="Target">
+        <input type="date" value="${g.by||""}" data-c="svField" data-id="${g.id}" data-f="by" title="Reach it by (optional)">
+        <input type="color" value="${g.color||"#f2a93b"}" data-c="svField" data-id="${g.id}" data-f="color">
+        <button class="x" data-a="svDel" data-id="${g.id}" title="Delete goal">\u2715</button></div></details></div>`; }).join("");
+  return panel("s6","Savings goals", `${rows||`<div class="empty">Name something you're saving for, like a trip or an emergency fund.</div>`}
+    <div class="svnew"><input type="text" id="svN" placeholder="New goal, e.g. Umrah fund"><input type="number" step="0.01" id="svT" placeholder="Target $"><input type="date" id="svB" title="Reach it by (optional)"><button class="btn sm" data-a="svAdd">+ Add goal</button></div>`,
+    L.length?`<span class="small muted">${money(tot)} of ${money(tgt)}</span>`:"");
+}
+
+/* ---------- Subscriptions: tag each recurring bill, see price changes, mark ones to cancel */
+let subF = "all";
+const SUB_GUESS=/netflix|spotify|youtube|apple|icloud|google|disney|prime|amazon|chatgpt|openai|claude|anthropic|adobe|canva|notion|dropbox|microsoft|office|gym|fitness|patreon|hbo|viu|starhub|singtel|m1|circles|simba|telegram|garmin|strava|myfitnesspal|athletedata|github|figma|higgsfield|eden|plaud|subscription/i;
+const subKey = name => String(name).toLowerCase().replace(/[^a-z0-9]/g,"");
+function subTagOf(s){ const t=((S.finance||{}).subTag||{})[s.key]; return t || (SUB_GUESS.test(s.name) ? "sub" : "bill"); }
+function subsPanel(){
+  const yr=ymd(addDays(new Date(),365)), groups={};
+  billsBetween(today(), yr).filter(x=>!isInsurance(x)).forEach(x=>{ const k=subKey(x.name); const g=groups[k]||(groups[k]={key:k,name:x.name,n:0,sum:0,next:x.date,cal:x.cal,amts:[]}); g.n++; g.sum+=x.amt; g.amts.push(x.amt); });
+  const past=billsBetween(ymd(addDays(new Date(),-120)), today()).filter(x=>!isInsurance(x));
+  Object.values(groups).forEach(g=>{ const prev=past.filter(x=>subKey(x.name)===g.key).pop(), cur=g.amts[0], last=g.amts[g.amts.length-1];
+    g.chg = prev && Math.abs(prev.amt-cur)>.005 ? [prev.amt,cur] : Math.abs(last-cur)>.005 ? [cur,last] : null; g.tag=subTagOf(g); g.cut=!!(((S.finance||{}).subCut||{})[g.key]); });
+  const all=Object.values(groups).sort((a,b)=>b.sum-a.sum), L=all.filter(s=>subF==="all"||s.tag===subF), tot=sumN(L.map(s=>s.sum));
+  const cut=all.filter(s=>s.cut), cutSum=sumN(cut.map(s=>s.sum)), subsN=all.filter(s=>s.tag==="sub");
+  const seg=`<span class="seg sm">${[["all","All"],["sub","Subscriptions"],["bill","Bills"]].map(([k,l])=>`<button class="${subF===k?"on":""}" data-a="subF" data-k="${k}">${l}</button>`).join("")}</span>`;
+  return panel("s6","Recurring bills and subscriptions", `<div class="row between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">${seg}<span class="tiny muted">${subsN.length} subscription${subsN.length===1?"":"s"} \u00b7 ${money(sumN(subsN.map(s=>s.sum))/12)} a month</span></div>
+    <div class="stbl subt"><div class="sh"><span>Bill</span><span>A year</span><span></span></div>
+    ${L.map(s=>`<div class="subr${s.cut?" cut":""}"><span class="nm"><i class="cdot" style="background:${calColor(s.cal)}"></i>${esc(s.name)}
+        <button class="subtag ${s.tag}" data-a="subTag" data-k="${s.key}" title="Tap to switch between subscription and bill">${s.tag==="sub"?"sub":"bill"}</button>
+        ${s.chg?`<span class="subchg ${s.chg[1]>s.chg[0]?"up":"dn"}" title="Price change">${s.chg[1]>s.chg[0]?"\u25b2":"\u25bc"} ${money(s.chg[0])} \u2192 ${money(s.chg[1])}</span>`:""}</span>
+      <b>${money(s.sum)}</b>
+      <button class="subcut${s.cut?" on":""}" data-a="subCut" data-k="${s.key}" title="${s.cut?"Keep it":"Mark to cancel or review"}">${s.cut?"cancel?":"\u2702"}</button><span class="tiny muted sm2">${s.n>=10?"Monthly":s.n===1?"Yearly":s.n+"\u00d7 a year"} \u00b7 next ${fmtDate(s.next,{day:"numeric",month:"short"})} \u00b7 ${money(s.sum/12)} a month</span></div>`).join("") || `<div class="empty" style="display:block">Nothing here.</div>`}
+    <div class="tot"><span>Total over the next 12 months</span><b>${money(tot)}</b></div>
+    ${cut.length?`<div class="tot cutt"><span>Cancelling the ${cut.length} marked \u2702 would save</span><b>${money(cutSum)} a year</b></div>`:""}</div>`,
+    `<span class="small muted">${money(tot/12)} a month</span>`);
+}
+
+/* ---------- Ranges: the numbers behind the weekly review and the year in review */
+function rangeStats(from, to){
+  const c=gameCtx(), days=[]; for(let d=from; d<=to; d=ymd(addDays(fromYmd(d),1))) days.push(d);
+  const dd=d=>S.daily[d]||{}, sal=d=>{ const x=dd(d).salah||{}; return ["f","d","a","m","i"].filter(k=>x[k]).length; };
+  const acts=days.flatMap(d=>c.act[d]||[]), runs=acts.filter(a=>/RUN/i.test(a.type||""));
+  const g=days.map(d=>gd(d)), sl=g.filter(x=>x.sleepSec), ss=g.filter(x=>x.sleepScore), st=g.filter(x=>x.steps!=null);
+  const J=(S.journal||[]).filter(e=>e.d>=from && e.d<=to), moods=days.map(d=>dd(d).mood).filter(Boolean);
+  const xp=days.map(d=>({d, xp:dayXP(d,c).xp})), best=xp.reduce((a,x)=>x.xp>a.xp?x:a,{d:null,xp:0});
+  const D=balDays(), at=badgeAt(), B=GAME?GAME.badges.filter(b=>b.on && at[b.id] && at[b.id]>=from && at[b.id]<=to):[];
+  const miss={}; ["f","d","a","m","i"].forEach(k=>{ miss[k]=days.filter(d=>d<=today() && !((dd(d).salah||{})[k])).length; });
+  const w=g.map((x,i)=>x.ah&&x.ah.weightKg?{d:days[i],v:x.ah.weightKg}:x.scale&&x.scale.weightKg?{d:days[i],v:x.scale.weightKg}:null).filter(Boolean);
+  return {days:days.length, from, to,
+    prayers:sumN(days.map(sal)), all5:days.filter(d=>sal(d)===5).length, fajr:days.filter(d=>(dd(d).salah||{}).f).length, miss,
+    qada:sumN(days.map(d=>dd(d).qada?Object.values(dd(d).qada).reduce((a,b)=>a+(+b||0),0):0)), qp:sumN(days.map(d=>+dd(d).qp||0)), pages:sumN(days.map(d=>+dd(d).pages||0)),
+    ishraq:days.filter(d=>dd(d).ishraq).length, jumuah:days.filter(d=>dd(d).jumuah).length, fasts:days.filter(d=>dd(d).fast===1).length,
+    workouts:sumN(days.map(d=>c.rw[d]||0)), runs:runs.length, runKm:sumN(runs.map(a=>+a.distanceKm||0)), longRun:Math.max(0,...runs.map(a=>+a.distanceKm||0)), acts:acts.length,
+    steps:sumN(st.map(x=>x.steps)), stepsAvg:st.length?sumN(st.map(x=>x.steps))/st.length:null, sleepAvg:sl.length?avgN(sl.map(x=>x.sleepSec)):null,
+    scoreAvg:ss.length?avgN(ss.map(x=>x.sleepScore)):null, bestSleep:ss.length?Math.max(...ss.map(x=>x.sleepScore)):null,
+    journal:J.length, words:sumN(J.map(e=>jWords(e.text))), mood:moods.length?avgN(moods):null,
+    xp:sumN(xp.map(x=>x.xp)), best, xpDays:xp, spent:sumN(days.map(d=>(D[d]||{}).out||0)), badges:B, todos:sumN(days.map(d=>c.todo[d]||0)),
+    weight: w.length>1 ? [w[0], w[w.length-1]] : null};
+}
+
+/* ---------- Week in review (Today): this week vs the same days last week */
+let revWk = 0;
+const monOf = d => { const x=fromYmd(d), k=(x.getDay()+6)%7; return ymd(addDays(x,-k)); };
+function reviewCard(){
+  const t=today(), mon=ymd(addDays(fromYmd(monOf(t)),7*revWk)), end=revWk?ymd(addDays(fromYmd(mon),6)):t, n=dayGap(mon,end);
+  const pm=ymd(addDays(fromYmd(mon),-7)), a=rangeStats(mon,end), b=rangeStats(pm, ymd(addDays(fromYmd(pm),n)));
+  const dlt=(x,y,inv,fmt)=>{ if(x==null||y==null||(!x&&!y)) return ""; const d=x-y; if(Math.abs(d)<1e-9) return `<span class="dlt">same</span>`;
+    const good=inv?d<0:d>0; return `<span class="dlt ${good?"up":"dn"}">${d>0?"\u25b2":"\u25bc"} ${fmt?fmt(Math.abs(d)):fmt0(Math.abs(d))}</span>`; };
+  const T=(lbl,v,sub,d)=>`<div class="rvt"><span class="tiny muted">${lbl}</span><b>${v}</b><span class="tiny">${d||""} <span class="muted">${sub||""}</span></span></div>`;
+  const mk=Object.entries(a.miss).sort((p,q)=>q[1]-p[1])[0], PN={f:"Subuh",d:"Zohor",a:"Asar",m:"Maghrib",i:"Isyak"};
+  const hi=[];
+  if(a.best.xp) hi.push(`\u2b50 Best day: <b>${fmtDate(a.best.d,{weekday:"long"})}</b>, ${fmt0(a.best.xp)} XP`);
+  if(a.all5) hi.push(`\ud83d\udd4c All five prayers on <b>${a.all5} of ${n+1}</b> days`);
+  if(mk && mk[1]) hi.push(`\ud83c\udfaf Most missed: <b>${PN[mk[0]]}</b> (${mk[1]} time${mk[1]===1?"":"s"}). Worth a focus next week.`);
+  a.badges.slice(0,3).forEach(x=>hi.push(`${x.icon} New badge: <b>${esc(x.name)}</b>`));
+  if(GAME){ const lit=GAME.streaks.filter(s=>s.n>=3); if(lit.length && !revWk) hi.push(`\ud83d\udd25 ${lit.map(s=>`${esc(s.short||s.label)} ${s.n}${s.week?"wk":"d"}`).join(" \u00b7 ")}`); }
+  const sunday = fromYmd(t).getDay()===0 || fromYmd(t).getDay()===1;
+  return `<div class="row between" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><span class="small"><b>${fmtDate(mon,{day:"numeric",month:"short"})} \u2013 ${fmtDate(end,{day:"numeric",month:"short"})}</b> <span class="muted">vs ${revWk?"the week before":`the same ${n+1} day${n?"s":""} last week`}</span></span>
+      <span class="seg sm"><button class="${revWk===-1?"on":""}" data-a="revWk" data-d="-1">Last week</button><button class="${revWk===0?"on":""}" data-a="revWk" data-d="0">This week</button></span></div>
+    <div class="rvgrid">
+      ${T("Prayers",`${a.prayers}<small>/${(n+1)*5}</small>`,"",dlt(a.prayers,b.prayers))}
+      ${T("Quran pages",a.qp,"",dlt(a.qp,b.qp))}
+      ${T("Pages read",a.pages,"",dlt(a.pages,b.pages))}
+      ${T("Workouts",a.workouts+a.runs,`${a.runs} run${a.runs===1?"":"s"}${a.runKm?` \u00b7 ${fmt1(a.runKm)} km`:""}`,dlt(a.workouts+a.runs,b.workouts+b.runs))}
+      ${T("Sleep",a.sleepAvg?hm(a.sleepAvg):"\u2013",a.scoreAvg?`score ${Math.round(a.scoreAvg)}`:"",dlt(a.sleepAvg&&a.sleepAvg/60,b.sleepAvg&&b.sleepAvg/60,false,v=>hm(v*60)))}
+      ${T("Steps a day",a.stepsAvg?fmt0(a.stepsAvg):"\u2013","",dlt(a.stepsAvg,b.stepsAvg))}
+      ${T("Spent",a.spent?money(a.spent):"\u2013","from balance updates",b.spent?dlt(a.spent,b.spent,true,v=>money(v)):"")}
+      ${T("Journal",a.journal,`${fmt0(a.words)} words`,dlt(a.journal,b.journal))}
+      ${T("XP",fmt0(a.xp),"",dlt(a.xp,b.xp))}</div>
+    ${hi.length?`<div class="rvhi">${hi.map(h=>`<div>${h}</div>`).join("")}</div>`:""}
+    ${sunday||revWk?`<button class="btn sm" data-a="revReflect" style="margin-top:10px">\u270d\ufe0f Write this week's reflection</button>`:""}`;
+}
+const wrapOpen = () => { const m=fromYmd(today()).getMonth(), d=fromYmd(today()).getDate(); return (m===11 && d>=15) || (m===0 && d<=15); };
+const wrapYear = () => { const x=fromYmd(today()); return x.getMonth()===0 ? x.getFullYear()-1 : x.getFullYear(); };
+
+/* ---------- Year in review ("Wrapped") */
+let wrapY = null, wrapImg = null;
+function wrapStats(y){
+  const from=`${y}-01-01`, to=`${y}-12-31`<today()?`${y}-12-31`:today(), s=rangeStats(from,to);
+  const tracked=Object.keys(S.daily||{}).filter(d=>d>=from && d<=to).sort()[0], ks=Object.keys((G&&G.days)||{}).filter(d=>d>=from&&d<=to&&(G.days[d].steps!=null||G.days[d].sleepSec)).sort()[0];
+  const mon={}; s.xpDays.forEach(x=>{ const k=x.d.slice(0,7); mon[k]=(mon[k]||0)+x.xp; });
+  const topM=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
+  const wl=(S.wheelLog||[]).filter(w=>w.d && w.d>=from && w.d<=to).sort((a,b)=>a.d.localeCompare(b.d));
+  return {...s, y, tracked, healthFrom:ks, topM: topM&&topM[1] ? topM : null, wheel: wl.length>1 ? [wheelAvg(wl[0].v), wheelAvg(wl[wl.length-1].v)] : null,
+    khatams: S.quran && S.quran.lastKhatam && String(S.quran.lastKhatam).startsWith(String(y)) ? 1 : 0, level: GAME?GAME.L:null, rank: GAME?GAME.rank:""};
+}
+function wrapHtml(y){
+  const w=wrapStats(y), since=d=>d?`since ${fmtDate(d,{day:"numeric",month:"short"})}`:"", t=(ic,big,lbl,sub)=>`<div class="wt"><span class="wi">${ic}</span><b>${big}</b><span>${lbl}</span>${sub?`<em>${sub}</em>`:""}</div>`;
+  const sec=(h,items)=>items.filter(Boolean).length?`<h3>${h}</h3><div class="wgrid">${items.filter(Boolean).join("")}</div>`:"";
+  return `<div class="wraphd"><div><span class="tiny muted">RVSH \u00b7 year in review</span><h2>Your ${y}</h2></div><button class="btn sm" data-a="wrapClose">Close</button></div>
+    <div class="wyrs">${[y-1,y,y+1].filter(v=>v>=2026 && `${v}-01-01`<=today()).map(v=>`<button class="btn sm ${v===y?"":"ghost"}" data-a="wrapY" data-y="${v}">${v}</button>`).join("")}</div>
+    <p class="small muted">Planner tracking ${since(w.tracked)||"hasn't started this year"}${w.healthFrom?`; Garmin and Apple Health ${since(w.healthFrom)}`:""}. Every number counts only what was logged.</p>
+    ${sec("Faith",[t("\ud83d\udd4c",fmt0(w.prayers),"prayers logged",`${w.all5} days with all five`), t("\ud83c\udf05",w.fajr,"Subuh prayed",""), w.qp&&t("\ud83d\udcd6",fmt0(w.qp),"Quran pages",`\u2248 ${fmt1(w.qp/20)} juz`), w.qada&&t("\ud83e\udd32",w.qada,"missed prayers made up",""), w.ishraq&&t("\u2600\ufe0f",w.ishraq,"days with Ishraq",""), w.jumuah&&t("\ud83d\udd4b",w.jumuah,"Jumu'ah ticked",""), w.fasts&&t("\ud83c\udf19",w.fasts,"days fasted","")])}
+    ${sec("Body",[w.steps&&t("\ud83d\udc5f",fmt0(w.steps),"steps",w.stepsAvg?`${fmt0(w.stepsAvg)} a day`:""), w.runs&&t("\ud83c\udfc3",fmt1(w.runKm)+" km","run",`${w.runs} runs \u00b7 longest ${fmt1(w.longRun)} km`), w.workouts&&t("\ud83c\udfcb\ufe0f",w.workouts,"gym workouts",""), w.sleepAvg&&t("\ud83d\ude34",hm(w.sleepAvg),"average sleep",w.bestSleep?`best score ${w.bestSleep}`:""), w.weight&&t("\u2696\ufe0f",`${w.weight[1].v-w.weight[0].v>0?"+":""}${fmt1(w.weight[1].v-w.weight[0].v)} kg`,"weight change",`${fmt1(w.weight[0].v)} \u2192 ${fmt1(w.weight[1].v)} kg`)])}
+    ${sec("Mind",[w.journal&&t("\u270d\ufe0f",w.journal,"journal entries",`${fmt0(w.words)} words`), w.pages&&t("\ud83d\udcda",fmt0(w.pages),"pages read",""), w.mood&&t("\ud83d\ude42",fmt1(w.mood)+"/5","average mood",""), w.wheel&&t("\ud83c\udfa1",`${fmt1(w.wheel[0])} \u2192 ${fmt1(w.wheel[1])}`,"life wheel",""), w.todos&&t("\u2705",w.todos,"to-dos done","")])}
+    ${sec("Progress",[t("\u2b50",fmt0(w.xp),"XP earned",w.best.xp?`best day ${fmtDate(w.best.d,{day:"numeric",month:"short"})} \u00b7 ${fmt0(w.best.xp)}`:""), w.level&&t("\u26f0\ufe0f",`Level ${w.level}`,esc(w.rank),""), w.badges.length&&t("\ud83c\udfc5",w.badges.length,"badges unlocked",w.badges.slice(0,3).map(b=>b.icon).join(" ")), w.topM&&t("\ud83d\udcc5",fmtDate(w.topM[0]+"-01",{month:"long"}),"strongest month",`${fmt0(w.topM[1])} XP`)])}
+    <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" data-a="wrapPic" data-y="${y}">\ud83d\uddbc Make a picture to save or share</button><span class="tiny muted">Money isn't in the picture.</span></div>
+    <div id="wrapPicBox"></div>`;
+}
+function wrapCanvas(y){
+  const w=wrapStats(y), W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d");
+  const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#0a1020"); bg.addColorStop(1,"#18264a"); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  g.fillStyle="rgba(242,169,59,.12)"; g.beginPath(); g.moveTo(0,H); g.lineTo(300,980); g.lineTo(480,1120); g.lineTo(720,900); g.lineTo(W,1160); g.lineTo(W,H); g.fill();
+  const head="'Bebas Neue', Impact, sans-serif", body="-apple-system, 'Helvetica Neue', Arial, sans-serif";
+  g.fillStyle="#f2a93b"; g.font=`64px ${head}`; g.fillText("RVSH", 80, 120); g.fillStyle="#eef2f8"; g.font=`150px ${head}`; g.fillText(`MY ${y}`, 76, 270);
+  g.fillStyle="rgba(238,242,248,.6)"; g.font=`30px ${body}`; g.fillText(w.tracked?`Tracked since ${fmtDate(w.tracked,{day:"numeric",month:"long"})}`:"Year in review", 80, 320);
+  const tiles=[["\ud83d\udd4c",fmt0(w.prayers),"prayers"],["\ud83d\udcd6",fmt0(w.qp),"Quran pages"],["\ud83d\udc5f",fmt0(w.steps),"steps"],["\ud83c\udfc3",fmt1(w.runKm)+" km","run"],
+    ["\ud83c\udfcb\ufe0f",String(w.workouts),"workouts"],["\ud83d\ude34",w.sleepAvg?hm(w.sleepAvg):"\u2013","avg sleep"],["\u270d\ufe0f",String(w.journal),"journal entries"],["\u2b50",fmt0(w.xp),"XP earned"]];
+  tiles.forEach(([ic,v,l],i)=>{ const x=80+(i%2)*470, yy=390+Math.floor(i/2)*215;
+    g.fillStyle="rgba(255,255,255,.06)"; if(g.roundRect){ g.beginPath(); g.roundRect(x,yy,440,185,28); g.fill(); } else g.fillRect(x,yy,440,185);
+    g.fillStyle="#ffffff"; g.font=`44px ${body}`; g.fillText(ic, x+30, yy+70); g.fillStyle="#f2a93b"; g.font=`92px ${head}`; g.fillText(v, x+30, yy+150);
+    g.fillStyle="rgba(238,242,248,.75)"; g.font=`28px ${body}`; g.fillText(l, x+110, yy+64); g.fillStyle="#eef2f8"; });
+  g.fillStyle="rgba(238,242,248,.55)"; g.font=`26px ${body}`; g.fillText(GAME?`Level ${GAME.L} \u00b7 ${GAME.rank}${w.badges.length?` \u00b7 ${w.badges.length} badges this year`:""}`:"", 80, 1290);
+  return cv.toDataURL("image/png");
+}
+
+/* ---------- actions and inputs for all of the above */
+const FEAT_ACT = {
+  hjAdj(el){ S.settings.hijriAdj=clamp((+S.settings.hijriAdj||0)+(+el.dataset.d),-2,2); commit(); },
+  jmTog(el){ const d=el.dataset.d||today(); if(d>today() && el.dataset.k!=="kahf") return; const dd=dayOf(d), k=el.dataset.k; if(dd[k]) delete dd[k]; else dd[k]=1; commit(); },
+  fastSet(el){ const dd=dayOf(today()), v=el.dataset.v==="e"?"e":+el.dataset.v; if(dd.fast===v) delete dd.fast; else dd.fast=v; commit(); },
+  fastQ(el){ const owed=fastOwed(), d=+el.dataset.d; if(d<0 && !owed) return; S.fastQada=(+S.fastQada||0)+d; commit(); },
+  fastMade(){ if(!fastOwed()) return; S.fastMade=(+S.fastMade||0)+1; const dd=dayOf(today()); dd.fastQ=(dd.fastQ||0)+1; commit(); },
+  ramReset(el){ const rs=S.settings.ramStart||{}; delete rs[el.dataset.y]; S.settings.ramStart=rs; commit(); },
+  svAdd(){ const n=(document.getElementById("svN")||{}).value, tg=num((document.getElementById("svT")||{}).value), by=(document.getElementById("svB")||{}).value;
+    if(!n||!n.trim()||!tg) return gToast("\ud83d\udcb0","Savings goal","Give it a name and a target amount");
+    const cols=["#f2a93b","#6aa9ff","#4cc38a","#c07bff","#ff7a90","#3fc1c9"]; S.savings=S.savings||[];
+    S.savings.push({id:uid(), name:n.trim(), target:tg, saved:0, by:by||null, color:cols[S.savings.length%cols.length], log:[]}); commit(); },
+  svPut(el){ const g=(S.savings||[]).find(x=>x.id===el.dataset.id), inp=document.getElementById(`sv-${el.dataset.id}-amt`), v=num(inp&&inp.value); if(!g||!v) return;
+    g.saved=Math.round(((+g.saved||0)+v)*100)/100; (g.log||(g.log=[])).push({d:today(), v}); if(g.saved>=g.target && g.saved-v<g.target) gToast("\ud83c\udf89",`${g.name} reached!`,`You saved ${money(g.saved)}`); commit(); },
+  svDel(el){ const g=(S.savings||[]).find(x=>x.id===el.dataset.id); if(!g||!confirm(`Delete the goal "${g.name}"?`)) return; S.savings=S.savings.filter(x=>x!==g); commit(); },
+  subF(el){ subF=el.dataset.k; render(); },
+  subTag(el){ const f=S.finance, k=el.dataset.k, s={key:k, name:k}; f.subTag=f.subTag||{}; const cur=f.subTag[k]||(SUB_GUESS.test((billsBetween(today(),ymd(addDays(new Date(),365))).find(x=>subKey(x.name)===k)||{}).name||"")?"sub":"bill");
+    f.subTag[k]= cur==="sub"?"bill":"sub"; commit(); },
+  subCut(el){ const f=S.finance; f.subCut=f.subCut||{}; if(f.subCut[el.dataset.k]) delete f.subCut[el.dataset.k]; else f.subCut[el.dataset.k]=1; commit(); },
+  revWk(el){ revWk=+el.dataset.d; render(); },
+  revReflect(){ jPick={t:"Weekly review: what went well this week, what was hard, and what will you do differently next week?"}; setView("journal"); },
+  wrapOpen(el){ wrapY=+(el.dataset.y||wrapYear()); wrapImg=null; const b=document.getElementById("wrapBox"); b.innerHTML=wrapHtml(wrapY); document.getElementById("wrapDlg").showModal(); b.scrollTop=0; },
+  wrapY(el){ wrapY=+el.dataset.y; document.getElementById("wrapBox").innerHTML=wrapHtml(wrapY); },
+  wrapClose(){ document.getElementById("wrapDlg").close(); },
+  wrapPic(el){ const url=wrapCanvas(+el.dataset.y), box=document.getElementById("wrapPicBox");
+    box.innerHTML=`<img src="${url}" alt="Year in review picture" class="wrapimg"><div class="row" style="gap:8px;margin-top:8px"><a class="btn sm" href="${url}" download="RVSH-${el.dataset.y}-year-in-review.png">\u2b07 Download</a><span class="tiny muted">On iPhone: press and hold the picture to save it.</span></div>`; },
+};
+const FEAT_CHANGE = {
+  ramStart(el){ if(!/^\d{4}-\d\d-\d\d$/.test(el.value)) return; S.settings.ramStart=Object.assign({}, S.settings.ramStart||{}, {[el.dataset.y]:el.value}); commit(); },
+  bedSet(el){ const v=num(el.value); if(v==null||v<0||v>180) return; S.settings[el.dataset.k]=v; commit(); },
+  svField(el){ const g=(S.savings||[]).find(x=>x.id===el.dataset.id); if(!g) return; const f=el.dataset.f;
+    if(f==="target"){ const v=num(el.value); if(v>0) g.target=v; } else if(f==="by") g.by=el.value||null; else if(f==="name"){ if(el.value.trim()) g.name=el.value.trim(); } else g[f]=el.value; commit(); },
+};
+card("review","s8","Week in review", reviewCard, ()=>wrapOpen()?`<button class="btn sm" data-a="wrapOpen" data-y="${wrapYear()}">\ud83c\udf81 ${wrapYear()} wrapped</button>`:"");
+function yearPanel(){
+  const y=wrapYear(), w=wrapStats(y);
+  return panel("s4","Year in review", `<div class="small">${y}: <b>${fmt0(w.prayers)}</b> prayers, <b>${fmt0(w.qp)}</b> Quran pages, <b>${fmt1(w.runKm)}</b> km run, <b>${w.journal}</b> journal entries, <b>${fmt0(w.xp)}</b> XP.</div>
+    <button class="btn sm" data-a="wrapOpen" data-y="${y}" style="margin-top:10px">\ud83c\udf81 Open ${y} in review</button>`);
+}
+
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["brief","game","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","workout","trends","salah","quran","read","year"];
+const DEFAULT_ORDER = ["brief","game","review","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","workout","trends","salah","quran","read","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
@@ -4140,7 +4517,7 @@ const SEC_ICONS = {
   life:'<path d="M3 20l6-11 4 6 3-4 5 9z"/><circle cx="17" cy="5" r="2"/>',
 };
 const SECTIONS = [
-  {id:"today", label:"Today", sub:"Your day at a glance", cards:["brief","game","today","dump","journal","check","list","week","habits","finance","salah"]},
+  {id:"today", label:"Today", sub:"Your day at a glance", cards:["brief","game","review","today","dump","journal","check","list","week","habits","finance","salah"]},
   {id:"faith", label:"Faith", sub:"Prayer, Quran and daily reminders", cards:["salah","quran","salahTr"], page:()=>faithPage(), cardsFirst:true},
   {id:"health", label:"Health", sub:"Body, sleep, recovery and food", cards:["garmin","body","food","trends"], page:()=>healthPage("health")},
   {id:"training", label:"Training", sub:"Gym program, runs and Garmin Coach", cards:["workout"], page:()=>trainingPage(), cardsFirst:true},
@@ -4319,7 +4696,7 @@ function faithPage(){
   const qd=S.qada||{}, qmax=Math.max(1,...SALAH_K.map(([k])=>+qd[k]||0));
   const qadaP=panel("s6","Missed prayers made up", `<div class="qbars">${SALAH_K.map(([k,l])=>`<div class="qb"><span>${l}</span><i><b style="width:${((+qd[k]||0)/qmax*100).toFixed(0)}%"></b></i><b>${+qd[k]||0}</b></div>`).join("")}</div>
     <div class="tiny muted" style="margin-top:8px">Add one each time you make up a prayer on the Salah card.</div>`);
-  return {head, body: ptPanel() + pgP + qP + qadaP};
+  return {head, body: ramPanel() + ptPanel() + hjPanel() + jumuahPanel() + pgP + qP + qadaP};
 }
 
 /* ---------- Training */
@@ -4399,7 +4776,7 @@ function render(){
   try{ GAME = gameCompute(); }catch(e){ console.error(e); GAME = null; }
   const h=new Date().getHours(), name=S.profile.name?`, ${esc(S.profile.name)}`:"";
   setGreet(`${h<5?"Good night":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}${S.profile.name?`, ${S.profile.name}`:""}`);
-  document.getElementById("subline").textContent = new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  document.getElementById("subline").textContent = new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric",year:"numeric"}) + (()=>{ try{ const h=hijri(today()); return h?` \u00b7 ${hjFmt(h)}`:""; }catch(e){ return ""; } })();
   drawSky();
   const ago = iso => { const a=(Date.now()-new Date(iso))/36e5; return a<1?"just now":a<24?`${Math.round(a)}h ago`:`${Math.round(a/24)}d ago`; };
   renderSyncChip();
@@ -4898,6 +5275,7 @@ const CHANGE = {
   radius(el){ S.settings.radius=+el.value; commit(); },
 };
 document.addEventListener("click", ev=>{ const el=ev.target.closest("[data-a]"); if(el && A[el.dataset.a] && !el.disabled){ A[el.dataset.a](el,ev); popAfter(el); celebrate(el); } });
+Object.assign(A, FEAT_ACT); Object.assign(CHANGE, FEAT_CHANGE);
 document.addEventListener("change", ev=>{ const el=ev.target; if(el.dataset && CHANGE[el.dataset.c]) CHANGE[el.dataset.c](el); });
 document.addEventListener("input", ev=>{ const el=ev.target;
   if(el.id==="jSearch"){ jQuery=el.value; clearTimeout(el._t); el._t=setTimeout(()=>{ const p=el.selectionStart; render(); const n=document.getElementById("jSearch"); if(n){ n.focus(); n.setSelectionRange(p,p); } }, 200); }
