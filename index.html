@@ -929,6 +929,13 @@ details.cwx.next{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in sr
 .hzk{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 8px;border:1px solid var(--faint)}.hzk.m{background:var(--good)}.hzk.l{background:color-mix(in srgb,var(--accent) 30%,transparent)}.hzk.due{box-shadow:0 0 0 2px var(--warn)}
 @media (max-width:600px){.hzgrid{grid-template-columns:repeat(12,minmax(0,1fr))}.hzc{font-size:calc(10px * var(--fs,1))}}
 .rvt b.lg{font-size:calc(21px * var(--fs,1));white-space:nowrap}
+
+/* Tidy layout + card locks */
+#tabr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tidyb{display:inline-flex;gap:6px}
+.lockb{flex:none;width:26px;height:26px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;opacity:0;transition:opacity .15s,background .15s;margin-left:2px}
+.card:hover .lockb,.lockb:focus-visible{opacity:.7}.lockb:hover{opacity:1;background:rgba(var(--card),.08)}
+.lockb.on{opacity:1;color:var(--accent)}@media (hover:none){.lockb{opacity:.45}}
+.card.locked{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,transparent)}
 </style>
 </head>
 <body>
@@ -3098,7 +3105,9 @@ function healthPage(mode){
   if(mode==="training") return {head: trainHead, body: coachPanels() + pmc + week + volP + zones + race + effP};
   return {head: healthHead, body: rec + bedPanel() + sleepT + bbP + nut + conn};
 }
-function tabsRight(){ return (VIEW==="health"||VIEW==="training") ? `<div class="seg">${H_RANGES.map(([k])=>`<button class="${(S.settings.hRange||"12W")===k?"on":""}" data-a="hRange" data-r="${k}">${k}</button>`).join("")}</div>` : ""; }
+function tabsRight(){ const lk=lockSet().size;
+  const tidy=`<span class="tidyb">${tidyUndo&&tidyUndo.view===VIEW?`<button class="btn sm ghost" data-a="tidyUndo" title="Put the cards back the way they were">\u21b6 Undo</button>`:""}<button class="btn sm ghost" data-a="tidy" title="Re-order this page's cards to close the gaps${lk?`. ${lk} locked card${lk===1?"":"s"} stay put`:""}. Lock a card with the padlock in its title bar.">\ud83e\udde9 Tidy layout${lk?` <span class="tiny muted">\u00b7 ${lk} \ud83d\udd12</span>`:""}</button></span>`;
+  return ((VIEW==="health"||VIEW==="training") ? `<div class="seg">${H_RANGES.map(([k])=>`<button class="${(S.settings.hRange||"12W")===k?"on":""}" data-a="hRange" data-r="${k}">${k}</button>`).join("")}</div>` : "") + tidy; }
 
 
 // Religious reminders: the morning brief's pick first, then \u21bb shows another from this collection.
@@ -3269,6 +3278,12 @@ function masLayout(root){
   const G = masGeom(root), lanes = G.lanes, cols = G.cols;
   root.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   root.classList.toggle("rz-off", lanes<2);
+  const locks=lockSet();
+  cards.forEach(c=>{ const hd=c.querySelector(":scope > .ch,:scope > .ph"); if(!hd) return; let b=hd.querySelector(":scope > .lockb, :scope > .r > .lockb"), on=locks.has(cardKey(c));
+    if(!b){ (hd.querySelector(":scope > .r")||hd).insertAdjacentHTML("beforeend", `<button class="lockb" data-a="cardLock" aria-label="Lock this card's place"></button>`); b=hd.querySelector(".lockb"); }
+    b.dataset.k=cardKey(c); b.classList.toggle("on", on); c.classList.toggle("locked", on);
+    b.title = on ? "Locked: Tidy layout leaves this card where it is. Click to unlock." : "Lock this card's place, so Tidy layout won't move it";
+    b.innerHTML = on ? LOCK_SVG[1] : LOCK_SVG[0]; });
   cards.forEach(c=>{ if(!c.querySelector(":scope > .rzh")) c.insertAdjacentHTML("beforeend", '<i class="rzh l" title="Drag to change the width \u00b7 double-click to reset"></i><i class="rzh r" title="Drag to change the width \u00b7 double-click to reset"></i><i class="rzh b" title="Drag to change the height \u00b7 double-click to reset"></i>'); });
   cards.forEach(c=>{ let h=lanes>1 ? cardH(c) : null; const xk=lanes>1 && !h ? xlockKey(c) : null;
     if(xk && XLOCK[xk]){   // something inside was expanded: keep the card's size if the content no longer fits
@@ -3327,6 +3342,93 @@ function masonry(root){
   root.querySelectorAll(":scope > .card").forEach(c=>{ c._lane=null; });
   masLayout(root);
   if(masRO){ masRO.disconnect(); root.querySelectorAll(":scope > .card").forEach(c=>masRO.observe(c)); }
+}
+
+/* ---------- Tidy layout: re-orders this page's unlocked cards so they pack with the least empty space.
+   Locked cards (S.settings.layoutLock[page] = [card keys]) keep their place in the order, and the search
+   strongly prefers orders that leave them exactly where they are on screen. Widths and heights you set stay. */
+const LOCK_SVG = ['<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'];
+const lockSet = () => new Set(((S.settings.layoutLock||{})[VIEW])||[]);
+let tidyUndo = null;   // {view, order}: the order before the last tidy on this page
+// The same layout masLayout makes: place each card where it sits highest (pulling a narrow card into a dip before a
+// wide one), stretch cards down to the next card, widen cards into columns left empty beside them, and repeat.
+// Hs[i][k] = card i's height (in MAS_UNIT rows) at a span of k columns, measured beforehand.
+function tidySim(order, base, fixed, Hs, cols){
+  const n=base.length, wide={}; let place, end=0;
+  for(let pass=0; pass<6; pass++){
+    const span=base.map((b,i)=>wide[i]||b), H=span.map((k,i)=>Hs[i][k]);
+    const lh=Array(cols).fill(0), queue=order.slice(); place=[]; let pulls=0;
+    const put=(i,col,top)=>{ for(let j=col;j<col+span[i];j++) lh[j]=top+H[i]; place[i]={lane:col, top, k:span[i]}; };
+    while(queue.length){
+      const i=queue[0], k=span[i]; let best=null;
+      for(let s0=0;s0<=cols-k;s0++){ let top=0, w=0; for(let j=s0;j<s0+k;j++) if(lh[j]>top) top=lh[j]; for(let j=s0;j<s0+k;j++) w+=top-lh[j];
+        if(!best || top<best.top || (top===best.top && w<best.w)) best={s0, top, w}; }
+      if(k>MAS_Q && pulls<40){ let pick=null;
+        for(const j of queue.slice(1,8)){ if(span[j]>=k) continue;
+          for(let s1=best.s0; s1<=best.s0+k-span[j]; s1++){ let top=0; for(let q=s1;q<s1+span[j];q++) if(lh[q]>top) top=lh[q]; const lag=best.top-top;
+            if(lag*MAS_UNIT>90 && H[j]<=lag+30 && (!pick || top<pick.top)) pick={j, s1, top}; }
+          if(pick) break; }
+        if(pick){ put(pick.j, pick.s1, pick.top); queue.splice(queue.indexOf(pick.j),1); pulls++; continue; } }
+      put(i, best.s0, best.top); queue.shift();
+    }
+    end=Math.max(...lh);
+    for(let i=0;i<n;i++){ const p=place[i], bot=p.top+H[i]; let to=end;
+      for(let j=0;j<n;j++){ if(j===i) continue; const q=place[j]; if(q.top<bot) continue; if(q.lane<p.lane+p.k && q.lane+q.k>p.lane) to=Math.min(to,q.top); }
+      p.rows=Math.max(H[i], to-p.top); }
+    const busy=(col,top,bot,skip)=>place.some((q,j)=>j!==skip && col>=q.lane && col<q.lane+q.k && q.top<bot && q.top+q.rows>top);
+    let changed=false;
+    for(let i=0;i<n;i++){ if(fixed[i]) continue; const p=place[i], bot=p.top+p.rows; let L=p.lane, k=p.k;
+      while(L+k<cols && !busy(L+k,p.top,bot,i)) k++;
+      while(L>0 && !busy(L-1,p.top,bot,i)){ L--; k++; }
+      if(k>p.k){ wide[i]=k; changed=true; } }
+    if(!changed) break;
+  }
+  return {place, end};
+}
+function tidyLayout(){
+  const root=document.getElementById(VIEW==="today"?"grid":"pane"), cs=[...root.children].filter(c=>c.classList.contains("card"));
+  const G=masGeom(root), cols=G.cols;
+  if(G.lanes<2) return gToast("\ud83e\udde9","Nothing to tidy","On a screen this narrow the cards sit in one column.");
+  const locks=lockSet(), keys=cs.map(cardKey), n=cs.length, isL=keys.map(k=>locks.has(k) || /^x\d+$/.test(k));   // untitled blocks (a page's summary row) stay put too
+  const free=[...Array(n).keys()].filter(i=>!isL[i]);
+  if(free.length<2) return gToast("\ud83d\udd12","Nothing to tidy","Unlock some cards first: locked cards stay where they are.");
+  const at=cs.map(c=>{ const m=/span (\d+)/.exec(c.style.gridColumn||""); return {lane:(parseInt(c.style.gridColumn)||1)-1, top:(parseInt(c.style.gridRow)||1)-1, k:m?+m[1]:0}; });
+  const fixed=cs.map(c=>cardW(c)!=null), base=cs.map((c,i)=>fixed[i] ? Math.max(G.minK, Math.min(cols, Math.round(cardW(c)*cols))) : masSpan(c, G.lanes)*MAS_Q);
+  // measure every card at every width it could get (one reflow per width)
+  const Hs=cs.map(()=>({}));
+  cs.forEach(c=>{ c.style.gridRow=""; c.classList.remove("fill"); });
+  for(let k=1;k<=cols;k++){
+    cs.forEach((c,i)=>{ c.style.gridColumn=`span ${fixed[i]?base[i]:Math.max(k,base[i])}`; });
+    cs.forEach((c,i)=>{ const kk=fixed[i]?base[i]:Math.max(k,base[i]); if(Hs[i][kk]==null) Hs[i][kk]=Math.ceil((c.offsetHeight + MAS_GAP)/MAS_UNIT); });
+  }
+  const cost=o=>{ const r=tidySim(o, base, fixed, Hs, cols); let pen=0;
+    o.forEach(i=>{ if(isL[i]){ const p=r.place[i]; pen += Math.abs(p.top-at[i].top)*4 + Math.abs(p.lane-at[i].lane)*200 + (at[i].k?Math.abs(p.k-at[i].k)*60:0); } });
+    return {c:r.end+pen, end:r.end}; };
+  const cur=[...Array(n).keys()], start=cost(cur);
+  let best={o:cur.slice(), ...start};
+  const tryO=(o,r)=>{ if(r.c<best.c-1e-9) best={o:o.slice(), ...r}; };
+  const withFree=sorted=>{ const o=cur.slice(); free.forEach((pos,j)=>{ o[pos]=sorted[j]; }); return o; };
+  const starts=[withFree(free.slice().sort((a,b)=>base[b]-base[a] || Hs[b][base[b]]-Hs[a][base[a]])), withFree(free.slice().sort((a,b)=>Hs[b][base[b]]-Hs[a][base[a]]))];
+  for(let r=0;r<8;r++){ const f=free.slice(); for(let i=f.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [f[i],f[j]]=[f[j],f[i]]; } starts.push(withFree(f)); }
+  const t0=performance.now();
+  for(const st of [cur, ...starts]){ let o=st.slice(), oc=cost(o); tryO(o,oc);
+    for(let it=0; it<400 && performance.now()-t0<1500; it++){
+      const a=free[Math.floor(Math.random()*free.length)], b=free[Math.floor(Math.random()*free.length)]; if(a===b) continue;
+      const o2=o.slice(); [o2[a],o2[b]]=[o2[b],o2[a]]; const c2=cost(o2);
+      if(c2.c<=oc.c){ o=o2; oc=c2; tryO(o,oc); } } }
+  if(best.o.join()===cur.join() || best.c>=start.c-2){ masLayout(root); return gToast("\ud83e\udde9","Already tidy","This is the tightest fit for these cards on this screen."); }
+  const order=best.o.map(i=>keys[i]);
+  tidyUndo={view:VIEW, order:keys.slice()};
+  tidySave(order);
+  const pct=Math.round((start.end-best.end)/start.end*100);
+  gToast("\ud83e\udde9","Layout tidied", `The page is about ${pct}% shorter, with less empty space${locks.size?`. ${locks.size} locked card${locks.size===1?"":"s"} left in place`:""}.`);
+}
+function tidySave(order){
+  if(VIEW==="today"){ let k=0; S.settings.order=cards.map(c=>order.includes(c.id)?order[k++]:c.id); }
+  else (S.settings.paneOrder ||= {})[VIEW]=order;
+  for(const k in XLOCK) if(k.startsWith(VIEW+":")) delete XLOCK[k];
+  sortCards(); commit();
 }
 let masT = null;
 window.addEventListener("resize", ()=>{ clearTimeout(masT); masT=setTimeout(()=>{ const g=document.getElementById(VIEW==="today"?"grid":"pane"); if(g) masonry(g); }, 120); });
@@ -5375,7 +5477,11 @@ const A = {
   goalDel(el){ const g=find(S.goals,el.dataset.id); if(g && confirm(`Delete the goal "${g.title}"?`)){ S.goals=S.goals.filter(x=>x!==g); commit(); } },
   stepTog(el){ const g=find(S.goals,el.dataset.g), s=g&&find(g.steps,el.dataset.id); if(s){ s.done=!s.done; commit(); } },
   stepDel(el){ const g=find(S.goals,el.dataset.g); if(g){ g.steps=g.steps.filter(s=>s.id!==el.dataset.id); commit(); } },
-  resetLayout(){ if(!confirm("Put every card back in its original place, width and height on every page, and the sidebar back in its usual order?")) return; delete S.settings.order; delete S.settings.paneOrder; delete S.settings.cardW; delete S.settings.cardH; delete S.settings.navOrder; sortCards(); commit(); },
+  tidy(){ tidyLayout(); },
+  tidyUndo(){ if(!tidyUndo || tidyUndo.view!==VIEW) return; const o=tidyUndo.order; tidyUndo=null; tidySave(o); },
+  cardLock(el){ const k=el.dataset.k; if(!k) return; const all=(S.settings.layoutLock ||= {}), L=new Set(all[VIEW]||[]); if(L.has(k)) L.delete(k); else L.add(k);
+    if(L.size) all[VIEW]=[...L]; else delete all[VIEW]; commit(); },
+  resetLayout(){ if(!confirm("Put every card back in its original place, width and height on every page, and the sidebar back in its usual order? Card locks are cleared too.")) return; delete S.settings.layoutLock; delete S.settings.order; delete S.settings.paneOrder; delete S.settings.cardW; delete S.settings.cardH; delete S.settings.navOrder; sortCards(); commit(); },
   async syncNow(){
     const btns=[...document.querySelectorAll('[data-a="syncNow"]')]; btns.forEach(b=>{ b.disabled=true; b.dataset.l=b.textContent; b.textContent="Syncing\u2026"; });
     try{ const h=await gcall("syncHealth"); applyData({health:h}); render(); if(document.getElementById("meDlg").open) renderMe();
