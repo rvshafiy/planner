@@ -936,6 +936,7 @@ details.cwx.next{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in sr
 .card:hover .lockb,.lockb:focus-visible{opacity:.7}.lockb:hover{opacity:1;background:rgba(var(--card),.08)}
 .lockb.on{opacity:1;color:var(--accent)}@media (hover:none){.lockb{opacity:.45}}
 .card.locked{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,transparent)}
+.card.locked > .ch,.card.locked > .ph{cursor:default}
 </style>
 </head>
 <body>
@@ -5647,6 +5648,11 @@ document.getElementById("meDlg").addEventListener("click", ev=>{ if(ev.target.id
 })();
 
 /* ================================================================ rearrange cards */
+// Puts the locked cards back at the places they had when the drag began; the other cards fill the remaining places in order.
+function pinLocked(d){ if(!d.fixed || !d.fixed.length) return;
+  const kids=[...d.root.children], pinned=new Set(d.fixed.map(x=>x.c)), rest=kids.filter(c=>!pinned.has(c)), out=[];
+  for(let i=0;i<kids.length;i++){ const f=d.fixed.find(x=>x.i===i); out.push(f ? f.c : rest.shift()); }
+  if(out.some((c,i)=>c!==kids[i])) out.forEach(c=>d.root.appendChild(c)); }
 // Press and hold a card's title bar (mouse or finger), then drag; the other cards make room as you go.
 (function(){
   let timer=null, drag=null;
@@ -5658,7 +5664,10 @@ document.getElementById("meDlg").addEventListener("click", ev=>{ if(ev.target.id
     const x0=e.clientX, y0=e.clientY, pid=e.pointerId;
     cancel();
     timer=setTimeout(()=>{ timer=null;
-      drag={card, pid, root}; card.classList.add("lifting"); document.body.classList.add("dragging");
+      if(lockSet().has(cardKey(card))){ gToast("\ud83d\udd12","This card is locked","Click its padlock to unlock it, then you can move it."); return; }
+      // locked cards keep their place in the order while you drag the others around them
+      const fixed=[...root.children].map((c,i)=>({c,i})).filter(x=>x.c.classList.contains("card") && lockSet().has(cardKey(x.c)));
+      drag={card, pid, root, fixed}; card.classList.add("lifting"); document.body.classList.add("dragging");
       try{ head.setPointerCapture(pid); }catch(_){}
       if(navigator.vibrate) navigator.vibrate(15);
     }, 350);
@@ -5678,7 +5687,7 @@ document.getElementById("meDlg").addEventListener("click", ev=>{ if(ev.target.id
     const r=target.getBoundingClientRect();
     const after = (e.clientY > r.top + r.height/2) || (e.clientX > r.left + r.width*0.66 && e.clientY > r.top);
     const ref = after ? target.nextSibling : target;
-    if(ref!==drag.card && drag.card.nextSibling!==ref){ drag.root.insertBefore(drag.card, ref); masLayout(drag.root); }
+    if(ref!==drag.card && drag.card.nextSibling!==ref){ drag.root.insertBefore(drag.card, ref); pinLocked(drag); masLayout(drag.root); }
   }, {passive:false});
   const end=e=>{
     if(!drag || (e && e.pointerId!==drag.pid)) return;
