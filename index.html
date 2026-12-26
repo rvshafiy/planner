@@ -906,6 +906,29 @@ details.cwx.next{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in sr
 .wyrs{display:flex;gap:6px;margin:4px 0 8px}.wrapbox h3{margin:18px 0 8px;font-size:calc(13px * var(--fs,1));text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.wt{display:grid;gap:2px;padding:14px;border-radius:14px;background:rgba(var(--card),.06)}.wt .wi{font-size:calc(22px * var(--fs,1))}.wt b{font:calc(36px * var(--fs,1))/1.05 "Bebas Neue",sans-serif;color:var(--accent)}.wt span{font-size:calc(13px * var(--fs,1))}.wt em{font-style:normal;font-size:calc(11px * var(--fs,1));color:var(--muted)}
 .wrapimg{display:block;width:min(360px,100%);margin-top:12px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+
+/* Week ahead, month in review, mood connections, hifz, Claude coach notes */
+.adsrc{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:calc(10px * var(--fs,1));font-weight:700;letter-spacing:.03em;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);vertical-align:1px}
+.ahchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.ahc{font-size:calc(12px * var(--fs,1));padding:3px 9px;border-radius:999px;background:rgba(var(--card),.07);border:1px solid var(--faint)}
+.ahlist{display:flex;flex-direction:column;gap:2px}.ahrow{display:flex;gap:10px;align-items:flex-start;padding:6px 6px;border-radius:10px}.ahrow+.ahrow{border-top:1px solid var(--faint)}
+.ahrow.busy{background:color-mix(in srgb,var(--warn) 10%,transparent)}.ahd{flex:none;width:38px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.ahd b{font-size:calc(11px * var(--fs,1));text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.ahd span{font-size:calc(17px * var(--fs,1));font-weight:700}
+.ahl{display:flex;flex-wrap:wrap;gap:4px 10px;min-width:0;padding-top:2px}.ahi{font-size:calc(12.5px * var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ahi i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}.ahi.a-run{color:#11a9ed;font-weight:600}.ahi.a-gym{color:var(--good);font-weight:600}.ahi.a-bill{color:var(--warn)}.ahi.a-hj{color:var(--accent2)}
+.mbars{display:flex;gap:2px;align-items:flex-end;height:90px;margin-top:14px}.mb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-width:0}
+.mb i{display:block;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--accent) 70%,transparent)}.mb.best i{background:var(--accent)}.mb s{display:block;height:6px;border-radius:2px;background:var(--good)}.mb.fut i{background:none}
+.mchero{font-size:calc(14px * var(--fs,1));padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--good) 12%,transparent);margin-bottom:10px}
+.mclist{display:flex;flex-direction:column;gap:7px}.mcrow{display:grid;grid-template-columns:minmax(0,1fr) 70px;grid-template-areas:"l v" "b n";gap:2px 10px;align-items:center}
+.mcl{grid-area:l;font-size:calc(13px * var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcv{grid-area:v;text-align:right;font-size:calc(12px * var(--fs,1));white-space:nowrap}.mcn{grid-area:n;text-align:right}
+.mcbar{grid-area:b;position:relative;height:8px;border-radius:4px;background:rgba(var(--card),.08)}.mcbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--faint)}
+.mcbar i{position:absolute;top:0;bottom:0;border-radius:4px}.mcbar i.up{background:var(--good)}.mcbar i.dn{background:var(--bad)}
+.hzh{font-size:calc(12px * var(--fs,1));text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
+.hzrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}.hzrow+.hzrow{border-top:1px solid var(--faint)}.hzn{display:flex;flex-direction:column;min-width:0}
+.hzgrid{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:3px}.hzc{aspect-ratio:1;border-radius:5px;border:1px solid var(--faint);background:rgba(var(--card),.04);font-size:calc(8.5px * var(--fs,1));padding:0;color:var(--muted);cursor:pointer;min-width:0}
+.hzc.l{background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text)}.hzc.m{background:var(--good);border-color:transparent;color:#06240f;font-weight:700}.hzc.due{box-shadow:0 0 0 2px var(--warn)}
+.hzk{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 8px;border:1px solid var(--faint)}.hzk.m{background:var(--good)}.hzk.l{background:color-mix(in srgb,var(--accent) 30%,transparent)}.hzk.due{box-shadow:0 0 0 2px var(--warn)}
+@media (max-width:600px){.hzgrid{grid-template-columns:repeat(12,minmax(0,1fr))}.hzc{font-size:calc(10px * var(--fs,1))}}
+.rvt b.lg{font-size:calc(21px * var(--fs,1));white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1373,7 +1396,7 @@ card("garmin","s3","Body \u00b7 Garmin",()=>{
     <div class="tile"><div class="lbl">Stress (avg)</div><div class="val">${v(g.stressAvg??y.stressAvg)}</div>${spark(D("stressAvg"))}</div>
   </div>
   <div class="sect"><div class="tiny muted" style="margin-bottom:4px">RECENT ACTIVITIES</div>
-  ${acts.length?`<ul class="list">${acts.map(a=>{ const fb=adForActivity(a), row=`<span class="tm">${fmtDate(a.date,{month:"short",day:"numeric"})}</span><span class="t">${esc(a.name)}${fb.length?` <span class="adbadge" title="athletedata sent feedback on this session">\ud83d\udcac</span>`:""}</span><span class="small muted">${a.durationMin} min${a.distanceKm?` \u00b7 ${a.distanceKm} km`:""}</span>`;
+  ${acts.length?`<ul class="list">${acts.map(a=>{ const fb=adForActivity(a), row=`<span class="tm">${fmtDate(a.date,{month:"short",day:"numeric"})}</span><span class="t">${esc(a.name)}${fb.length?` <span class="adbadge" title="There's a coach note on this session">\ud83d\udcac</span>`:""}</span><span class="small muted">${a.durationMin} min${a.distanceKm?` \u00b7 ${a.distanceKm} km`:""}</span>`;
       return fb.length ? `<li class="item adfb"><details><summary class="row">${row}</summary>${fb.map(m=>`<div class="admt small">${esc(m.text)}</div>`).join("")}</details></li>` : `<li class="item">${row}</li>`; }).join("")}</ul>`:`<div class="empty">No activities in the last two weeks.</div>`}</div>`;
 },()=>`<button class="btn sm ghost" data-a="syncNow" title="Sync Garmin and MyFitnessPal now">\u21bb Sync</button>`);
 
@@ -1948,6 +1971,7 @@ function dayXP(d, c){
   add(`${sal} prayer${sal===1?"":"s"}`, sal*10); if(sal>=5) add("All five prayers bonus", 20);
   if(dd.ishraq) add("Ishraq (optional)", 5);
   if(dd.jumuah) add("Jumu'ah", 15); if(dd.kahf) add("Al-Kahf", 10);
+  if(dd.hifzRev) add(`${dd.hifzRev} hifz revision${dd.hifzRev===1?"":"s"}`, Math.min(dd.hifzRev,10)*5); if(dd.hifzNew) add("Surah memorised", 50*dd.hifzNew);
   if(dd.fast===1) add("Fasted", 30); if(dd.tarawih) add("Tarawih", 15); if(dd.fastQ) add("Fast made up", 30*dd.fastQ);
   const qd=dd.qada?Object.values(dd.qada).reduce((a,b)=>a+(+b||0),0):0; add(`${qd} missed prayer${qd===1?"":"s"} made up`, qd*5);
   if(dd.qp){ add(`${dd.qp} Quran page${dd.qp===1?"":"s"}`, Math.min(dd.qp,40)*5); if(dd.qp>=(st.quranGoal||4)) add("Quran goal", 15); }
@@ -2247,7 +2271,7 @@ function trainingNote(){
   }
   const mv=GAME&&GAME.streaks.find(s=>s.id==="move");
   const foot=[p&&p.week&&p.weeks?`${esc(p.name||"Plan")} \u00b7 week ${p.week} of ${p.weeks}`:"", mv?`${mv.thisWeek} active day${mv.thisWeek===1?"":"s"} this week`:""].filter(Boolean).join(" \u00b7 ");
-  return `<div class="hwh"><b>Coach says</b><span>${esc(lab||"Your training")}</span></div>
+  return `<div class="hwh"><b>${m&&m.src==="claude"&&ins?"Claude's take":"Coach says"}</b><span>${esc(lab||"Your training")}</span></div>
     ${ins?`<div class="hq ins">${esc(ins)}</div>`:""}<div class="hmot whyrow">\ud83d\udcaa ${whyTxt()}${whyBtn}</div>${foot?`<div class="hft">${foot}</div>`:""}`;
 }
 function moneyNote(){
@@ -2878,9 +2902,9 @@ function journalPage(){
       ${list || `<div class="empty">${E.length?"Nothing matches.":"No entries yet. Write your first one above, or put a thought into Clear your head on the Today tab."}</div>`}`,
       `<span class="small muted">${F.length} of ${E.length}</span>`);
   const wc=cards.find(c=>c.id==="wheel"), wt=cards.find(c=>c.id==="wheelTr");
-  return kpis + write + (wc?cardHtml(wc,1):"") + (wt?cardHtml(wt,2):"") + side + yearPanel() + entries;
+  return kpis + write + (wc?cardHtml(wc,1):"") + (wt?cardHtml(wt,2):"") + side + monthPanel() + yearPanel() + moodPanel() + entries;
 }
-// athletedata coach messages (Telegram). Morning check-ins and notes go to "Coach insights"; post-workout ones sit with the session.
+// Coach notes: written by Claude (src "claude", the "Planner: Claude coach" task) or, before 26 Dec 2026, copied from athletedata on Telegram. Morning check-ins and notes go to "Coach insights"; post-workout ones sit with the session.
 const AD_TG = "https://t.me/athletedata_bot";
 const adList = () => (((ADMSGS&&ADMSGS.data)||{}).messages||[]).slice().sort((a,b)=>b.at.localeCompare(a.at));
 const adLocal = iso => { const d=new Date(iso); return {day:ymd(d), time:d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}; };
@@ -2888,21 +2912,21 @@ function adForActivity(a){ const run=/RUN/i.test(String(a.type||""));
   return adList().filter(m=>m.kind==="workout" && m.session && m.session.date===a.date && (!m.session.type || (m.session.type==="run")===run)); }
 function adCard(m, opts={}){ const l=adLocal(m.at), long=m.text.length>360;
   const tag={morning:["\u2600\ufe0f","Morning check-in"],workout:["\ud83c\udfc3","After your session"],note:["\ud83d\udcac","Note"]}[m.kind]||["\ud83d\udcac","Note"];
-  return `<div class="adm ${m.kind}"><div class="admh"><span class="adk">${tag[0]} ${opts.label?esc(opts.label):tag[1]}</span><span class="tiny muted">${fmtDate(l.day,{weekday:"short",day:"numeric",month:"short"})} \u00b7 ${l.time}</span></div>
+  return `<div class="adm ${m.kind}"><div class="admh"><span class="adk">${tag[0]} ${opts.label?esc(opts.label):tag[1]}${m.src==="claude"?` <span class="adsrc">Claude</span>`:""}</span><span class="tiny muted">${fmtDate(l.day,{weekday:"short",day:"numeric",month:"short"})} \u00b7 ${l.time}</span></div>
     <div class="admt ${long?"clamp":""}">${esc(m.text)}</div>
     <div class="admf">${long?`<button class="btn sm ghost" onclick="const t=this.closest('.adm').querySelector('.admt');t.classList.toggle('open');this.textContent=t.classList.contains('open')?'Show less':'Read more';masSchedule()">Read more</button>`:"<span></span>"}${m.photos?`<a class="tiny" href="${AD_TG}" target="_blank" rel="noopener">\ud83d\udcca ${m.photos>1?m.photos+" charts":"Chart"} in Telegram</a>`:""}</div></div>`; }
 let adAll = false;
 function coachPanels(){
   const L=adList(); if(!L.length) return "";
   const ins=L.filter(m=>m.kind!=="workout"), wk=L.filter(m=>m.kind==="workout");
-  const upd=ADMSGS&&ADMSGS.at ? `<span class="tiny muted">from athletedata on Telegram \u00b7 copied ${new Date(ADMSGS.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span>` : "";
+  const byClaude=L[0].src==="claude", upd=ADMSGS&&ADMSGS.at ? `<span class="tiny muted">${byClaude?"written by Claude from your Garmin, sleep and food data":"from athletedata on Telegram"} \u00b7 ${byClaude?"updated":"copied"} ${new Date(ADMSGS.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span>` : "";
   const shown = adAll ? ins : ins.slice(0,4);
   const a = panel("s8","Coach insights", `<div class="adl">${shown.map(m=>adCard(m)).join("")||`<div class="empty">No check-ins yet.</div>`}</div>
       ${ins.length>4?`<button class="btn sm ghost" data-a="adAll" style="margin-top:8px">${adAll?"Show fewer":`Show all ${ins.length}`}</button>`:""}`, upd);
   const acts=(G&&G.activities)||[];
   const b = panel("s4","After your sessions", `<div class="adl">${wk.slice(0,6).map(m=>{ const s=m.session||{}, act=acts.find(x=>x.date===s.date && (/RUN/i.test(String(x.type||"")))===(s.type==="run"));
       return adCard(m,{label: act ? act.name : (s.type==="run"?"Run":"Session")}); }).join("")||`<div class="empty">Feedback after your workouts lands here.</div>`}</div>
-      <a class="btn sm" href="${AD_TG}" target="_blank" rel="noopener" style="margin-top:8px">Reply in Telegram</a>`);
+      ${wk.length&&wk[0].src!=="claude"?`<a class="btn sm" href="${AD_TG}" target="_blank" rel="noopener" style="margin-top:8px">Reply in Telegram</a>`:`<div class="tiny muted" style="margin-top:8px">Claude writes a note a few hours after each Garmin session.</div>`}`);
   return a + b;
 }
 function healthPage(mode){
@@ -3326,7 +3350,7 @@ function countUpText(root){
   });
 }
 // A little burst when you tick something off
-const POP = new Set(["todoToggle","evToggle","habTog","stepTog","salahTog","ishTog","jmTog","fastSet","mood","energy","water","qadaAdd","wheelGoal"]);
+const POP = new Set(["hzRev","hzDone","todoToggle","evToggle","habTog","stepTog","salahTog","ishTog","jmTog","fastSet","mood","energy","water","qadaAdd","wheelGoal"]);
 function popAfter(el){
   if(!POP.has(el.dataset.a)) return;
   const inEss=!!el.closest("#ess"), keys=["a","id","d","k","n","g","i"].filter(k=>el.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(el.dataset[k])}"]`).join("");
@@ -4366,9 +4390,10 @@ function rangeStats(from, to){
   const J=(S.journal||[]).filter(e=>e.d>=from && e.d<=to), moods=days.map(d=>dd(d).mood).filter(Boolean);
   const xp=days.map(d=>({d, xp:dayXP(d,c).xp})), best=xp.reduce((a,x)=>x.xp>a.xp?x:a,{d:null,xp:0});
   const D=balDays(), at=badgeAt(), B=GAME?GAME.badges.filter(b=>b.on && at[b.id] && at[b.id]>=from && at[b.id]<=to):[];
-  const miss={}; ["f","d","a","m","i"].forEach(k=>{ miss[k]=days.filter(d=>d<=today() && !((dd(d).salah||{})[k])).length; });
+  const first=Object.keys(S.daily||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort()[0]||today(), tdays=days.filter(d=>d>=first && d<=today());
+  const miss={}; ["f","d","a","m","i"].forEach(k=>{ miss[k]=tdays.filter(d=>!((dd(d).salah||{})[k])).length; });
   const w=g.map((x,i)=>x.ah&&x.ah.weightKg?{d:days[i],v:x.ah.weightKg}:x.scale&&x.scale.weightKg?{d:days[i],v:x.scale.weightKg}:null).filter(Boolean);
-  return {days:days.length, from, to,
+  return {days:days.length, tracked:tdays.length, from, to,
     prayers:sumN(days.map(sal)), all5:days.filter(d=>sal(d)===5).length, fajr:days.filter(d=>(dd(d).salah||{}).f).length, miss,
     qada:sumN(days.map(d=>dd(d).qada?Object.values(dd(d).qada).reduce((a,b)=>a+(+b||0),0):0)), qp:sumN(days.map(d=>+dd(d).qp||0)), pages:sumN(days.map(d=>+dd(d).pages||0)),
     ishraq:days.filter(d=>dd(d).ishraq).length, jumuah:days.filter(d=>dd(d).jumuah).length, fasts:days.filter(d=>dd(d).fast===1).length,
@@ -4377,7 +4402,7 @@ function rangeStats(from, to){
     scoreAvg:ss.length?avgN(ss.map(x=>x.sleepScore)):null, bestSleep:ss.length?Math.max(...ss.map(x=>x.sleepScore)):null,
     journal:J.length, words:sumN(J.map(e=>jWords(e.text))), mood:moods.length?avgN(moods):null,
     xp:sumN(xp.map(x=>x.xp)), best, xpDays:xp, spent:sumN(days.map(d=>(D[d]||{}).out||0)), badges:B, todos:sumN(days.map(d=>c.todo[d]||0)),
-    weight: w.length>1 ? [w[0], w[w.length-1]] : null};
+    weight: w.length>1 ? [w[0], w[w.length-1]] : null, hifzRev:sumN(days.map(d=>+dd(d).hifzRev||0)), hifzNew:sumN(days.map(d=>+dd(d).hifzNew||0))};
 }
 
 /* ---------- Week in review (Today): this week vs the same days last week */
@@ -4388,13 +4413,14 @@ function reviewCard(){
   const pm=ymd(addDays(fromYmd(mon),-7)), a=rangeStats(mon,end), b=rangeStats(pm, ymd(addDays(fromYmd(pm),n)));
   const dlt=(x,y,inv,fmt)=>{ if(x==null||y==null||(!x&&!y)) return ""; const d=x-y; if(Math.abs(d)<1e-9) return `<span class="dlt">same</span>`;
     const good=inv?d<0:d>0; return `<span class="dlt ${good?"up":"dn"}">${d>0?"\u25b2":"\u25bc"} ${fmt?fmt(Math.abs(d)):fmt0(Math.abs(d))}</span>`; };
-  const T=(lbl,v,sub,d)=>`<div class="rvt"><span class="tiny muted">${lbl}</span><b>${v}</b><span class="tiny">${d||""} <span class="muted">${sub||""}</span></span></div>`;
+  const T=(lbl,v,sub,d)=>`<div class="rvt"><span class="tiny muted">${lbl}</span><b class="${String(v).replace(/<[^>]+>/g,"").length>7?"lg":""}">${v}</b><span class="tiny">${d||""} <span class="muted">${sub||""}</span></span></div>`;
   const mk=Object.entries(a.miss).sort((p,q)=>q[1]-p[1])[0], PN={f:"Subuh",d:"Zohor",a:"Asar",m:"Maghrib",i:"Isyak"};
   const hi=[];
   if(a.best.xp) hi.push(`\u2b50 Best day: <b>${fmtDate(a.best.d,{weekday:"long"})}</b>, ${fmt0(a.best.xp)} XP`);
   if(a.all5) hi.push(`\ud83d\udd4c All five prayers on <b>${a.all5} of ${n+1}</b> days`);
   if(mk && mk[1]) hi.push(`\ud83c\udfaf Most missed: <b>${PN[mk[0]]}</b> (${mk[1]} time${mk[1]===1?"":"s"}). Worth a focus next week.`);
   a.badges.slice(0,3).forEach(x=>hi.push(`${x.icon} New badge: <b>${esc(x.name)}</b>`));
+  if(a.hifzRev) hi.push(`\ud83e\udde0 ${a.hifzRev} hifz revision${a.hifzRev===1?"":"s"}${a.hifzNew?` \u00b7 ${a.hifzNew} new surah${a.hifzNew===1?"":"s"} memorised`:""}`);
   if(GAME){ const lit=GAME.streaks.filter(s=>s.n>=3); if(lit.length && !revWk) hi.push(`\ud83d\udd25 ${lit.map(s=>`${esc(s.short||s.label)} ${s.n}${s.week?"wk":"d"}`).join(" \u00b7 ")}`); }
   const sunday = fromYmd(t).getDay()===0 || fromYmd(t).getDay()===1;
   return `<div class="row between" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><span class="small"><b>${fmtDate(mon,{day:"numeric",month:"short"})} \u2013 ${fmtDate(end,{day:"numeric",month:"short"})}</b> <span class="muted">vs ${revWk?"the week before":`the same ${n+1} day${n?"s":""} last week`}</span></span>
@@ -4410,7 +4436,7 @@ function reviewCard(){
       ${T("Journal",a.journal,`${fmt0(a.words)} words`,dlt(a.journal,b.journal))}
       ${T("XP",fmt0(a.xp),"",dlt(a.xp,b.xp))}</div>
     ${hi.length?`<div class="rvhi">${hi.map(h=>`<div>${h}</div>`).join("")}</div>`:""}
-    ${sunday||revWk?`<button class="btn sm" data-a="revReflect" style="margin-top:10px">\u270d\ufe0f Write this week's reflection</button>`:""}`;
+    <div class="row" style="gap:8px;flex-wrap:wrap">${sunday||revWk?`<button class="btn sm" data-a="revReflect" style="margin-top:10px">\u270d\ufe0f Write this week's reflection</button>`:""}${fromYmd(t).getDate()<=3?`<button class="btn sm" data-a="monOpen" style="margin-top:10px">\ud83d\udcc5 ${fmtDate(monFirst(-1),{month:"long"})} in review</button>`:""}</div>`;
 }
 const wrapOpen = () => { const m=fromYmd(today()).getMonth(), d=fromYmd(today()).getDate(); return (m===11 && d>=15) || (m===0 && d<=15); };
 const wrapYear = () => { const x=fromYmd(today()); return x.getMonth()===0 ? x.getFullYear()-1 : x.getFullYear(); };
@@ -4496,8 +4522,178 @@ function yearPanel(){
     <button class="btn sm" data-a="wrapOpen" data-y="${y}" style="margin-top:10px">\ud83c\udf81 Open ${y} in review</button>`);
 }
 
+/* ---------- Week ahead (Today): the next 7 days, or next Monday to Sunday at the weekend */
+let aheadMode = null;   // null = automatic (weekend: next week; otherwise the next 7 days)
+function aheadRange(){
+  const t=today(), wdn=fromYmd(t).getDay(), mode=aheadMode || (wdn===0||wdn===6 ? "week" : "7");
+  const from = mode==="week" ? ymd(addDays(fromYmd(monOf(t)),7)) : ymd(addDays(fromYmd(t),1));
+  return {mode, from, to: ymd(addDays(fromYmd(from),6))};
+}
+function aheadDay(d){
+  const ev=calFor(d).filter(e=>amountIn(e.title)==null).map(e=>({t:e.title, time:e.time, col:calColor(e.cal)}));
+  (S.events||[]).filter(e=>e.date===d && !e.done).forEach(e=>ev.push({t:e.text, time:e.time||null, col:"var(--accent)"}));
+  ev.sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const runs=coachOn(d).filter(w=>w.status!=="skipped").map(w=>w.status==="tbd"?"Coach run":w.title);
+  const gym=rwOn(d).filter(o=>!o.plan.rest).map(o=>o.title);
+  const bills=billsBetween(d, ymd(addDays(fromYmd(d),1))).filter(b=>!billPaid(b));
+  const hj=hjUpcoming(12).filter(x=>x.d===d), wd=whiteDays(), white=wd && dayGap(wd.from,d)>=0 && dayGap(wd.from,d)<=2;
+  const h=hijri(d);
+  return {d, ev, runs, gym, bills, hj, white, fri:fromYmd(d).getDay()===5, h, n:ev.length+runs.length+gym.length+bills.length};
+}
+function aheadCard(){
+  const r=aheadRange(), days=[]; for(let d=r.from; d<=r.to; d=ymd(addDays(fromYmd(d),1))) days.push(aheadDay(d));
+  const sum=k=>days.reduce((a,x)=>a+x[k].length,0), due=days.reduce((a,x)=>a+x.bills.reduce((s,b)=>s+b.amt,0),0);
+  const busy=days.reduce((a,x)=>x.n>a.n?x:a, {n:0});
+  const chip=(ic,n,l)=>n?`<span class="ahc">${ic} <b>${n}</b> ${l}</span>`:"";
+  const chips=[chip("\ud83c\udfc3",sum("runs"),sum("runs")===1?"run":"runs"), chip("\ud83c\udfcb",sum("gym"),"gym"), chip("\ud83d\udcc5",sum("ev"),sum("ev")===1?"event":"events"),
+    due?`<span class="ahc">\ud83d\udcb8 <b>${money(due)}</b> due</span>`:"", chip("\ud83c\udf19",days.filter(x=>x.hj.length).length,"Islamic date"+(days.filter(x=>x.hj.length).length===1?"":"s"))].filter(Boolean).join("");
+  const row=x=>{ const bits=[];
+    x.runs.forEach(t=>bits.push(`<span class="ahi a-run">\ud83c\udfc3 ${esc(t)}</span>`));
+    x.gym.forEach(t=>bits.push(`<span class="ahi a-gym">\ud83c\udfcb ${esc(t)}</span>`));
+    x.ev.slice(0,3).forEach(e=>bits.push(`<span class="ahi"><i style="background:${e.col}"></i>${e.time?`${fmtTime(e.time)} `:""}${esc(e.t)}</span>`));
+    if(x.ev.length>3) bits.push(`<span class="ahi muted">+${x.ev.length-3} more</span>`);
+    x.bills.forEach(b=>bits.push(`<span class="ahi a-bill">\ud83d\udcb8 ${esc(b.name)} ${money(b.amt)}</span>`));
+    x.hj.forEach(e=>bits.push(`<span class="ahi a-hj">${e.ic} ${esc(e.name)}</span>`));
+    if(x.white && x.h && x.h.day>=13 && x.h.day<=15) bits.push(`<span class="ahi a-hj">\ud83c\udf15 White day ${x.h.day}</span>`);
+    if(x.fri) bits.push(`<span class="ahi a-hj">\ud83d\udd4c Jumu'ah \u00b7 Al-Kahf</span>`);
+    return `<div class="ahrow ${busy.n>=3&&x.d===busy.d?"busy":""}"><div class="ahd"><b>${fmtDate(x.d,{weekday:"short"})}</b><span>${fromYmd(x.d).getDate()}</span></div>
+      <div class="ahl">${bits.join("")||`<span class="ahi muted">Free day</span>`}</div></div>`; };
+  const tips=[];
+  if(busy.n>=3) tips.push(`\ud83d\udccc Busiest: <b>${fmtDate(busy.d,{weekday:"long"})}</b> (${busy.n} things). Plan an early night before it.`);
+  const free=days.filter(x=>!x.n).map(x=>fmtDate(x.d,{weekday:"short"}));
+  if(free.length && free.length<7) tips.push(`\ud83c\udf3f Free: ${free.join(", ")}`);
+  const q=S.quran||{page:0}, goal=S.settings.quranGoal||4; tips.push(`\ud83d\udcd6 At ${goal} pages a day you'd reach page ${Math.min(QPAGES,(q.page||0)+goal*7)} by ${fmtDate(r.to,{weekday:"long"})}.`);
+  return `<div class="row between" style="margin-bottom:8px;gap:8px;flex-wrap:wrap"><span class="small"><b>${fmtDate(r.from,{day:"numeric",month:"short"})} \u2013 ${fmtDate(r.to,{day:"numeric",month:"short"})}</b></span>
+      <span class="seg sm"><button class="${r.mode==="7"?"on":""}" data-a="aheadMode" data-m="7">Next 7 days</button><button class="${r.mode==="week"?"on":""}" data-a="aheadMode" data-m="week">Next week</button></span></div>
+    ${chips?`<div class="ahchips">${chips}</div>`:""}
+    <div class="ahlist">${days.map(row).join("")}</div>
+    ${tips.length?`<div class="rvhi">${tips.map(x=>`<div>${x}</div>`).join("")}</div>`:""}`;
+}
+
+/* ---------- Month in review (Journal & Life): a month against the one before */
+let monRevOff = 0;   // 0 = this month, -1 = last month ...
+const monFirst = off => { const x=fromYmd(today()); return ymd(new Date(x.getFullYear(), x.getMonth()+off, 1)); };
+const monLast = first => { const x=fromYmd(first); return ymd(new Date(x.getFullYear(), x.getMonth()+1, 0)); };
+function monthPanel(){
+  const t=today(), from=monFirst(monRevOff), full=monLast(from), to=full<t?full:t, n=dayGap(from,to);
+  const pf=monFirst(monRevOff-1), pl=monLast(pf), pto=monRevOff===0 ? (ymd(addDays(fromYmd(pf),n))<pl?ymd(addDays(fromYmd(pf),n)):pl) : pl;
+  const a=rangeStats(from,to), b=rangeStats(pf,pto), cur=monRevOff===0;
+  const first=Object.keys(S.daily||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort()[0]||t, canBack=from.slice(0,7)>first.slice(0,7);
+  const dlt=(x,y,inv,fmt)=>{ if(x==null||y==null||(!x&&!y)||!b.tracked) return ""; const d=x-y; if(Math.abs(d)<1e-9) return `<span class="dlt">same</span>`;
+    const good=inv?d<0:d>0; return `<span class="dlt ${good?"up":"dn"}">${d>0?"\u25b2":"\u25bc"} ${fmt?fmt(Math.abs(d)):fmt0(Math.abs(d))}</span>`; };
+  const T=(lbl,v,sub,d)=>`<div class="rvt"><span class="tiny muted">${lbl}</span><b class="${String(v).replace(/<[^>]+>/g,"").length>7?"lg":""}">${v}</b><span class="tiny">${d||""} <span class="muted">${sub||""}</span></span></div>`;
+  const mname=d=>fmtDate(d,{month:"long"});
+  const xs=a.xpDays, mx=Math.max(1,...xs.map(x=>x.xp)), sal=d=>{ const x=(S.daily[d]||{}).salah||{}; return ["f","d","a","m","i"].filter(k=>x[k]).length; };
+  const allDays=[]; for(let d=from; d<=full; d=ymd(addDays(fromYmd(d),1))) allDays.push(d);
+  const bars=allDays.map(d=>{ const x=xs.find(z=>z.d===d), v=x?x.xp:0, fut=d>t;
+    return `<div class="mb ${fut?"fut":""} ${d===a.best.d?"best":""}" data-tip="${esc(`<b>${fmtDate(d,{weekday:"short",day:"numeric",month:"short"})}</b><div>${fut?"still to come":`${fmt0(v)} XP \u00b7 ${sal(d)}/5 prayers`}</div>`)}"><i style="height:${fut?0:Math.max(2,v/mx*100)}%"></i><s style="opacity:${fut?0:.15+sal(d)/5*.85}"></s></div>`; }).join("");
+  const wk={}; xs.forEach(x=>{ const k=monOf(x.d); wk[k]=(wk[k]||0)+x.xp; }); const bw=Object.entries(wk).sort((p,q)=>q[1]-p[1])[0];
+  const mk=Object.entries(a.miss).sort((p,q)=>q[1]-p[1])[0], PN={f:"Subuh",d:"Zohor",a:"Asar",m:"Maghrib",i:"Isyak"}, hi=[];
+  if(a.best.xp) hi.push(`\u2b50 Best day: <b>${fmtDate(a.best.d,{weekday:"long",day:"numeric"})}</b>, ${fmt0(a.best.xp)} XP`);
+  if(bw && bw[1] && Object.keys(wk).length>1) hi.push(`\ud83d\udcc6 Strongest week: from <b>${fmtDate(bw[0],{day:"numeric",month:"short"})}</b>, ${fmt0(bw[1])} XP`);
+  if(a.all5) hi.push(`\ud83d\udd4c All five prayers on <b>${a.all5} of ${a.tracked}</b> tracked days`);
+  if(mk && mk[1]) hi.push(`\ud83c\udfaf Most missed: <b>${PN[mk[0]]}</b> (${mk[1]} time${mk[1]===1?"":"s"})`);
+  if(a.longRun) hi.push(`\ud83c\udfc3 Longest run: <b>${fmt1(a.longRun)} km</b>`);
+  if(a.hifzNew) hi.push(`\ud83e\udde0 Memorised <b>${a.hifzNew}</b> new surah${a.hifzNew===1?"":"s"}`);
+  if(a.weight) hi.push(`\u2696\ufe0f Weight ${fmt1(a.weight[0].v)} \u2192 <b>${fmt1(a.weight[1].v)} kg</b>`);
+  a.badges.slice(0,3).forEach(x=>hi.push(`${x.icon} New badge: <b>${esc(x.name)}</b>`));
+  const nav=`<span class="row" style="gap:4px"><button class="btn sm ghost" data-a="monRev" data-d="-1" ${canBack?"":"disabled"} title="Month before">\u2039</button><button class="btn sm ghost" data-a="monRev" data-d="1" ${cur?"disabled":""} title="Next month">\u203a</button></span>`;
+  return `<section class="card s8" id="monthrev"><div class="ph"><h2>${fmtDate(from,{month:"long",year:"numeric"})} in review</h2><div class="r">${nav}</div></div>
+    <div class="small muted" style="margin-bottom:10px">${cur?`${n+1} day${n?"s":""} so far`:"The whole month"} vs ${!b.tracked?`${mname(pf)} (before tracking started, so no comparison)`:cur?`the first ${dayGap(pf,pto)+1} days of ${mname(pf)}`:mname(pf)}</div>
+    <div class="rvgrid">
+      ${T("Prayers",`${a.prayers}<small>/${Math.max(1,a.tracked)*5}</small>`,`${Math.round(a.prayers/(Math.max(1,a.tracked)*5)*100)}%${a.tracked<n+1?` of ${a.tracked} tracked days`:""}`,dlt(a.prayers,b.prayers))}
+      ${T("Quran pages",a.qp,a.qp?`\u2248 ${fmt1(a.qp/20)} juz`:"",dlt(a.qp,b.qp))}
+      ${T("Pages read",a.pages,"",dlt(a.pages,b.pages))}
+      ${T("Workouts",a.workouts+a.runs,`${a.runs} run${a.runs===1?"":"s"}${a.runKm?` \u00b7 ${fmt1(a.runKm)} km`:""}`,dlt(a.workouts+a.runs,b.workouts+b.runs))}
+      ${T("Sleep",a.sleepAvg?hm(a.sleepAvg):"\u2013",a.scoreAvg?`score ${Math.round(a.scoreAvg)}`:"",dlt(a.sleepAvg&&a.sleepAvg/60,b.sleepAvg&&b.sleepAvg/60,false,v=>hm(v*60)))}
+      ${T("Steps a day",a.stepsAvg?fmt0(a.stepsAvg):"\u2013","",dlt(a.stepsAvg,b.stepsAvg))}
+      ${T("Mood",a.mood?fmt1(a.mood)+"<small>/5</small>":"\u2013","",dlt(a.mood,b.mood,false,v=>fmt1(v)))}
+      ${T("Spent",a.spent?money(a.spent):"\u2013","from balance updates",b.spent?dlt(a.spent,b.spent,true,v=>money(v)):"")}
+      ${T("Journal",a.journal,`${fmt0(a.words)} words`,dlt(a.journal,b.journal))}
+      ${T("XP",fmt0(a.xp),"",dlt(a.xp,b.xp))}</div>
+    <div class="mbars">${bars}</div><div class="tiny muted" style="margin-top:4px">Bars = XP each day; the strip under them is brighter the more prayers you ticked.</div>
+    ${hi.length?`<div class="rvhi">${hi.map(h=>`<div>${h}</div>`).join("")}</div>`:""}
+    ${!cur?`<button class="btn sm" data-a="monReflect" data-m="${from}" style="margin-top:10px">\u270d\ufe0f Write about ${mname(from)}</button>`:""}</section>`;
+}
+
+/* ---------- Mood connections (Journal & Life): mood or energy on days with something vs days without */
+let moodK = "mood";
+function moodPanel(){
+  const c=gameCtx(), t=today(), cut=ymd(addDays(fromYmd(t),-120));
+  const days=Object.keys(S.daily||{}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d) && d>=cut && d<=t && S.daily[d][moodK]).sort();
+  const dd=d=>S.daily[d]||{}, sal=d=>{ const x=dd(d).salah||{}; return ["f","d","a","m","i"].filter(k=>x[k]).length; };
+  const runs=d=>(c.act[d]||[]).filter(a=>/RUN/i.test(a.type||"")).length;
+  const F=[["\ud83d\udd4c","All five prayers",d=>sal(d)===5,"pray all five"], ["\ud83c\udf05","Prayed Subuh",d=>!!(dd(d).salah||{}).f,"pray Subuh"], ["\ud83d\ude34","Slept 7 h or more the night before",d=>gd(d).sleepSec?gd(d).sleepSec>=7*3600:null,"slept 7 hours or more the night before"],
+    ["\ud83c\udf19","Sleep score 70+",d=>gd(d).sleepScore?gd(d).sleepScore>=70:null,"had a sleep score of 70+"], ["\ud83c\udfcb","Trained (gym or a run)",d=>!!((c.rw[d]||0)+runs(d)),"train"], ["\ud83d\udc5f","8,000+ steps",d=>gd(d).steps!=null?gd(d).steps>=8000:null,"walk 8,000+ steps"],
+    ["\ud83d\udcd6","Read Quran",d=>!!dd(d).qp,"read Quran"], ["\ud83d\udcda","Read a book",d=>!!dd(d).pages,"read a book"], ["\u270d\ufe0f","Wrote in the journal",d=>!!c.jour[d],"write in the journal"], ["\u2600\ufe0f","Prayed Ishraq",d=>!!dd(d).ishraq,"pray Ishraq"]];
+  const rows=[], wait=[];
+  F.forEach(([ic,l,f,ph])=>{ const w=[], o=[]; days.forEach(d=>{ const v=f(d); if(v===true) w.push(dd(d)[moodK]); else if(v===false) o.push(dd(d)[moodK]); });
+    if(w.length>=3 && o.length>=3) rows.push({ic,l,ph,a:avgN(w),b:avgN(o),nw:w.length,no:o.length,diff:avgN(w)-avgN(o)}); else wait.push(`${ic} ${l}`); });
+  rows.sort((p,q)=>Math.abs(q.diff)-Math.abs(p.diff));
+  const word=moodK==="mood"?"mood":"energy", faces=["\ud83d\ude23","\ud83d\ude41","\ud83d\ude10","\ud83d\ude42","\ud83d\ude04"], show=v=>moodK==="mood"?`${faces[clamp(Math.round(v),1,5)-1]} ${fmt1(v)}`:`\u26a1${fmt1(v)}`;
+  const top=rows.filter(r=>r.diff>=0.3)[0], low=rows.filter(r=>r.diff<=-0.3)[0];
+  const body = days.length<6 ? `<div class="empty">Log your ${word} in the check-in on more days (${days.length} so far). Once there are a week or two, this shows what your better days have in common.</div>`
+    : `${top?`<div class="mchero">Your ${word} tends to be higher on days when you <b>${esc(top.ph)}</b>: ${fmt1(top.a)} vs ${fmt1(top.b)}.</div>`:""}
+      <div class="mclist">${rows.map(r=>{ const w=clamp(Math.abs(r.diff)/2*50,2,50);
+        return `<div class="mcrow"><span class="mcl">${r.ic} ${esc(r.l)}</span><span class="mcbar"><i class="${r.diff>=0?"up":"dn"}" style="width:${w}%;${r.diff>=0?"left:50%":`right:50%`}"></i></span>
+          <span class="mcv"><b>${show(r.a)}</b> <span class="muted">vs ${fmt1(r.b)}</span></span><span class="tiny muted mcn">${r.nw} / ${r.no} days</span></div>`; }).join("")||`<div class="empty">No clear pattern yet.</div>`}</div>
+      ${low?`<div class="small" style="margin-top:8px">Lower on days when you <b>${esc(low.ph)}</b> (${fmt1(low.a)} vs ${fmt1(low.b)}). Worth noticing, not judging.</div>`:""}
+      ${wait.length?`<div class="tiny muted" style="margin-top:8px">Needs more days (at least 3 with and 3 without): ${wait.join(" \u00b7 ")}</div>`:""}`;
+  return panel("s4 moodc","Mood connections", `<div class="small muted" style="margin-bottom:8px">${days.length} day${days.length===1?"":"s"} with a ${word} check-in${days[0]?` since ${fmtDate(days[0],{day:"numeric",month:"short"})}`:""}. Left side = days with it, compared with days without.</div>${body}
+    <div class="tiny muted" style="margin-top:10px">This shows what tends to go together, not what causes what.</div>`,
+    `<span class="seg sm"><button class="${moodK==="mood"?"on":""}" data-a="moodK" data-k="mood">Mood</button><button class="${moodK==="energy"?"on":""}" data-a="moodK" data-k="energy">Energy</button></span>`);
+}
+
+/* ---------- Hifz (Faith): surahs memorised, being learned, and a spaced revision schedule */
+const HZ_INT = [1,2,4,7,14,30,60];   // days until the next revision, growing each time a revision is solid
+const hz = () => S.hifz || (S.hifz = {s:{}});
+const hzNext = x => ymd(addDays(fromYmd(x.last||x.since||today()), HZ_INT[clamp(x.lvl||0,0,HZ_INT.length-1)]));
+function hzDue(){ const t=today(), s=hz().s; return Object.keys(s).filter(i=>s[i].st==="m" && hzNext(s[i])<=t).map(Number).sort((a,b)=>hzNext(s[a]).localeCompare(hzNext(s[b])) || b-a); }
+function hifzPanel(){
+  const t=today(), s=hz().s, ids=Object.keys(s).map(Number), mem=ids.filter(i=>s[i].st==="m"), lrn=ids.filter(i=>s[i].st==="l");
+  const ay=sumN(mem.map(i=>SURAHS[i][1])), amma=mem.filter(i=>i>=77).length, due=hzDue(), dd=S.daily[t]||{};
+  const ago=d=>{ const n=dayGap(d,t); return n===0?"today":n===1?"yesterday":`${n} days ago`; };
+  const next=mem.filter(i=>!due.includes(i)).sort((a,b)=>hzNext(s[a]).localeCompare(hzNext(s[b])))[0];
+  const dueRows = due.length ? due.slice(0,8).map(i=>`<div class="hzrow"><span class="hzn"><b>${esc(SURAHS[i][0])}</b><span class="tiny muted">${SURAHS[i][1]} ayahs \u00b7 last revised ${ago(s[i].last||s[i].since)}</span></span>
+        <span class="row" style="gap:4px;flex:none"><button class="btn sm pri" data-a="hzRev" data-i="${i}" data-q="1" title="Solid: wait longer before the next revision">\u2713 Solid</button><button class="btn sm ghost" data-a="hzRev" data-i="${i}" data-q="0" title="Shaky: revise it again tomorrow">Shaky</button></span></div>`).join("")
+      + (due.length>8?`<div class="tiny muted">+${due.length-8} more after these</div>`:"")
+    : `<div class="small">${mem.length?`\u2713 Revision done for today.${next!=null?` Next: <b>${esc(SURAHS[next][0])}</b> ${inDays(hzNext(s[next]))}.`:""}`:"Tap a square below to mark a surah you already know or are learning."}</div>`;
+  const lrnRows = lrn.map(i=>`<div class="hzrow"><span class="hzn"><b>${esc(SURAHS[i][0])}</b><span class="tiny muted">learning since ${fmtDate(s[i].since,{day:"numeric",month:"short"})} \u00b7 ${SURAHS[i][1]} ayahs</span></span>
+      <button class="btn sm" data-a="hzDone" data-i="${i}">Memorised \u2713</button></div>`).join("");
+  const grid = SURAHS.map((x,i)=>{ const st=s[i]?s[i].st:"", d=st==="m"&&due.includes(i);
+    return `<button class="hzc ${st} ${d?"due":""}" data-a="hzCyc" data-i="${i}" data-tip="${esc(`<b>${i+1}. ${x[0]}</b><div>${x[1]} ayahs \u00b7 ${st==="m"?`memorised \u00b7 next revision ${fmtDate(hzNext(s[i]),{day:"numeric",month:"short"})}`:st==="l"?"learning":"not started"}</div><div>Tap to change</div>`)}" aria-label="${esc(x[0])}">${i+1}</button>`; }).join("");
+  const opts = SURAHS.map((x,i)=>s[i]?"":`<option value="${i}">${i+1}. ${esc(x[0])}</option>`).join("");
+  return panel("s6","Hifz \u00b7 memorisation", `<div class="kpis k3">${kpi("Surahs memorised",`${mem.length}<small>/114</small>`,`${fmt0(ay)} ayahs`)}${kpi("Juz 'Amma",`${amma}<small>/37</small>`,"surahs 78 to 114")}${kpi("Revised today",String(dd.hifzRev||0),due.length?`${due.length} still due`:"all done")}</div>
+    <h3 class="hzh">Revise today</h3>${dueRows}
+    ${lrn.length?`<h3 class="hzh">Learning now</h3>${lrnRows}`:""}
+    <h3 class="hzh">All 114 surahs</h3><div class="hzgrid">${grid}</div>
+    <div class="tiny muted" style="margin-top:6px"><span class="hzk m"></span> memorised <span class="hzk l"></span> learning <span class="hzk due"></span> due for revision \u00b7 tap a square to switch between not started, learning and memorised</div>
+    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><select id="hzSel" style="flex:1;min-width:160px">${opts}</select><button class="btn sm" data-a="hzAdd" data-st="l">Start learning</button><button class="btn sm ghost" data-a="hzAdd" data-st="m">Already know it</button></div>
+    <div class="tiny muted" style="margin-top:8px">Revision spacing: 1, 2, 4, 7, 14, 30 then 60 days. "Shaky" starts it again from tomorrow.</div>`);
+}
+
+const FEAT2_ACT = {
+  aheadMode(el){ aheadMode=el.dataset.m; render(); },
+  monRev(el){ monRevOff=Math.min(0, monRevOff+(+el.dataset.d)); render(); },
+  monOpen(){ monRevOff=-1; setView("journal"); setTimeout(()=>{ const x=document.getElementById("monthrev"); if(x) x.scrollIntoView({behavior:"smooth",block:"start"}); }, 250); },
+  monReflect(el){ jPick={t:`Looking back at ${fmtDate(el.dataset.m,{month:"long"})}: what went well, what was hard, and what do you want next month to feel like?`}; setView("journal"); },
+  moodK(el){ moodK=el.dataset.k; render(); },
+  hzRev(el){ const i=+el.dataset.i, x=hz().s[i]; if(!x) return; const dd=dayOf(today());
+    x.lvl = +el.dataset.q ? Math.min(HZ_INT.length-1,(x.lvl||0)+1) : 0; x.last=today(); x.n=(x.n||0)+1; dd.hifzRev=(dd.hifzRev||0)+1; commit(); },
+  hzDone(el){ const i=+el.dataset.i, x=hz().s[i]; if(!x) return; Object.assign(x,{st:"m", since:today(), last:today(), lvl:0}); const dd=dayOf(today()); dd.hifzNew=(dd.hifzNew||0)+1;
+    gToast("\ud83e\udde0",`${SURAHS[i][0]} memorised`,"Alhamdulillah. First revision tomorrow."); commit(); },
+  hzCyc(el){ const i=+el.dataset.i, s=hz().s, x=s[i];
+    if(!x) s[i]={st:"l", since:today()};
+    else if(x.st==="l") Object.assign(x,{st:"m", since:x.since||today(), last:today(), lvl:2});   // already known: first revision in 4 days
+    else { if(!confirm(`Remove ${SURAHS[i][0]} from your hifz list?`)) return; delete s[i]; }
+    commit(); },
+  hzAdd(el){ const sel=document.getElementById("hzSel"), i=sel?+sel.value:NaN; if(isNaN(i)) return; const s=hz().s;
+    s[i] = el.dataset.st==="m" ? {st:"m", since:today(), last:today(), lvl:2} : {st:"l", since:today()}; commit(); },
+};
+card("ahead","s4","Week ahead", aheadCard);
+
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["brief","game","review","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","workout","trends","salah","quran","read","year"];
+const DEFAULT_ORDER = ["brief","game","review","ahead","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","workout","trends","salah","quran","read","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
@@ -4517,7 +4713,7 @@ const SEC_ICONS = {
   life:'<path d="M3 20l6-11 4 6 3-4 5 9z"/><circle cx="17" cy="5" r="2"/>',
 };
 const SECTIONS = [
-  {id:"today", label:"Today", sub:"Your day at a glance", cards:["brief","game","review","today","dump","journal","check","list","week","habits","finance","salah"]},
+  {id:"today", label:"Today", sub:"Your day at a glance", cards:["brief","game","review","ahead","today","dump","journal","check","list","week","habits","finance","salah"]},
   {id:"faith", label:"Faith", sub:"Prayer, Quran and daily reminders", cards:["salah","quran","salahTr"], page:()=>faithPage(), cardsFirst:true},
   {id:"health", label:"Health", sub:"Body, sleep, recovery and food", cards:["garmin","body","food","trends"], page:()=>healthPage("health")},
   {id:"training", label:"Training", sub:"Gym program, runs and Garmin Coach", cards:["workout"], page:()=>trainingPage(), cardsFirst:true},
@@ -4696,7 +4892,7 @@ function faithPage(){
   const qd=S.qada||{}, qmax=Math.max(1,...SALAH_K.map(([k])=>+qd[k]||0));
   const qadaP=panel("s6","Missed prayers made up", `<div class="qbars">${SALAH_K.map(([k,l])=>`<div class="qb"><span>${l}</span><i><b style="width:${((+qd[k]||0)/qmax*100).toFixed(0)}%"></b></i><b>${+qd[k]||0}</b></div>`).join("")}</div>
     <div class="tiny muted" style="margin-top:8px">Add one each time you make up a prayer on the Salah card.</div>`);
-  return {head, body: ramPanel() + ptPanel() + hjPanel() + jumuahPanel() + pgP + qP + qadaP};
+  return {head, body: ramPanel() + ptPanel() + hjPanel() + jumuahPanel() + pgP + qP + qadaP + hifzPanel()};
 }
 
 /* ---------- Training */
@@ -5275,7 +5471,7 @@ const CHANGE = {
   radius(el){ S.settings.radius=+el.value; commit(); },
 };
 document.addEventListener("click", ev=>{ const el=ev.target.closest("[data-a]"); if(el && A[el.dataset.a] && !el.disabled){ A[el.dataset.a](el,ev); popAfter(el); celebrate(el); } });
-Object.assign(A, FEAT_ACT); Object.assign(CHANGE, FEAT_CHANGE);
+Object.assign(A, FEAT_ACT, FEAT2_ACT); Object.assign(CHANGE, FEAT_CHANGE);
 document.addEventListener("change", ev=>{ const el=ev.target; if(el.dataset && CHANGE[el.dataset.c]) CHANGE[el.dataset.c](el); });
 document.addEventListener("input", ev=>{ const el=ev.target;
   if(el.id==="jSearch"){ jQuery=el.value; clearTimeout(el._t); el._t=setTimeout(()=>{ const p=el.selectionStart; render(); const n=document.getElementById("jSearch"); if(n){ n.focus(); n.setSelectionRange(p,p); } }, 200); }
