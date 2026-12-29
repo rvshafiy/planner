@@ -937,6 +937,49 @@ details.cwx.next{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in sr
 .lockb.on{opacity:1;color:var(--accent)}@media (hover:none){.lockb{opacity:.45}}
 .card.locked{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,transparent)}
 .card.locked > .ch,.card.locked > .ph{cursor:default}
+
+/* ---------- Muscle map (reel-style chrome figure, glowing muscles) ---------- */
+.musrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bodystage{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:18px 10px 8px;border-radius:calc(var(--radius) - 4px);overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(160,190,235,.55), transparent 60%),
+    linear-gradient(180deg,#4a5d7e 0%,#7d8fae 38%,#2c3b54 62%,#1a2537 100%)}
+.bodystage::before{content:"";position:absolute;inset:auto 0 30% 0;height:46%;z-index:-1;opacity:.95;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'><defs><linearGradient id='m' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23eef3fb'/><stop offset='.35' stop-color='%23a9b7cc'/><stop offset='1' stop-color='%23314157'/></linearGradient></defs><path d='M0 120 L0 78 L40 52 L70 66 L110 24 L140 46 L170 30 L200 8 L232 40 L262 26 L300 58 L330 40 L370 64 L400 50 L400 120 Z' fill='url(%23m)'/><path d='M0 120 L0 92 L60 74 L120 88 L180 70 L240 86 L300 72 L360 90 L400 80 L400 120 Z' fill='%231d2a3d' opacity='.85'/></svg>") bottom/100% 100% no-repeat}
+.bodystage::after{content:"";position:absolute;inset:70% 0 0 0;z-index:-1;
+  background:linear-gradient(180deg,rgba(120,150,190,.55),rgba(20,30,48,.9)),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px)}
+.bodyfig{display:flex;flex-direction:column;align-items:center;gap:4px}.bodyfig>span{font-size:calc(10px * var(--fs,1));letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.bodysvg{width:100%;max-width:230px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.bodysvg .mu{fill:#1f2531;fill-opacity:.55;stroke:rgba(210,225,255,.16);stroke-width:.5;transition:fill-opacity .6s,stroke .4s}
+.bodysvg .mu.on{fill:var(--hot);fill-opacity:calc(.3 + .7 * var(--v));stroke:rgba(255,210,140,.55)}
+.bodysvg .mu.plan{stroke:#ffb347;stroke-width:1.3;animation:muPulse 1.8s ease-in-out infinite}
+.bodysvg .fib path{opacity:.55}
+.bodysvg .glow{opacity:.9;animation:muGlow 3.2s ease-in-out infinite}
+@keyframes muPulse{0%,100%{stroke-opacity:.25}50%{stroke-opacity:1}}
+@keyframes muGlow{0%,100%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bodysvg .mu.plan,.bodysvg .glow{animation:none}}
+.muex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mux{font-size:calc(12px * var(--fs,1));padding:5px 10px;border-radius:999px;border:1px solid var(--faint);background:rgba(var(--card),.06);color:var(--text);cursor:pointer}
+.mux.on{border-color:#ff9a2e;background:color-mix(in srgb,#ff9a2e 22%,transparent)}.mux.done{opacity:.75}
+.mustop{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px}.must{font-size:calc(12.5px * var(--fs,1))}.must i{display:inline-block;width:9px;height:9px;border-radius:3px;background:linear-gradient(#ffd27a,#e5541c);margin-right:5px;vertical-align:0}
+/* ---------- Garmin explained + new health panels ---------- */
+.gxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.gxc{padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,rgba(var(--card),.09),rgba(var(--card),.03));border:1px solid var(--faint);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.gxc.good{border-color:color-mix(in srgb,var(--good) 40%,var(--faint))}.gxc.watch{border-color:color-mix(in srgb,var(--warn) 55%,var(--faint))}
+.gxh{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}.gxh>div{flex:1;min-width:0;display:flex;flex-direction:column}.gxi{font-size:calc(22px * var(--fs,1));line-height:1}
+.gxv{font-size:calc(13px * var(--fs,1));color:var(--accent);font-weight:650}.gxm{font-size:calc(10.5px * var(--fs,1));padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--warn) 22%,transparent);white-space:nowrap}
+.gxm.g{background:color-mix(in srgb,var(--good) 22%,transparent)}.gxc p{margin:0;font-size:calc(13px * var(--fs,1));line-height:1.45}
+.gxleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:calc(11.5px * var(--fs,1))}.gxleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.minis.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:720px){.minis.two{grid-template-columns:1fr}}
+.fagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fak{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:rgba(var(--card),.06)}
+.fak b{font:calc(46px * var(--fs,1))/1 "Bebas Neue",sans-serif;color:var(--accent)}
+/* ---------- Glass pass: clearer frosted cards with a light top edge, like the reel ---------- */
+html:not(.lightmode) .card{background:linear-gradient(165deg,color-mix(in srgb,var(--cardbg) 70%,transparent),color-mix(in srgb,var(--cardbg) 56%,transparent));
+  backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border-color:rgba(255,255,255,.11);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.02),inset 0 -1px 0 rgba(0,0,0,.25),0 22px 48px rgba(0,0,0,.28)}
+html.lightmode .card{background:linear-gradient(165deg,rgba(255,255,255,.80),rgba(255,255,255,.62));backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px rgba(20,30,60,.12)}
+.btn,.seg{transition:transform .2s cubic-bezier(.3,1.4,.5,1),background .2s,box-shadow .2s}.btn:active{transform:scale(.96)}
+.seg button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -3103,8 +3146,9 @@ function healthPage(mode){
   const cn=connections();
   const conn = panel("s12","How your numbers connect",`<div class="conns">${cn.map(c=>`<div class="conn ${c.weak?"weak":c.good?"pos":"neg"}"><div class="ci">${c.icon}</div><div><b>${esc(c.title)}</b><p>${c.text}</p>${c.n?`<span class="tiny muted">${c.n}</span>`:""}</div></div>`).join("")}</div>
     <div class="tiny muted" style="margin-top:8px">Worked out from all your history, not just this range. These are patterns in your own data, not proof of cause, and they firm up as more days come in.</div>`);
-  if(mode==="training") return {head: trainHead, body: coachPanels() + pmc + week + volP + zones + race + effP};
-  return {head: healthHead, body: rec + bedPanel() + sleepT + bbP + nut + conn};
+  if(mode==="training") return {head: trainHead, body: coachPanels() + pmc + fitAgePanel() + week + volP + zones + race + effP};
+  const GX=gxPanels(days, xs, xl);
+  return {head: healthHead, body: gxExplainPanel() + rec + bedPanel() + sleepT + bbP + GX.bbP2 + GX.stressP + GX.heartP + GX.breathP + nut + conn};
 }
 function tabsRight(){ const lk=lockSet().size;
   const tidy=`<span class="tidyb">${tidyUndo&&tidyUndo.view===VIEW?`<button class="btn sm ghost" data-a="tidyUndo" title="Put the cards back the way they were">\u21b6 Undo</button>`:""}<button class="btn sm ghost" data-a="tidy" title="Re-order this page's cards to close the gaps${lk?`. ${lk} locked card${lk===1?"":"s"} stay put`:""}. Lock a card with the padlock in its title bar.">\ud83e\udde9 Tidy layout${lk?` <span class="tiny muted">\u00b7 ${lk} \ud83d\udd12</span>`:""}</button></span>`;
@@ -4795,8 +4839,209 @@ const FEAT2_ACT = {
 };
 card("ahead","s4","Week ahead", aheadCard);
 
+/* ---------- Muscle map: a front and back figure whose muscles light up with the sets you did (RVSHworkout) and your runs.
+   Exercise names are matched to muscles by keyword: [primary muscles, secondary muscles]. */
+const MUS = {chest:"Chest", shoulders:"Front shoulders", sidedelt:"Side shoulders", reardelt:"Rear shoulders", biceps:"Biceps", triceps:"Triceps",
+  forearms:"Forearms", traps:"Traps", lats:"Back (lats)", lowback:"Lower back", abs:"Abs", obliques:"Obliques", glutes:"Glutes",
+  quads:"Quads", hams:"Hamstrings", adductors:"Inner thighs", calves:"Calves"};
+const MUS_RULES = [
+  [/bench press|chest press|floor press|push ?-?ups?\b|pushup|fly\b|flye?s? (?!.*reverse)|dips|wall press|squat press|isometric push/i, ["chest"], ["triceps","shoulders"]],
+  [/incline cable fly|decline dumbbell fly/i, ["chest"], ["shoulders"]],
+  [/pullovers?/i, ["lats","chest"], ["triceps"]],
+  [/military press|oh press|overhead press|arnold|push press|clean and press|squat press|halos|front raise/i, ["shoulders"], ["triceps","sidedelt"]],
+  [/lateral raise|side raise|upright (cable )?rows?/i, ["sidedelt"], ["traps"]],
+  [/reverse fly|reverse flye|rear delt|face pulls?|pull aparts|external rotation|reverse shrug/i, ["reardelt"], ["traps"]],
+  [/curls?\b(?!.*(hamstring|leg))/i, ["biceps"], ["forearms"]],
+  [/hammer curl|reverse-grip (dumbbell )?curl|finger extension|farmer|suitcase/i, ["forearms"], ["biceps"]],
+  [/tricep|triceps|kickbacks?|pushdown|close-grip/i, ["triceps"], []],
+  [/pull ?downs?|pulldowns?|pull ?-?ups?|chin ?-?ups?/i, ["lats"], ["biceps","reardelt"]],
+  [/rows?\b(?!.*upright)/i, ["lats"], ["reardelt","biceps","traps"]],
+  [/shrugs?|farmer|carry/i, ["traps"], ["forearms"]],
+  [/deadlift|\brdl\b|hip hinge|good morning|pull through/i, ["hams","glutes"], ["lowback","traps","forearms"]],
+  [/superman|bird dog|back extension/i, ["lowback"], ["glutes"]],
+  [/swings?\b/i, ["glutes","hams"], ["lowback","shoulders"]],
+  [/hip thrust|thruster|glute|bridge|abduction/i, ["glutes"], ["hams"]],
+  [/squat|lunge|step ?-?ups?|wall sits?|sissy|leg extension|hack|knee drive|chair pose/i, ["quads","glutes"], ["adductors","calves"]],
+  [/hamstring curl|glute ham|stiff-legged|single leg deadlift|sl deadlift/i, ["hams"], ["glutes"]],
+  [/calf|calves|pogo|hops|skater|bound|jump/i, ["calves"], ["quads","glutes"]],
+  [/copenhagen|lateral squat|curtsy|adductor/i, ["adductors"], ["obliques"]],
+  [/plank|sit ?-?ups?|crunch|leg raises?|tuck|hollow|jackknife|toe taps|l sit|dead ?bug/i, ["abs"], ["obliques"]],
+  [/side plank|rotation|chop|side bend|cross[- ]body|palloff|anti rotation/i, ["obliques"], ["abs"]],
+];
+const SKIP_SEC = /warm|cool|mobility|stretch/i;
+function musOf(name){ const out={}; MUS_RULES.forEach(([re,p,s])=>{ if(!re.test(name)) return; p.forEach(m=>out[m]=Math.max(out[m]||0,1)); s.forEach(m=>out[m]=Math.max(out[m]||0,.5)); }); return out; }
+const setsIn = rx => { const m=/(\d+)\s*x/i.exec(rx||""); return m ? +m[1] : 1; };
+// Every exercise of one session: {name, sec, i, sets planned, done (sets ticked), mus}
+function musSession(o){ const out=[]; (o.plan&&o.plan.s||[]).forEach((sec,si)=>{ if(SKIP_SEC.test(sec.t||"")) return;
+  (sec.e||[]).forEach(([nm,rx],ei)=>{ const mu=musOf(nm); if(!Object.keys(mu).length) return; const L=o.log&&o.log.sets&&o.log.sets[`s${si}-e${ei}`];
+    const done = Array.isArray(L) ? L.filter(x=>x&&x.done).length : (rwDone(o) ? setsIn(rx) : 0);
+    out.push({name:nm, rx, sets:setsIn(rx), done, mus:mu}); }); }); return out; }
+// Weighted sets per muscle over [from,to]; planned = sets still to do today
+function musLoad(from, to){ const L={}, P={}, c=gameCtx(); let n=0, runs=0;
+  const add=(T,mu,n)=>{ for(const k in mu) T[k]=(T[k]||0)+mu[k]*n; };
+  for(let d=from; d<=to; d=ymd(addDays(fromYmd(d),1))){
+    rwOn(d).filter(o=>!o.plan.rest).forEach(o=>musSession(o).forEach(x=>{ add(L,x.mus,x.done); n+=x.done; if(d===today()) add(P,x.mus,Math.max(0,x.sets-x.done)); }));
+    (c.act[d]||[]).filter(a=>/RUN/i.test(a.type||"")).forEach(a=>{ const n=clamp((+a.distanceKm||3)/2.5,1,6); add(L,{calves:1,quads:.6,hams:.5,glutes:.5},n); runs++; });
+  }
+  return {L,P,n,runs}; }
+// The figure: one side's shapes, mirrored for the other side. Coordinates are a 200 x 410 box.
+const BODY_SIL = "M100 52 C95 52 91 53 89 56 L88 64 C80 67 71 69 64 72 C56 75 51 84 51 96 C49 110 48 124 47 140 C45 156 42 176 40 194 C38 202 35 210 35 216 C36 224 40 228 44 226 C47 220 48 212 50 204 C52 192 56 174 58 164 C60 152 61 142 62 132 L66 110 C67 122 68 138 70 150 C72 160 72 168 71 176 C68 186 66 200 66 214 C65 232 66 252 70 270 C72 280 71 292 70 304 C70 324 74 344 78 362 C79 370 78 378 76 386 C74 392 78 396 86 396 L94 395 C96 390 95 382 94 374 C92 352 93 330 92 310 C91 298 92 288 94 278 C96 262 97 244 98 226 L100 212 Z";
+const BODY_FRONT = {
+  traps:["M90 58 C86 63 77 68 67 72 C76 75 86 74 93 69 Z"],
+  chest:["M100 80 C90 75 77 76 68 85 C65 96 70 110 83 115 C91 117 97 113 100 109 Z"],
+  shoulders:["M66 73 C58 75 52 84 52 97 C56 96 61 92 65 86 C68 81 69 77 66 73 Z"],
+  sidedelt:["M57 77 C52 82 50 90 51 99 C53 97 55 92 57 86 Z"],
+  biceps:["M61 101 C56 108 54 123 56 137 C60 139 64 131 66 120 C66 112 64 105 61 101 Z"],
+  forearms:["M56 145 C50 157 46 176 45 192 C49 194 54 180 58 165 C60 155 60 149 56 145 Z"],
+  abs:["M91 119 L99 119 L99 181 C96 184 93 182 91 179 Z"],
+  obliques:["M72 121 C78 123 84 125 88 127 L88 177 C82 175 77 172 73 165 C71 151 71 136 72 121 Z"],
+  quads:["M70 197 C66 215 66 241 72 266 C78 272 86 272 92 266 C96 246 96 222 94 206 C86 200 78 198 70 197 Z"],
+  adductors:["M94 208 C96 222 98 236 98 248 C100 240 100 218 100 210 Z"],
+  calves:["M73 300 C71 318 73 336 79 352 C83 340 86 320 86 302 C82 296 77 296 73 300 Z"],
+};
+const BODY_BACK = {
+  traps:["M100 55 C92 59 80 66 68 72 C80 79 90 92 100 112 Z"],
+  reardelt:["M66 73 C57 77 52 88 54 99 C60 95 66 87 68 78 Z"],
+  shoulders:[], sidedelt:["M57 78 C52 83 50 91 51 99 C53 97 55 92 57 86 Z"],
+  lats:["M70 97 C68 117 72 141 80 159 C88 151 94 135 98 117 C90 109 80 101 70 97 Z"],
+  triceps:["M62 100 C56 110 54 126 56 140 C60 138 64 126 66 112 C66 106 64 102 62 100 Z"],
+  forearms:["M56 145 C50 157 46 176 45 192 C49 194 54 180 58 165 C60 155 60 149 56 145 Z"],
+  lowback:["M88 150 C93 160 97 170 100 183 L100 138 C96 143 91 146 88 150 Z"],
+  glutes:["M72 189 C68 201 70 219 82 225 C92 227 98 219 100 209 C100 199 98 191 94 187 C86 185 78 185 72 189 Z"],
+  hams:["M70 228 C68 247 72 265 80 275 C88 275 94 263 96 245 C96 235 94 229 92 227 C84 229 76 229 70 228 Z"],
+  calves:["M72 289 C68 305 70 325 78 339 C86 335 92 319 92 301 C90 291 84 285 78 285 Z"],
+};
+const mirror = d => `<g transform="translate(200 0) scale(-1 1)">${d}</g>`;
+function bodySvg(view, lvl, plan, focus){
+  const M = view==="front" ? BODY_FRONT : BODY_BACK, uid0 = view+(focus?"f":"");
+  const shape = (k,d) => { const v=clamp(lvl[k]||0,0,1), p=(plan[k]||0)>0 && !(v>=.95);
+    const on=v>0.03, cls=`mu${on?" on":""}${p?" plan":""}`;
+    return `<path d="${d}" class="${cls}" style="--v:${v.toFixed(2)}" data-m="${k}"/>`; };
+  const half = Object.entries(M).map(([k,ds])=>ds.map(d=>shape(k,d)).join("")).join("");
+  const glow = Object.entries(M).filter(([k])=>(lvl[k]||0)>.25).map(([k,ds])=>ds.map(d=>`<path d="${d}" style="opacity:${clamp(lvl[k],0,1).toFixed(2)}"/>`).join("")).join("");
+  return `<svg class="bodysvg" viewBox="0 0 200 410" role="img" aria-label="${view} of the body">
+    <defs>
+      <linearGradient id="chr-${uid0}" x1="0" x2="1"><stop offset="0" stop-color="#0d1119"/><stop offset=".36" stop-color="#3b4252"/><stop offset=".5" stop-color="#8590a6"/><stop offset=".64" stop-color="#3b4252"/><stop offset="1" stop-color="#0d1119"/></linearGradient>
+      <radialGradient id="spec-${uid0}" cx=".5" cy=".12" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hot-${uid0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff9a2e"/><stop offset="1" stop-color="#e5541c"/></linearGradient>
+      <pattern id="fib-${uid0}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(${view==="front"?28:-28})"><line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-opacity=".28" stroke-width="1"/></pattern>
+      <filter id="glo-${uid0}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+    <ellipse cx="100" cy="402" rx="46" ry="6" fill="#000" opacity=".35"/>
+    <ellipse cx="100" cy="31" rx="16" ry="20" fill="url(#chr-${uid0})"/><ellipse cx="100" cy="31" rx="16" ry="20" fill="url(#spec-${uid0})"/>
+    ${view==="front"?`<path d="M88 28 C92 24 108 24 112 28 C112 34 108 38 100 38 C92 38 88 34 88 28 Z" fill="#05070b" opacity=".75"/><path d="M91 28 C95 26 105 26 109 28" stroke="#9fb3d9" stroke-opacity=".5" fill="none" stroke-width=".8"/>`:""}
+    <path d="${BODY_SIL}" fill="url(#chr-${uid0})"/>${mirror(`<path d="${BODY_SIL}" fill="url(#chr-${uid0})"/>`)}
+    <path d="${BODY_SIL}" fill="url(#spec-${uid0})"/>${mirror(`<path d="${BODY_SIL}" fill="url(#spec-${uid0})"/>`)}
+    <g class="glow" fill="url(#hot-${uid0})" filter="url(#glo-${uid0})">${glow}${mirror(glow)}</g>
+    <g class="mus" style="--hot:url(#hot-${uid0});--fib:url(#fib-${uid0})">${half}${mirror(half)}</g>
+    <g class="fib" fill="url(#fib-${uid0})" pointer-events="none">${Object.values(M).flat().map(d=>`<path d="${d}"/>`).join("")}${mirror(Object.values(M).flat().map(d=>`<path d="${d}"/>`).join(""))}</g>
+  </svg>`;
+}
+let musSpan = "today", musFocus = null;
+function musCard(){
+  const t=today(), span=musSpan, back={today:0, "7":6, "30":29, "365":364}[span];
+  const from=ymd(addDays(fromYmd(t),-back)), {L,P,n,runs}=musLoad(from,t);
+  const ses=rwOn(t).filter(o=>!o.plan.rest), ex=ses.flatMap(musSession);
+  const norm={today:Math.max(6,...Object.values(L),...Object.values(P)), "7":14, "30":50, "365":520}[span];
+  let lvl={}, plan=span==="today"?P:{};
+  if(musFocus!=null && ex[musFocus]){ const x=ex[musFocus]; for(const k in x.mus) lvl[k]=x.mus[k]; plan={}; }
+  else for(const k in L) lvl[k]=Math.min(1, L[k]/norm*(span==="today"?1.4:1));
+  const total=sumN(ex.map(x=>x.sets)), done=sumN(ex.map(x=>Math.min(x.sets,x.done))), left=Math.max(0,total-done);
+  const sets=Math.round(sumN(Object.values(L)));
+  const head = span==="today"
+    ? (ses.length ? (left ? `${esc(ses[0].plan.t||ses[0].title)}. <b>${left}</b> set${left===1?"":"s"} left.` : `${esc(ses[0].plan.t||ses[0].title)}. Everything done.`) : (sets ? "Run day. Legs lit up." : "Rest day. Nothing to light up."))
+    : `<b>${fmt0(n)}</b> sets${runs?` and <b>${runs}</b> run${runs===1?"":"s"}`:""} in ${span==="365"?"the last year":`the last ${span} days`}.`;
+  const top = Object.entries(L).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>=.5).slice(0,6);
+  const quiet = Object.keys(MUS).filter(k=>!(L[k]>=.5));
+  const chips = ex.length ? `<div class="muex">${ex.map((x,i)=>`<button class="mux ${musFocus===i?"on":""} ${x.done>=x.sets?"done":""}" data-a="musFocus" data-i="${i}" title="Show the muscles ${esc(x.name)} works">${x.done>=x.sets?"\u2713 ":""}${esc(x.name)} <span class="tiny muted">${x.done}/${x.sets}</span></button>`).join("")}</div>` : "";
+  return `<div class="musrow"><div class="small">${head}</div><span class="seg sm">${[["today","Today"],["7","7 days"],["30","30 days"],["365","Year"]].map(([k,l])=>`<button class="${span===k?"on":""}" data-a="musSpan" data-k="${k}">${l}</button>`).join("")}</span></div>
+    <div class="bodystage"><div class="bodyfig">${bodySvg("front",lvl,plan)}<span>Front</span></div><div class="bodyfig">${bodySvg("back",lvl,plan)}<span>Back</span></div></div>
+    ${musFocus!=null&&ex[musFocus]?`<div class="tiny" style="text-align:center;margin-top:4px">Showing <b>${esc(ex[musFocus].name)}</b> \u00b7 <button class="btn sm ghost" data-a="musFocus" data-i="-1">Show the whole session</button></div>`:""}
+    ${span==="today"&&ex.length?`<div class="tiny muted" style="text-align:center;margin-top:2px">Glowing = done today \u00b7 pulsing outline = still to do. Tap an exercise to see what it works.</div>`:""}
+    ${chips}
+    ${span!=="today"?`<div class="mustop">${top.map(([k,v])=>`<span class="must"><i style="opacity:${(.35+.65*Math.min(1,v/norm)).toFixed(2)}"></i>${MUS[k]} <b>${fmt0(v)}</b></span>`).join("")||`<span class="tiny muted">No sets logged in this range yet.</span>`}</div>
+      <div class="tiny muted" style="margin-top:6px">Each number is the sets that worked that muscle (helper muscles count as half; a run counts for the legs).</div>
+      ${quiet.length&&quiet.length<Object.keys(MUS).length?`<div class="tiny muted" style="margin-top:4px">Barely trained in this range: ${quiet.map(k=>MUS[k]).join(", ")}.</div>`:""}`:""}`;
+}
+
+/* ---------- More from Garmin: stress, all-day heart rate, Body Battery in and out, breathing and blood oxygen, VO2 max
+   and fitness age. "Your numbers, explained" shows Claude's plain-English notes from the morning brief, or a short
+   built-in explanation until the first one arrives. */
+const GX_BASE = {
+  sleep:["\ud83d\ude34","Sleep","How long and how well you slept. Deep sleep repairs the body, REM sleep sorts the mind. Most adults feel best with 7 to 9 hours."],
+  hrv:["\ud83d\udc93","Heart rate variability (HRV)","How much the gap between heartbeats changes. More variation usually means your body is rested and ready; a drop below your normal can mean stress, a hard session or poor sleep."],
+  rhr:["\u2764\ufe0f","Resting heart rate","Your heartbeat when fully at rest. Lower is usually fitter. A rise of a few beats above your normal can mean tiredness, stress or a cold coming."],
+  stress:["\ud83e\udde0","Stress","Garmin reads stress from your heart rhythm, 0 to 100. Under 25 is resting, over 50 is high. Exercise counts as stress too, so busy days score higher."],
+  bb:["\ud83d\udd0b","Body Battery","Your energy tank, 0 to 100. Sleep and calm time charge it; activity, stress and late nights drain it. Waking above 70 is a good sign."],
+  heart:["\ud83e\udec0","Heart rate through the day","Your lowest, average and highest heartbeat across the whole day. The low is usually in deep sleep, the high in exercise."],
+  breath:["\ud83c\udf2c\ufe0f","Breathing rate","Breaths a minute while you sleep. It's usually steady for each person; a jump of 2 or more can be an early sign your body is fighting something."],
+  spo2:["\ud83e\ude78","Blood oxygen while asleep","How much oxygen your blood carries, measured overnight. Most people sit between 92% and 98% on a watch; it reads lower if the watch is loose."],
+  vo2:["\ud83e\udec1","VO2 max","How much oxygen your body can use in hard exercise: the best single number for heart and lung fitness. Garmin updates it after some outdoor runs."],
+  fitage:["\ud83c\udf82","Fitness age","The age your fitness matches, from your activity, resting heart rate and body fat. Younger than your real age is good."],
+  steps:["\ud83d\udc5f","Steps","How much you moved. Around 8,000 to 10,000 a day is linked with better long-term health."],
+  intensity:["\u26a1","Intensity minutes","Minutes of brisk activity. Health guidelines suggest 150 a week; vigorous minutes count double."],
+  load:["\ud83c\udfcb\ufe0f","Training load","How hard your recent workouts were in total. Steady rises build fitness; sudden jumps raise the risk of injury."],
+};
+const GX_DAYSUM = new Set(["steps","stressAvg","bbHigh","hrAvg","intensityMin","activeMin"]);   // running totals: skip today's unfinished day
+function gxLatest(k){ const ds=Object.keys(G&&G.days||{}).sort().reverse(); for(const d of ds){ const x=G.days[d]; if(x.partial && GX_DAYSUM.has(k)) continue; if(x[k]!=null) return {d, v:x[k]}; } return null; }
+function gxAvg(k, n=30){ const v=lastNDays(n).map(d=>gd(d)).filter(x=>!x.partial && typeof x[k]==="number").map(x=>x[k]); return v.length?avgN(v):null; }
+function gxFallback(){ const L=k=>gxLatest(k), out=[], add=(k,v)=>{ if(v) out.push({k, title:GX_BASE[k][1], value:v, text:GX_BASE[k][2]}); };
+  const sl=L("sleepSec"); add("sleep", sl&&`${hm(sl.v)}`); const hv=L("hrvNight"); add("hrv", hv&&`${hv.v} ms`); const rh=L("restingHR"); add("rhr", rh&&`${rh.v} bpm`);
+  const st=L("stressAvg"); add("stress", st&&`${st.v} average`); const bb=L("bbHigh"); add("bb", bb&&`${bb.v} at its highest`); const ha=L("hrAvg"); add("heart", ha&&`${ha.v} bpm average`);
+  const br=L("respiration"); add("breath", br&&`${fmt1(br.v)} a minute`); const so=L("spo2"); add("spo2", so&&`${fmt1(so.v)}%`); const vo=L("vo2"); add("vo2", vo&&`${vo.v}`);
+  const fa=L("fitnessAge"); add("fitage", fa&&`${fa.v} years`); const sp=L("steps"); add("steps", sp&&fmt0(sp.v)); return out; }
+function gxExplainPanel(){
+  const b=BRIEF&&BRIEF.data, ex=(b&&Array.isArray(b.explain)&&b.explain.length) ? b.explain : null, list=ex||gxFallback();
+  if(!list.length) return "";
+  return panel("s12 gxexp","Your numbers, explained", `<div class="small muted" style="margin-bottom:10px">${ex?`Written by Claude this morning from your Garmin data, in plain English.`:`Short explanations for now; Claude's personal notes on your own numbers arrive with tomorrow's morning brief.`}</div>
+    <div class="gxgrid">${list.map(x=>{ const B=GX_BASE[x.k]||["\ud83d\udcc8",x.title,""]; return `<div class="gxc ${x.mood||""}"><div class="gxh"><span class="gxi">${B[0]}</span><div><b>${esc(x.title||B[1])}</b>${x.value?`<span class="gxv">${esc(x.value)}</span>`:""}</div>${x.mood==="watch"?`<span class="gxm">keep an eye on it</span>`:x.mood==="good"?`<span class="gxm g">looking good</span>`:""}</div><p>${esc(x.text)}</p></div>`; }).join("")}</div>
+    <div class="tiny muted" style="margin-top:8px">Not medical advice. If a number worries you and you also feel unwell, check with a doctor.</div>`);
+}
+function gxPanels(days, xs, xl){
+  const g=d=>gd(d), done=days.filter(d=>!g(d).partial);
+  const sp=days.map((d,i)=>{ const x=g(d); if(x.stressRestMin==null || x.partial) return {x:xs(i), parts:[]}; const t=l=>`${fmtDate(d)} \u00b7 ${l}`;
+    return {x:xs(i), parts:[{v:x.stressRestMin/60,color:"#4a90e2",t:t(`resting ${hm(x.stressRestMin*60)}`)},{v:(x.stressLowMin||0)/60,color:"#f6c453",t:t(`low ${hm((x.stressLowMin||0)*60)}`)},
+      {v:(x.stressMedMin||0)/60,color:"#f28c38",t:t(`medium ${hm((x.stressMedMin||0)*60)}`)},{v:(x.stressHighMin||0)/60,color:"#e0503c",t:t(`high ${hm((x.stressHighMin||0)*60)}`)}]}; });
+  const hi=avgN(done.map(d=>g(d).stressHighMin).filter(v=>v!=null)), rest=avgN(done.map(d=>g(d).stressRestMin).filter(v=>v!=null));
+  const stressP = panel("s6","Stress through the day", xc({h:150,left:{min:0,max:24,fmt:v=>fmt0(v)+"h"},series:[{type:"stack",pts:sp,w:.62}],xl})
+    + `<div class="gxleg"><span><i style="background:#4a90e2"></i>Resting</span><span><i style="background:#f6c453"></i>Low</span><span><i style="background:#f28c38"></i>Medium</span><span><i style="background:#e0503c"></i>High</span></div>`
+    + `<div class="tiny muted" style="margin-top:4px">${hi!=null?`On an average day you spend about <b>${hm(rest*60)}</b> resting and <b>${hm(hi*60)}</b> in high stress. `:""}Garmin counts exercise as stress, so training days look busier. More blue means more recovery.</div>`);
+  const hr=days.map((d,i)=>{ const x=g(d); return x.hrMin!=null&&!x.partial?{x:xs(i), lo:x.hrMin, hi:x.hrMax, t:`${fmtDate(d)} \u00b7 ${x.hrMin}\u2013${x.hrMax} bpm, average ${x.hrAvg}`}:{x:xs(i)}; });
+  const ha=days.map((d,i)=>({x:xs(i), v:g(d).partial?null:g(d).hrAvg??null, t:`${fmtDate(d)} \u00b7 average ${g(d).hrAvg??"\u2013"} bpm`}));
+  const rh=days.map((d,i)=>({x:xs(i), v:g(d).restingHR??null, t:`${fmtDate(d)} \u00b7 resting ${g(d).restingHR??"\u2013"} bpm`}));
+  const allv=[...hr.flatMap(p=>[p.lo,p.hi]),...ha.map(p=>p.v)].filter(v=>v!=null);
+  const heartP = panel("s6","Heart rate through the day", allv.length ? xc({h:150,left:axisOf(allv,{fmt:v=>fmt0(v)}),series:[{type:"range",pts:hr,color:"#e86aa6",w:.45},{type:"line",pts:ha,color:"#ffd0e4",dots:days.length<=45},{type:"line",pts:rh,color:"#9b5cff",dash:true,sw:1.4}],xl})
+    + `<div class="gxleg"><span><i style="background:#e86aa6"></i>Lowest to highest</span><span><i style="background:#ffd0e4"></i>Day's average</span><span><i style="background:#9b5cff"></i>Resting</span></div>` : `<div class="empty">Waiting for the first full day.</div>`);
+  const bbio=days.map((d,i)=>{ const x=g(d); return x.bbCharged!=null&&!x.partial?{x:xs(i), parts:[{v:x.bbCharged,color:"#5fbf6a",t:`${fmtDate(d)} \u00b7 charged +${x.bbCharged}`}]}:{x:xs(i),parts:[]}; });
+  const bbdr=days.map((d,i)=>{ const x=g(d); return {x:xs(i), v:x.bbDrained!=null&&!x.partial?-x.bbDrained:null, color:"#e0503c", t:`${fmtDate(d)} \u00b7 used \u2212${x.bbDrained??"\u2013"}`}; });
+  const net=avgN(done.map(d=>g(d)).filter(x=>x.bbCharged!=null&&x.bbDrained!=null).map(x=>x.bbCharged-x.bbDrained));
+  const bbP2 = panel("s6","Energy in and out", xc({h:150,left:{min:-100,max:100,fmt:v=>(v>0?"+":"")+fmt0(v)},series:[{type:"stack",pts:bbio,w:.55},{type:"bar",pts:bbdr,color:"#e0503c",w:.55}],xl})
+    + `<div class="tiny muted" style="margin-top:4px">Green = Body Battery charged (mostly sleep), red = used up by the day. ${net!=null?(net<-5?`You've been using about <b>${fmt0(-net)}</b> more than you charge each day, so an earlier night would help.`:net>5?`You charge about <b>${fmt0(net)}</b> more than you use: well rested.`:"Charging and using are about even: a steady balance."):""}</div>`);
+  const br=days.map((d,i)=>({x:xs(i), v:g(d).respiration??null, t:`${fmtDate(d)} \u00b7 ${g(d).respiration!=null?fmt1(g(d).respiration):"\u2013"} breaths a minute`}));
+  const so=days.map((d,i)=>({x:xs(i), v:g(d).spo2??null, t:`${fmtDate(d)} \u00b7 blood oxygen ${g(d).spo2!=null?fmt1(g(d).spo2)+"%":"\u2013"}`}));
+  const brAvg=gxAvg("respiration"), soAvg=gxAvg("spo2");
+  const breathP = panel("s6","Breathing and oxygen while asleep", `<div class="minis two">
+      <div class="mini"><div class="row between small"><b>Breaths a minute</b><span class="muted">avg ${brAvg!=null?fmt1(brAvg):"\u2013"}</span></div>${xc({h:100,left:axisOf(br.map(p=>p.v).filter(v=>v!=null).concat(brAvg!=null?[brAvg-1.5,brAvg+1.5]:[]),{fmt:v=>fmt1(v)}),series:[{type:"line",pts:br,color:"#5fc4e6",dots:true}],refs:brAvg!=null?[{v:brAvg+2,label:"+2 above normal"}]:[],xl})}</div>
+      <div class="mini"><div class="row between small"><b>Blood oxygen</b><span class="muted">avg ${soAvg!=null?fmt1(soAvg)+"%":"\u2013"}</span></div>${xc({h:100,left:{min:85,max:100,fmt:v=>fmt0(v)+"%"},series:[{type:"line",pts:so,color:"#ff7a90",dots:true}],refs:[{v:90,label:"90%"}],xl})}</div></div>
+    <div class="tiny muted" style="margin-top:4px">Both are measured while you sleep. Breathing rate stays steady for most people; blood oxygen is only measured on some nights, and a loose watch reads low.</div>`);
+  return {stressP, heartP, bbP2, breathP};
+}
+function fitAgePanel(){
+  const fa=gxLatest("fitnessAge"), vo=gxLatest("vo2"); if(!fa && !vo) return "";
+  const hist=Object.keys(G.days).sort().filter(d=>G.days[d].fitnessAge!=null), first=hist.length?G.days[hist[0]].fitnessAge:null;
+  return panel("s4","Fitness age and VO2 max", `<div class="fagrid">
+      ${fa?`<div class="fak"><span class="tiny muted">FITNESS AGE</span><b>${fa.v}</b><span class="tiny">${first!=null&&first!==fa.v?`${first>fa.v?"\u25bc":"\u25b2"} from ${first} since ${fmtDate(hist[0],{day:"numeric",month:"short"})}`:"years"}</span></div>`:""}
+      ${vo?`<div class="fak"><span class="tiny muted">VO2 MAX</span><b>${vo.v}</b><span class="tiny">ml/kg/min \u00b7 ${fmtDate(vo.d,{day:"numeric",month:"short"})}</span></div>`:""}</div>
+    <div class="tiny muted" style="margin-top:8px">Fitness age is the age your fitness matches; VO2 max is how much oxygen your body can use at full effort, the best single sign of heart and lung fitness. Easy runs and steady weekly training raise it; Garmin updates it after some outdoor runs.</div>`);
+}
+const FEAT3_ACT = {
+  musSpan(el){ musSpan=el.dataset.k; musFocus=null; render(); },
+  musFocus(el){ const i=+el.dataset.i; musFocus = i<0||musFocus===i ? null : i; render(); },
+};
+card("muscles","s6","Muscles", musCard);
+
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["brief","game","review","ahead","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","workout","trends","salah","quran","read","year"];
+const DEFAULT_ORDER = ["brief","game","review","ahead","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","muscles","workout","trends","salah","quran","read","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
@@ -4819,7 +5064,7 @@ const SECTIONS = [
   {id:"today", label:"Today", sub:"Your day at a glance", cards:["brief","game","review","ahead","today","dump","journal","check","list","week","habits","finance","salah"]},
   {id:"faith", label:"Faith", sub:"Prayer, Quran and daily reminders", cards:["salah","quran","salahTr"], page:()=>faithPage(), cardsFirst:true},
   {id:"health", label:"Health", sub:"Body, sleep, recovery and food", cards:["garmin","body","food","trends"], page:()=>healthPage("health")},
-  {id:"training", label:"Training", sub:"Gym program, runs and Garmin Coach", cards:["workout"], page:()=>trainingPage(), cardsFirst:true},
+  {id:"training", label:"Training", sub:"Gym program, runs and Garmin Coach", cards:["muscles","workout"], page:()=>trainingPage(), cardsFirst:true},
   {id:"money", label:"Money", sub:"Budget, bills and bank balance", cards:["finance"], page:()=>moneyPage()},
   {id:"insurance", label:"Insurance", sub:"What each of you is covered for, and when premiums are due", page:()=>insurancePage()},
   {id:"journal", label:"Journal", lx:" & Life", sub:"Your writing, your life wheel, goals, books and the year", cards:["goals","read","quit","year"], page:()=>journalPage()},
@@ -5578,7 +5823,7 @@ const CHANGE = {
   radius(el){ S.settings.radius=+el.value; commit(); },
 };
 document.addEventListener("click", ev=>{ const el=ev.target.closest("[data-a]"); if(el && A[el.dataset.a] && !el.disabled){ A[el.dataset.a](el,ev); popAfter(el); celebrate(el); } });
-Object.assign(A, FEAT_ACT, FEAT2_ACT); Object.assign(CHANGE, FEAT_CHANGE);
+Object.assign(A, FEAT_ACT, FEAT2_ACT, FEAT3_ACT); Object.assign(CHANGE, FEAT_CHANGE);
 document.addEventListener("change", ev=>{ const el=ev.target; if(el.dataset && CHANGE[el.dataset.c]) CHANGE[el.dataset.c](el); });
 document.addEventListener("input", ev=>{ const el=ev.target;
   if(el.id==="jSearch"){ jQuery=el.value; clearTimeout(el._t); el._t=setTimeout(()=>{ const p=el.selectionStart; render(); const n=document.getElementById("jSearch"); if(n){ n.focus(); n.setSelectionRange(p,p); } }, 200); }
