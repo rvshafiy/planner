@@ -944,9 +944,9 @@ details.cwx.next{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in sr
   background:
     radial-gradient(120% 60% at 50% 0%, rgba(160,190,235,.55), transparent 60%),
     linear-gradient(180deg,#4a5d7e 0%,#7d8fae 38%,#2c3b54 62%,#1a2537 100%)}
-.bodystage::before{content:"";position:absolute;inset:auto 0 30% 0;height:46%;z-index:-1;opacity:.95;
+html:not(.scene-on) .bodystage::before{content:"";position:absolute;inset:auto 0 30% 0;height:46%;z-index:-1;opacity:.95;
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'><defs><linearGradient id='m' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23eef3fb'/><stop offset='.35' stop-color='%23a9b7cc'/><stop offset='1' stop-color='%23314157'/></linearGradient></defs><path d='M0 120 L0 78 L40 52 L70 66 L110 24 L140 46 L170 30 L200 8 L232 40 L262 26 L300 58 L330 40 L370 64 L400 50 L400 120 Z' fill='url(%23m)'/><path d='M0 120 L0 92 L60 74 L120 88 L180 70 L240 86 L300 72 L360 90 L400 80 L400 120 Z' fill='%231d2a3d' opacity='.85'/></svg>") bottom/100% 100% no-repeat}
-.bodystage::after{content:"";position:absolute;inset:70% 0 0 0;z-index:-1;
+html:not(.scene-on) .bodystage::after{content:"";position:absolute;inset:70% 0 0 0;z-index:-1;
   background:linear-gradient(180deg,rgba(120,150,190,.55),rgba(20,30,48,.9)),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px)}
 .bodyfig{display:flex;flex-direction:column;align-items:center;gap:4px}.bodyfig>span{font-size:calc(10px * var(--fs,1));letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.75)}
 .bodysvg{width:100%;max-width:230px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
@@ -980,6 +980,58 @@ html.lightmode .card{background:linear-gradient(165deg,rgba(255,255,255,.80),rgb
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px rgba(20,30,60,.12)}
 .btn,.seg{transition:transform .2s cubic-bezier(.3,1.4,.5,1),background .2s,box-shadow .2s}.btn:active{transform:scale(.96)}
 .seg button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(0,0,0,.18)}
+
+/* ================================================================ scenes (Valley / Ember) */
+canvas.scl{position:fixed;inset:0;width:100vw;height:100vh;display:block;pointer-events:none}
+#scbg{z-index:-6}#scmist{z-index:-5}#scspk{z-index:-4}
+html.scene-on #aurora,html.scene-on header.hero canvas.sky3d,html.scene-on header.hero #sky,html.scene-on header.hero .wxflash{display:none!important}
+html.scene-on body{background:#05070f}
+html.sc-day body{background:#dfe6ef}
+/* hero: no banner box, the greeting sits on the scene */
+html.scene-on header.hero{background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.scene-on header.hero::before,html.scene-on header.hero::after{display:none!important}
+html.scene-on header.hero h1{font:200 calc(36px * var(--fs,1))/1.05 -apple-system,system-ui,sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+html.sc-day header.hero h1,html.sc-day header.hero .sub,html.sc-day header.hero .dayline{color:#0f1a33!important;text-shadow:0 1px 14px rgba(255,255,255,.55)}
+/* dark smoked glass (night, dusk, Ember) */
+html.scene-on:not(.lightmode) .card{background:linear-gradient(165deg,rgba(22,28,48,.50),rgba(10,14,28,.42))!important;backdrop-filter:blur(28px) saturate(165%)!important;-webkit-backdrop-filter:blur(28px) saturate(165%)!important;
+  border:1px solid rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35),0 30px 60px -24px rgba(0,0,0,.7)!important}
+html.sc-ember:not(.lightmode) .card{background:linear-gradient(165deg,rgba(44,22,14,.52),rgba(16,9,7,.46))!important;border-color:rgba(255,170,110,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,200,150,.18),inset 0 -1px 0 rgba(0,0,0,.4),0 30px 60px -24px rgba(0,0,0,.75),0 0 40px -20px rgba(255,110,30,.25)!important}
+html.scene-on:not(.lightmode) .card .tile,html.scene-on:not(.lightmode) .tg,html.scene-on:not(.lightmode) .rvt,html.scene-on:not(.lightmode) .gxc,html.scene-on:not(.lightmode) .mini,html.scene-on:not(.lightmode) .kpi{background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important;border-color:rgba(255,255,255,.10)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important}
+/* Mac light vibrancy (Valley by day) */
+html.scene-on.lightmode .card{background:linear-gradient(170deg,rgba(255,255,255,.62),rgba(255,255,255,.46))!important;backdrop-filter:blur(30px) saturate(185%) brightness(1.04)!important;-webkit-backdrop-filter:blur(30px) saturate(185%) brightness(1.04)!important;
+  border:1px solid rgba(255,255,255,.65)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 2px rgba(16,26,51,.06),0 24px 50px -18px rgba(16,26,51,.28)!important}
+html.scene-on.lightmode .card .tile,html.scene-on.lightmode .tg,html.scene-on.lightmode .rvt,html.scene-on.lightmode .gxc,html.scene-on.lightmode .mini,html.scene-on.lightmode .kpi{background:linear-gradient(170deg,rgba(255,255,255,.55),rgba(255,255,255,.30))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(16,26,51,.06)!important;border-color:rgba(255,255,255,.7)!important}
+/* sidebar and Today's wins: frosted glass over the scene */
+html.scene-on #side{background:linear-gradient(170deg,rgba(14,20,40,.62),rgba(8,12,26,.55))!important;backdrop-filter:blur(30px) saturate(165%)!important;-webkit-backdrop-filter:blur(30px) saturate(165%)!important;border:1px solid rgba(255,255,255,.10)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -20px rgba(0,0,0,.55)!important}
+html.sc-ember #side{background:linear-gradient(170deg,rgba(36,18,12,.66),rgba(14,8,6,.6))!important}
+html.scene-on header .hwins{background:linear-gradient(165deg,rgba(22,28,48,.50),rgba(10,14,28,.42))!important;backdrop-filter:blur(28px) saturate(165%)!important;-webkit-backdrop-filter:blur(28px) saturate(165%)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 60px -24px rgba(0,0,0,.7)!important}
+html.sc-day header .hwins{background:linear-gradient(165deg,rgba(14,22,48,.55),rgba(10,16,36,.45))!important}
+html.scene-on header.hero .chip,html.scene-on header.hero .btn{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.2)!important;backdrop-filter:blur(16px) saturate(160%)!important;-webkit-backdrop-filter:blur(16px) saturate(160%)!important}
+html.sc-day header.hero .chip,html.sc-day header.hero .btn{background:rgba(14,22,48,.45)!important;color:#fff!important}
+/* the glowing ring */
+.orbslot{position:relative;flex:none;display:grid;place-items:center}
+.orbslot .orbcv{position:absolute;pointer-events:none;z-index:0;max-width:none!important;max-height:none!important}
+.orbslot .orbin{position:relative;z-index:1;text-align:center;font-weight:650;font-size:calc(17px * var(--fs,1));text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.kpi.ringk .orbslot .orbin{font:600 calc(19px * var(--fs,1))/1 -apple-system,system-ui}
+.pulse{display:flex;gap:26px;align-items:center;flex-wrap:wrap;padding:6px 4px}
+.pulse .orbslot{margin:22px 30px}
+.pln{font:200 calc(56px * var(--fs,1))/1 -apple-system,system-ui;letter-spacing:-.03em}.plv{font:650 calc(11px * var(--fs,1))/1.6 system-ui;letter-spacing:.18em;text-transform:uppercase;color:#ffb36b}
+.plr{flex:1;min-width:220px}.plh{font-size:calc(17px * var(--fs,1));font-weight:600;margin:6px 0 10px;line-height:1.35}
+.plg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pls{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.pls span{display:block;font-size:calc(11px * var(--fs,1));color:var(--muted)}.pls b{font:600 calc(19px * var(--fs,1))/1.2 -apple-system,system-ui}
+/* water glass */
+.tgi .glassic{width:26px;height:32px;display:block;color:var(--text);filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+/* scene picker in Me */
+.scpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.scpick button{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--faint);background:rgba(var(--card),.05);color:var(--text);cursor:pointer}
+.scpick button.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}.scpick b{display:block}.scpick span{font-size:calc(11.5px * var(--fs,1));color:var(--muted)}
+@media (max-width:720px){.scpick{grid-template-columns:1fr}}
+html.scene-on .bodystage{background:radial-gradient(60% 50% at 50% 45%,rgba(255,150,70,.14),transparent 70%)!important}
+html.scene-on.lightmode .bodystage{background:radial-gradient(60% 50% at 50% 42%,rgba(255,255,255,.6),transparent 70%)!important}
+html.scene-on.lightmode .bodyfig>span{color:rgba(16,26,51,.55)}
+html.scene-on .hwh b{white-space:nowrap}
+html.scene-on .kpi.ringk .orbslot{margin:6px}
 </style>
 </head>
 <body>
@@ -1032,7 +1084,7 @@ const THEMES = {
   light:{name:"Light",bg:["#eef2f9","#dde6f5","#f6f1e8"],cardbg:"#ffffff",text:"#101a33",accent:"#e0951f",accent2:"#2f63c4",card:"16,26,51",good:"#1f8a5a",warn:"#b7791f",bad:"#c53b3b",onacc:"#1b1204",dark:false},
 };
 const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
-const themeKey = () => S.settings.theme==="auto" ? (darkMQ && darkMQ.matches ? "dark" : "light") : (THEMES[S.settings.theme] ? S.settings.theme : "dark");
+const themeKey = () => S.settings.theme==="auto" ? (sceneOn() ? (sceneDark() ? "dark" : "light") : (darkMQ && darkMQ.matches ? "dark" : "light")) : (THEMES[S.settings.theme] ? S.settings.theme : "dark");
 function defaults(){
   const t = new Date();
   return {
@@ -2991,7 +3043,7 @@ function healthPage(mode){
   const verdict={go_hard:"Go hard",steady:"Steady",easy:"Easy",rest:"Rest"}[R&&R.verdict]||"\u2013";
   const formTxt=P?(P.tsb>5?"Fresh":P.tsb<-10?"Tired":"Neutral"):"\u2013";
   const head0 = `<section class="card s12"><div class="kpis k6">
-    <div class="kpi ringk">${ring(R?R.score/100:0,74,9,R?`<tspan class="cu" data-v="${R.score}" data-f="int">${R.score}</tspan>`:"\u2013")}<div><div class="lbl">Readiness</div><b>${verdict}</b><div class="tiny muted">${R&&R.asOf?`from ${fmtDate(R.asOf,{day:"numeric",month:"short"})}`:""}</div></div></div>
+    <div class="kpi ringk">${sceneOn()?orbSlot("readyH",R?R.score/100:0,74,R?R.score:"\u2013"):ring(R?R.score/100:0,74,9,R?`<tspan class="cu" data-v="${R.score}" data-f="int">${R.score}</tspan>`:"\u2013")}<div><div class="lbl">Readiness</div><b>${verdict}</b><div class="tiny muted">${R&&R.asOf?`from ${fmtDate(R.asOf,{day:"numeric",month:"short"})}`:""}</div></div></div>
     ${kpi("Form (TSB)", P?cu(P.tsb):"\u2013", P?`${formTxt} \u00b7 fitness ${fmt0(P.ctl)}, fatigue ${fmt1(P.atl)}`:"")}
     <div class="kpi"><div class="lbl">Load ratio</div>${L?gauge(L.acwr,.8,1.3,0,2,`<b>${L.acwr}</b> <span class="tiny muted">${L.zone==="sweet_spot"?"sweet spot":esc(String(L.zone||"").replace(/_/g," "))}</span>`):"\u2013"}</div>
     ${kpi("HRV", R&&R.hrv!=null?cu(R.hrv)+"<small> ms</small>":"\u2013", R&&R.hrvBase?`your average ${fmt0(R.hrvBase)} ms`:"")}
@@ -3021,7 +3073,7 @@ function healthPage(mode){
   const bd=(g(t0d).bbHigh!=null)?t0d:lastWith("bbHigh"), bbH=bd?g(bd).bbHigh:null, bbL=bd?g(bd).bbLow:null;
   const debt=R&&R.sleepDebt;
   const healthHead = `<section class="card s12"><div class="kpis k6">
-    <div class="kpi ringk">${ring(R?R.score/100:0,74,9,R?`<tspan class="cu" data-v="${R.score}" data-f="int">${R.score}</tspan>`:"\u2013")}<div><div class="lbl">Readiness<i class="kxi" data-tip="${esc(T.ready)}" tabindex="0">i</i></div><b>${verdict}</b><div class="tiny muted">${R&&R.asOf?`from ${fmtDate(R.asOf,{day:"numeric",month:"short"})}`:""}</div>
+    <div class="kpi ringk">${sceneOn()?orbSlot("readyT",R?R.score/100:0,74,R?R.score:"\u2013"):ring(R?R.score/100:0,74,9,R?`<tspan class="cu" data-v="${R.score}" data-f="int">${R.score}</tspan>`:"\u2013")}<div><div class="lbl">Readiness<i class="kxi" data-tip="${esc(T.ready)}" tabindex="0">i</i></div><b>${verdict}</b><div class="tiny muted">${R&&R.asOf?`from ${fmtDate(R.asOf,{day:"numeric",month:"short"})}`:""}</div>
       ${R?`<div class="kx">${({go_hard:"Recovered well: a good day for a hard session.",steady:"A normal day: train as planned, nothing extreme.",easy:"Still recovering: keep it easy or short.",rest:"Take a rest day or just light movement."})[R.verdict]||""}</div>`:""}</div></div>
     ${kpiX("HRV", hrvV!=null?cu(hrvV)+"<small> ms</small>":"\u2013", hrvB?`your average ${fmt0(hrvB)} ms`:"", hrvP==null?"":hrvP>5?`${hrvP}% above your normal: you've recovered well.`:hrvP<-5?`${-hrvP}% below your normal: stress, short sleep or hard training can do this.`:"Right on your normal.", T.hrv)}
     ${kpiX("Resting HR", rhrV!=null?cu(rhrV)+"<small> bpm</small>":"\u2013", rhrB!=null?`your 30-day average ${fmt0(rhrB)}`:"", rhrD==null?"":rhrD>=3?`${rhrD} beats above normal: could be fatigue, poor sleep or a bug coming.`:rhrD<=-2?"Below your normal: a good sign.":"Right on your normal.", T.rhr)}
@@ -3777,8 +3829,8 @@ document.addEventListener("pointerdown", e=>{ if(e.pointerType==="touch") tipFor
 document.addEventListener("scroll", ()=>{ if(tipOwner){ tipOwner=null; clearTimeout(trendTimer); tipHide(); } }, {passive:true, capture:true});
 // --- 3D background (three.js): a low-poly mountain range fading into the page colour, with thousands of glowing particles
 // drifting through the air above it. The camera follows the mouse and sinks as you scroll. Falls back to the flat flow canvas.
-let BG3D = false;
-(function(){
+let BG3D = false, BG3D_ON = false;
+function startBg3d(){ if(BG3D_ON) return; BG3D_ON = true;
   if(REDUCED || !window.WebGLRenderingContext) return;
   const host=document.getElementById("aurora"); if(!host) return;
   import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js").then(THREE=>{
@@ -3834,7 +3886,7 @@ let BG3D = false;
     let mx=0, my=0, tx=0, ty=0, scy=0;
     addEventListener("pointermove", e=>{ tx=e.clientX/innerWidth*2-1; ty=e.clientY/innerHeight*2-1; }, {passive:true});
     let T=0, last=performance.now(), tick=0;
-    const frame=now=>{ requestAnimationFrame(frame); if(document.visibilityState!=="visible") return;
+    const frame=now=>{ requestAnimationFrame(frame); if(document.visibilityState!=="visible" || sceneOn()) return;
       const dt=Math.min(3,(now-last)/16.7); last=now; T+=.004*dt; if(++tick%90===0) theme();
       mx+=(tx-mx)*.035*dt; my+=(ty-my)*.035*dt; scy+=((scrollY||0)-scy)*.08*dt;
       const s=Math.min(1, scy/1800);
@@ -3850,7 +3902,8 @@ let BG3D = false;
     };
     requestAnimationFrame(frame);
   }).catch(()=>{});
-})();
+}
+if(!sceneOn()) startBg3d();
 // --- Weather for the banner and the date line: Open-Meteo (free, no key), Singapore, refreshed every 30 minutes.
 // Add ?wx=clear|cloudy|overcast|rain|storm|fog and/or ?hour=21.5 to the address to preview other weather and times.
 let WX = null;
@@ -4005,7 +4058,8 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 // --- 3D banner: an open-world Singapore. You glide low along a winding river through park land, palms, rain trees and
 // HDB blocks, with the city skyline (Marina Bay Sands, the Flyer, the Supertrees, the CBD) on the horizon. The sun and moon follow the real time of day (sunrise and sunset from the forecast),
 // and the sky, clouds, fog, rain and lightning follow the current weather. The city lights up at night.
-(function(){
+let HERO3D_ON = false;
+function startHero3d(){ if(HERO3D_ON) return; HERO3D_ON = true;
   if(REDUCED) return;
   const hero=document.querySelector("header.hero"); if(!hero) return;
   import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js").then(THREE=>{
@@ -4210,7 +4264,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
     let T=0, last=performance.now(), tick=0, camX=riverX(-26), camY=12, flashV=0, nextFlash=performance.now()+3000;
     const dir=(elev, az, r)=>{ const e=elev*Math.PI/180, a=az*Math.PI/180; return new THREE.Vector3(Math.sin(a)*Math.cos(e)*r, Math.sin(e)*r, -Math.cos(a)*Math.cos(e)*r); };
     const frame=now=>{ requestAnimationFrame(frame);
-      const dt=Math.min(3,(now-last)/16.7); last=now; if(!seen || document.visibilityState!=="visible") return;
+      const dt=Math.min(3,(now-last)/16.7); last=now; if(!seen || document.visibilityState!=="visible" || sceneOn()) return;
       T+=.01*dt; if(++tick%300===0) setSky();
       off+=.13*dt; lift();
       // camera: glide down the river valley, a little above the ground, looking ahead along the river
@@ -4244,7 +4298,8 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
     };
     requestAnimationFrame(frame);
   }).catch(()=>{});
-})();
+}
+if(!sceneOn()) startHero3d();
 
 // --- confetti when the last of today's five prayers, or the last habit of the day, is ticked
 function celebrate(el){
@@ -4926,14 +4981,23 @@ function bodySvg(view, lvl, plan, focus){
       <linearGradient id="hot-${uid0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff9a2e"/><stop offset="1" stop-color="#e5541c"/></linearGradient>
       <pattern id="fib-${uid0}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(${view==="front"?28:-28})"><line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-opacity=".28" stroke-width="1"/></pattern>
       <filter id="glo-${uid0}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+      ${[["embB",3.2,18,38],["embM",1.6,30,42]].map(([n,sc,ex,el])=>`<filter id="${n}-${uid0}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="${sc}" result="b"/>
+        <feDiffuseLighting in="b" surfaceScale="${sc*2.2}" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="${el}"/></feDiffuseLighting>
+        <feSpecularLighting in="b" surfaceScale="${sc*2.4}" specularConstant="1.1" specularExponent="${ex}" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="${el+12}"/></feSpecularLighting>
+        <feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1.25" result="lit"/><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+        <feComposite in="lit" in2="s2" operator="arithmetic" k2="1" k3=".85" result="o"/><feComposite in="o" in2="SourceAlpha" operator="in"/></filter>`).join("")}
     </defs>
     <ellipse cx="100" cy="402" rx="46" ry="6" fill="#000" opacity=".35"/>
     <ellipse cx="100" cy="31" rx="16" ry="20" fill="url(#chr-${uid0})"/><ellipse cx="100" cy="31" rx="16" ry="20" fill="url(#spec-${uid0})"/>
     ${view==="front"?`<path d="M88 28 C92 24 108 24 112 28 C112 34 108 38 100 38 C92 38 88 34 88 28 Z" fill="#05070b" opacity=".75"/><path d="M91 28 C95 26 105 26 109 28" stroke="#9fb3d9" stroke-opacity=".5" fill="none" stroke-width=".8"/>`:""}
-    <path d="${BODY_SIL}" fill="url(#chr-${uid0})"/>${mirror(`<path d="${BODY_SIL}" fill="url(#chr-${uid0})"/>`)}
+    <g filter="url(#embB-${uid0})"><path d="${BODY_SIL}" fill="url(#chr-${uid0})"/>${mirror(`<path d="${BODY_SIL}" fill="url(#chr-${uid0})"/>`)}</g>
     <path d="${BODY_SIL}" fill="url(#spec-${uid0})"/>${mirror(`<path d="${BODY_SIL}" fill="url(#spec-${uid0})"/>`)}
     <g class="glow" fill="url(#hot-${uid0})" filter="url(#glo-${uid0})">${glow}${mirror(glow)}</g>
-    <g class="mus" style="--hot:url(#hot-${uid0});--fib:url(#fib-${uid0})">${half}${mirror(half)}</g>
+    <g class="mus" filter="url(#embM-${uid0})" style="--hot:url(#hot-${uid0});--fib:url(#fib-${uid0})">${half}${mirror(half)}</g>
+    <g fill="none" stroke="#120a04" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round">${view==="front"
+      ? '<path d="M72 70 C84 74 94 72 99 70 M128 70 C116 74 106 72 101 70 M100 82 L100 116 M91 134 H109 M91 149 H109 M91 164 H109 M100 120 V182 M76 262 C80 270 86 271 90 266 M124 262 C120 270 114 271 110 266"/>'
+      : '<path d="M100 60 V186 M82 96 C86 112 90 122 96 128 M118 96 C114 112 110 122 104 128 M76 252 C84 258 92 258 96 252 M124 252 C116 258 108 258 104 252"/>'}</g>
     <g class="fib" fill="url(#fib-${uid0})" pointer-events="none">${Object.values(M).flat().map(d=>`<path d="${d}"/>`).join("")}${mirror(Object.values(M).flat().map(d=>`<path d="${d}"/>`).join(""))}</g>
   </svg>`;
 }
@@ -5040,8 +5104,207 @@ const FEAT3_ACT = {
 };
 card("muscles","s6","Muscles", musCard);
 
+/* ================================================================ scenes: realistic backdrops and themes
+   Valley: a ray-marched alpine valley (eroded fractal peaks, snow by slope and height, soft shadows, valley mist, haze),
+   lit for the time of day (day, dusk, night), with rolling mist and drifting specks animated on top.
+   Ember: the same world after dark under a burning sky, with warm smoke and rising embers, and the readiness ring as the
+   centrepiece of Today. Classic: the original low-poly 3D scenes. Each scene keeps its own card layout. */
+const SCENES = [["valley","Valley","Realistic mountains that change with the time of day, frosted glass"],["ember","Ember","Warm and dark, glowing rings and rising embers, readiness up top"],["classic","Classic","The original low-poly 3D look"]];
+function sceneOf(){ const v=typeof S!=="undefined"&&S&&S.settings&&S.settings.scene; return v==="ember"||v==="classic" ? v : "valley"; }
+function sceneOn(){ return sceneOf()!=="classic"; }
+function sceneMode(){ if(sceneOf()==="ember") return "ember"; const h=new Date().getHours()+new Date().getMinutes()/60;
+  return h>=7 && h<17.5 ? "day" : (h>=5.5 && h<7) || (h>=17.5 && h<19.5) ? "dusk" : "night"; }
+function sceneDark(){ return sceneOn() && sceneMode()!=="day"; }
+const SCENE_P = {   // per mode: sun dir, sky top / horizon, sun glow, sun / sky light, haze, mist, cloud colour; stars, haze, mist, snow, cliffs
+  day:  {sun:[-.55,.42,.62], top:[.42,.55,.72], hor:[.86,.89,.93], glow:[1,.93,.8],  sunC:[1.55,1.45,1.3], skyC:[.50,.58,.72], fog:[.84,.87,.91], mist:[.88,.9,.93], cloud:[.96,.97,.99], stars:0, haze:.00011, mistK:.8, snow:1, cliff:0},
+  dusk: {sun:[-.75,.10,.55], top:[.035,.06,.15], hor:[.30,.33,.50], glow:[.9,.55,.35], sunC:[1.3,.75,.55], skyC:[.18,.22,.42], fog:[.24,.27,.42], mist:[.40,.36,.48], cloud:[.16,.18,.30], stars:.6, haze:.00011, mistK:.8, snow:1, cliff:0},
+  night:{sun:[.55,.32,.75], top:[.012,.02,.05], hor:[.10,.14,.24], glow:[.55,.65,.9], sunC:[.55,.62,.85], skyC:[.05,.07,.14], fog:[.09,.12,.20], mist:[.42,.48,.62], cloud:[.07,.09,.15], stars:1, haze:.00009, mistK:1.36, snow:1, cliff:1},
+  ember:{sun:[-.2,.05,.98], top:[.02,.008,.006], hor:[.32,.07,.02], glow:[1.4,.45,.12], sunC:[1.1,.42,.15], skyC:[.08,.04,.04], fog:[.16,.05,.02], mist:[.75,.24,.07], cloud:[.10,.05,.04], stars:.8, haze:.00012, mistK:1.1, snow:0, cliff:1},
+};
+const SCENE_FS = `precision highp float;
+uniform vec2 uR; uniform vec3 uSun,uTop,uHor,uGlow,uSunC,uSkyC,uFog,uMist,uCloud; uniform float uStars,uHaze,uMistK,uSnow,uCliff;
+float hash(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+vec3 noised(vec2 x){ vec2 p=floor(x), f=fract(x); vec2 u=f*f*f*(f*(f*6.-15.)+10.); vec2 du=30.*f*f*(f*(f-2.)+1.);
+  float a=hash(p), b=hash(p+vec2(1,0)), c=hash(p+vec2(0,1)), d=hash(p+vec2(1,1));
+  return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y, du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx)); }
+const mat2 m2=mat2(0.8,-0.6,0.6,0.8);
+float terr(vec2 x, int oct){ vec2 p=x*0.0009; float a=0., b=1.; vec2 d=vec2(0.);
+  for(int i=0;i<15;i++){ if(i>=oct) break; vec3 n=noised(p); d+=n.yz; a+=b*n.x/(1.+dot(d,d)); b*=0.5; p=m2*p*2.; }
+  float ridge=smoothstep(1200.,5200.,x.y); float c=a*(180.+(1150.+100.*uCliff)*ridge); return c + 260.*uCliff*ridge*smoothstep(.55,.9,a) - 60.; }
+float march(vec3 ro, vec3 rd){ float t=5.; for(int i=0;i<500;i++){ vec3 p=ro+rd*t; float h=p.y-terr(p.xz,9); if(abs(h)<0.001*t || t>12000.) break; t+=0.3*h; } return t; }
+vec3 nor(vec3 p, float t){ float e=0.0015*t; return normalize(vec3(terr(p.xz-vec2(e,0),15)-terr(p.xz+vec2(e,0),15), 2.*e, terr(p.xz-vec2(0,e),15)-terr(p.xz+vec2(0,e),15))); }
+float shadow(vec3 ro, vec3 rd){ float res=1., t=8.; for(int i=0;i<64;i++){ vec3 p=ro+rd*t; float h=p.y-terr(p.xz,8); res=min(res,18.*h/t); t+=clamp(h,6.,120.); if(res<0.001||t>3500.) break; } return clamp(res,0.,1.); }
+float fbm(vec2 p){ float f=0., a=.5; for(int i=0;i<6;i++){ f+=a*noised(p).x; p=m2*p*2.02; a*=.5; } return f; }
+void main(){
+  vec2 q=gl_FragCoord.xy/uR, uv=(2.*gl_FragCoord.xy-uR)/uR.y; vec3 sun=normalize(uSun);
+  vec3 ro=vec3(220.,0.,-900.); ro.y=max(terr(ro.xz,8),0.)+(uCliff>.5?300.:330.);
+  vec3 ta=vec3(120., ro.y+(uCliff>.5?10.:-40.), 1400.);
+  vec3 ww=normalize(ta-ro), uu=normalize(cross(ww,vec3(0,1,0))), vv=cross(uu,ww), rd=normalize(uv.x*uu+uv.y*vv+1.9*ww);
+  float sd=clamp(dot(rd,sun),0.,1.);
+  vec3 col=mix(uHor,uTop,pow(clamp(rd.y*2.2,0.,1.),.6)) + uGlow*(0.22*pow(sd,6.)+0.6*pow(sd,64.));
+  if(rd.y>0.){ vec2 cp=rd.xz/rd.y*0.6+vec2(0.,2.); float cl=smoothstep(.45,.85,fbm(cp*1.3)); col=mix(col,uCloud,cl*.5*smoothstep(0.,.25,rd.y)); }
+  if(uStars>0. && rd.y>.02){ float st=pow(hash(floor(gl_FragCoord.xy*.6)),700.); float band=exp(-pow((rd.y-.55+rd.x*.35)*5.,2.));
+    col+=vec3(st)*(.7+.8*band)*smoothstep(.02,.2,rd.y)*uStars; col+=vec3(.10,.10,.16)*band*fbm(rd.xz/rd.y*3.)*.6*uStars; }
+  float t=march(ro,rd);
+  if(t<12000.){
+    vec3 p=ro+rd*t, n=nor(p,t); float h=p.y, slope=n.y;
+    vec3 rock=mix(vec3(.17,.16,.15),vec3(.34,.32,.30),noised(p.xz*.02).x);
+    float forest=smoothstep(.72,.9,slope)*(1.-smoothstep(120.,380.,h));
+    rock=mix(rock, vec3(.05,.08,.06)*(.6+.8*noised(p.xz*.35).x), forest*uSnow);
+    float snowl=380.+140.*noised(p.xz*.004).x;
+    float snow=smoothstep(snowl,snowl+90.,h+260.*slope-120.)*smoothstep(.45,.7,slope)*uSnow;
+    vec3 alb=mix(rock*(uSnow>.5?1.:.55), vec3(.93,.95,1.), snow);
+    float dif=clamp(dot(n,sun),0.,1.)*shadow(p+n*2.,sun), amb=.55+.45*n.y, bac=clamp(dot(n,normalize(vec3(-sun.x,0.,-sun.z))),0.,1.);
+    vec3 c=alb*(dif*uSunC+amb*uSkyC+bac*vec3(.25,.22,.2)*.4);
+    c+=snow*pow(clamp(dot(reflect(rd,n),sun),0.,1.),24.)*dif*.6;
+    if(uSnow<.5){ float lava=(1.-smoothstep(40.,260.,h))*smoothstep(.2,.9,noised(p.xz*.01).x); c+=vec3(1.,.32,.06)*lava*.55; }   // embers glow on the valley floor
+    vec3 fogC=uFog+uGlow*.12*pow(sd,4.);
+    float fo=1.-exp(-t*uHaze);
+    float hb=.010, fa=.035, mx=t*rd.y*hb; float mist=fa*exp(-ro.y*hb)*t*hb*(abs(mx)<1e-4?1.:(1.-exp(-mx))/mx);
+    mist*=1.-smoothstep(160.,420.,h);
+    col=mix(c,fogC,clamp(fo,0.,1.)); col=mix(col,uMist,clamp(mist*uMistK,0.,1.)*.85);
+  }
+  col=pow(col,vec3(.4545)); col=col*col*(3.-2.*col)*.25+col*.75;
+  col*=.85+.15*pow(16.*q.x*q.y*(1.-q.x)*(1.-q.y),.15); col+=(hash(gl_FragCoord.xy)-.5)/255.;
+  gl_FragColor=vec4(col,1.);
+}`;
+function glProg(gl, fs){ const vs="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(pr,"p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0); return pr; }
+const SC = {bg:null, mist:null, specks:null, key:"", started:false, t0:performance.now()-90000};
+function sceneDraw(){
+  if(!sceneOn()){ document.querySelectorAll(".scl").forEach(c=>c.hidden=true); return; }
+  const mode=sceneMode(), sc=Math.min(1.5,devicePixelRatio||1)*(innerWidth<760?.75:.85), W=Math.round(innerWidth*sc), H=Math.round(innerHeight*sc), key=`${mode}|${W}x${H}`;
+  const mk=(id)=>{ let c=document.getElementById(id); if(!c){ c=document.createElement("canvas"); c.id=id; c.className="scl"; c.setAttribute("aria-hidden","true"); document.body.prepend(c); } c.hidden=false; return c; };
+  const bg=mk("scbg"); mk("scmist"); mk("scspk");
+  if(SC.key===key) return; SC.key=key;
+  try{
+    bg.width=W; bg.height=H; const gl=SC.bg||(SC.bg=bg.getContext("webgl",{antialias:false,preserveDrawingBuffer:true})); if(!gl) return;
+    const pr=SC.bgPr||(SC.bgPr=glProg(gl,SCENE_FS)), P=SCENE_P[mode], u=n=>gl.getUniformLocation(pr,n);
+    gl.viewport(0,0,W,H); gl.uniform2f(u("uR"),W,H);
+    [["uSun","sun"],["uTop","top"],["uHor","hor"],["uGlow","glow"],["uSunC","sunC"],["uSkyC","skyC"],["uFog","fog"],["uMist","mist"],["uCloud","cloud"]].forEach(([a,b])=>gl.uniform3fv(u(a),P[b]));
+    [["uStars","stars"],["uHaze","haze"],["uMistK","mistK"],["uSnow","snow"],["uCliff","cliff"]].forEach(([a,b])=>gl.uniform1f(u(a),P[b]));
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }catch(e){ console.warn("scene", e); }
+  sceneFx();
+}
+// rolling mist and drifting specks (embers in Ember), animated only while the page is visible and motion is allowed
+const MIST_FS = `precision mediump float; uniform vec2 R; uniform float T; uniform vec3 C; uniform float K;
+float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<6;i++){ v+=a*n(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return v; }
+void main(){ vec2 uv=gl_FragCoord.xy/R; vec2 p=vec2(uv.x*R.x/R.y,uv.y)*3.;
+  float band=smoothstep(.18,.40,uv.y)*(1.-smoothstep(.48,.66,uv.y));
+  float f=fbm(p*vec2(1.,2.2)+vec2(T*.035,0.))*fbm(p*1.7-vec2(T*.02,T*.004));
+  float a=smoothstep(.10,.38,f)*band*.95*K + (1.-smoothstep(0.,.25,uv.y))*fbm(p*.8+vec2(T*.02,0.))*.55*K;
+  gl_FragColor=vec4(C*(.75+.5*f), clamp(a,0.,1.)); }`;
+const MIST_C = {day:[.97,.98,1], dusk:[.80,.70,.80], night:[.62,.68,.82], ember:[.62,.22,.08]}, MIST_K = {day:.55, dusk:.8, night:1, ember:.45};
+function sceneFx(){
+  const m=document.getElementById("scmist"), s=document.getElementById("scspk"); if(!m||!s) return;
+  const dpr=Math.min(1.5,devicePixelRatio||1); m.width=Math.round(innerWidth*dpr*.5); m.height=Math.round(innerHeight*dpr*.5); s.width=Math.round(innerWidth*dpr); s.height=Math.round(innerHeight*dpr);
+  if(!SC.mist){ try{ const gl=m.getContext("webgl",{alpha:true,premultipliedAlpha:false}); SC.mist={gl, pr:glProg(gl,MIST_FS)}; gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); }catch(e){ SC.mist={}; } }
+  if(!SC.specks) SC.specks={c:s.getContext("2d"), P:[...Array(90)].map(()=>({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.6,s:.2+Math.random(),a:Math.random()*6.28}))};
+  if(SC.started) return; SC.started=true;
+  let last=0;
+  const frame=now=>{ requestAnimationFrame(frame);
+    if(!sceneOn() || document.visibilityState!=="visible" || (REDUCED && last)) return;
+    if(now-last<33) return; last=now;   // 30 fps is plenty for slow mist
+    const mode=sceneMode(), T=(now-SC.t0)/1000, M=SC.mist;
+    if(M.gl){ const gl=M.gl, u=n=>gl.getUniformLocation(M.pr,n); gl.viewport(0,0,m.width,m.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(u("R"),m.width,m.height); gl.uniform1f(u("T"),T); gl.uniform3fv(u("C"),MIST_C[mode]); gl.uniform1f(u("K"),MIST_K[mode]); gl.drawArrays(gl.TRIANGLES,0,3); }
+    const c=SC.specks.c, W=s.width, H=s.height, ember=mode==="ember"; c.clearRect(0,0,W,H);
+    if(mode==="day") return;
+    SC.specks.P.forEach(p=>{ p.y-=p.s*(ember?.0009:.00018); p.x+=Math.sin(p.a+=.004)*(ember?.0004:.00012); if(p.y<-.02){ p.y=1.02; p.x=Math.random(); }
+      const rr=p.r*(ember?3:4), g=c.createRadialGradient(p.x*W,p.y*H,0,p.x*W,p.y*H,rr);
+      g.addColorStop(0, ember?"rgba(255,170,80,.95)":"rgba(220,230,255,.9)"); g.addColorStop(1, ember?"rgba(255,90,20,0)":"rgba(220,230,255,0)");
+      c.fillStyle=g; c.beginPath(); c.arc(p.x*W,p.y*H,rr,0,7); c.fill(); });
+  };
+  requestAnimationFrame(frame);
+}
+function sceneApply(){
+  const on=sceneOn(), mode=sceneMode(), r=document.documentElement.classList;
+  r.toggle("scene-on",on); r.toggle("sc-valley",sceneOf()==="valley"); r.toggle("sc-ember",sceneOf()==="ember");
+  ["day","dusk","night"].forEach(m=>r.toggle("sc-"+m, on && sceneOf()==="valley" && mode===m));
+  if(!on){ if(typeof startBg3d==="function") startBg3d(); if(typeof startHero3d==="function") startHero3d(); }
+  sceneDraw();
+}
+let scResT=null; addEventListener("resize",()=>{ clearTimeout(scResT); scResT=setTimeout(()=>{ if(sceneOn()) sceneDraw(); },400); });
+setInterval(()=>{ if(sceneOn() && document.visibilityState==="visible"){ const k=sceneMode(); if(!SC.key.startsWith(k+"|")){ applyTheme(); sceneApply(); render(); } } }, 5*60e3);
+
+/* ---------- the glowing ring (Valley and Ember): a hot swirling ring with a white-hot inner edge and sparks thrown off,
+   brighter along the part that's done. One canvas per ring, kept across redraws. */
+const ORB_FS = `precision highp float; uniform vec2 R; uniform float T, P;
+float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*n(p); p*=2.1; a*=.5; } return v; }
+void main(){ vec2 uv=(gl_FragCoord.xy-.5*R)/R.y*2.; float r=length(uv), an=atan(uv.y,uv.x);
+  float r0=.70, w=.10;
+  float sw=fbm(vec2(cos(an+T*.25),sin(an+T*.25))*2.6+vec2(r*7.-T*.2,-r*5.));
+  float ring=exp(-pow((r-r0)/w,2.))*(.55+.9*sw), edge=exp(-pow((r-(r0-w*.75))/.012,2.))*1.4, halo=.35*exp(-pow((r-r0)/.42,2.));
+  float fr=mod(-an+1.5708+6.2832,6.2832)/6.2832; float filled=P>.995?1.:1.-smoothstep(P-.015,P+.015,fr);
+  float I=(ring*(.22+.78*filled)+edge*(.15+.85*filled)+halo*(.4+.6*P))*(1.-smoothstep(.82,1.,r));
+  vec3 col=vec3(1.,.42,.08)*I*1.5+vec3(1.,.82,.5)*pow(max(I-.8,0.),1.5);
+  float sp=0.; for(int k=0;k<26;k++){ float fk=float(k); float a=h(vec2(fk,3.))*6.2832+T*.15*(.4+h(vec2(fk,7.)));
+    float life=fract(T*.18*(.5+h(vec2(fk,1.)))+h(vec2(fk,9.))); vec2 s2=vec2(cos(a),sin(a))*(r0+life*.55); sp+=(1.-life)*.0009/(dot(uv-s2,uv-s2)+.0004); }
+  col+=vec3(1.,.55,.2)*sp*.08*P*(1.-smoothstep(.85,1.,r));
+  col=min(col,vec3(1.)); gl_FragColor=vec4(col,max(max(col.r,col.g),col.b)); }`;
+const ORBS = {};
+function orbSlot(key, pct, size, inner){ return `<div class="orbslot" data-orb="${key}" data-p="${clamp(+pct||0,0,1).toFixed(3)}" style="width:${size}px;height:${size}px"><div class="orbin">${inner}</div></div>`; }
+const ringOrOrb = (pct, size, stroke, inner, key) => sceneOn() ? orbSlot(key, pct, size, inner) : ring(pct, size, stroke, inner);
+function orbsAttach(){
+  document.querySelectorAll(".orbslot").forEach(sl=>{
+    const key=sl.dataset.orb, size=sl.offsetWidth||100, ex=Math.round(size*.22), dpr=Math.min(2,devicePixelRatio||1);   // the ring sits on the slot's edge, its glow just outside
+    let o=ORBS[key];
+    if(!o){ const cv=document.createElement("canvas"); cv.className="orbcv"; let gl=null, pr=null;
+      try{ gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:true}); pr=glProg(gl,ORB_FS); }catch(e){ return; }
+      o=ORBS[key]={cv,gl,pr,p:0,t0:performance.now()-30000,run:false}; }
+    o.p=+sl.dataset.p; const px=Math.round((size+ex*2)*dpr);
+    if(o.cv.width!==px || o.cv.height!==px){ o.cv.width=px; o.cv.height=px; }
+    Object.assign(o.cv.style,{width:(size+ex*2)+"px",height:(size+ex*2)+"px",left:(-ex)+"px",top:(-ex)+"px"});
+    sl.prepend(o.cv);
+    if(!o.run){ o.run=true; let last=0; const f=now=>{ if(!o.cv.isConnected){ o.run=false; return; } requestAnimationFrame(f);
+        if(document.visibilityState!=="visible" || (REDUCED && last) || now-last<33) return; last=now;
+        const gl=o.gl, u=n=>gl.getUniformLocation(o.pr,n); gl.viewport(0,0,o.cv.width,o.cv.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(u("R"),o.cv.width,o.cv.height); gl.uniform1f(u("T"),(now-o.t0)/1000); gl.uniform1f(u("P"),o.p); gl.drawArrays(gl.TRIANGLES,0,3); };
+      requestAnimationFrame(f); }
+  });
+}
+/* ---------- Ember's centrepiece on Today: readiness in a burning ring, with the morning brief's call */
+function pulseCard(){
+  const I=(G&&G.insights)||{}, R=I.readiness, b=BRIEF&&BRIEF.data, t=today(), g=gd(t), last=k=>{ const x=gxLatest(k); return x?x.v:null; };
+  const verdict={go_hard:"Go hard",steady:"Steady",easy:"Easy",rest:"Rest"}[R&&R.verdict]||"\u2013";
+  const hrv=last("hrvNight"), rhr=last("restingHR"), sl=last("sleepSec"), bb=g.bbNow;
+  const row=(l,v)=>v!=null?`<div class="pls"><span>${l}</span><b>${v}</b></div>`:"";
+  return `<div class="pulse">${orbSlot("pulse", R?R.score/100:0, 230, `<div class="pln">${R?R.score:"\u2013"}</div><div class="plv">${verdict}</div>`)}
+    <div class="plr"><div class="tiny muted">READINESS${R&&R.asOf?` \u00b7 ${fmtDate(R.asOf,{day:"numeric",month:"short"})}`:""}</div>
+      ${b&&b.headline?`<div class="plh">${esc(b.headline)}</div>`:""}
+      <div class="plg">${row("HRV",hrv!=null?`${hrv} ms`:null)}${row("Resting HR",rhr!=null?`${rhr} bpm`:null)}${row("Slept",sl?hm(sl):null)}${row("Body Battery",bb!=null?bb:null)}</div>
+      ${b&&b.focus?`<div class="small" style="margin-top:10px"><b style="color:var(--accent)">Focus:</b> ${esc(b.focus)}</div>`:""}</div></div>`;
+}
+card("pulse","s8","Readiness", pulseCard);
+
+/* ---------- each scene keeps its own card layout: order, sizes, widths and locks */
+const LAYOUT_KEYS = ["order","paneOrder","cardW","cardH","layoutLock"];
+function sceneSwitch(to){
+  const st=S.settings, from=sceneOf(); if(to===from) return;
+  const L=st.layouts||(st.layouts={}); L[from]={}; LAYOUT_KEYS.forEach(k=>{ if(st[k]!==undefined) L[from][k]=JSON.parse(JSON.stringify(st[k])); });
+  LAYOUT_KEYS.forEach(k=>delete st[k]);
+  const next=L[to] || (to==="ember" ? {order:["pulse",...(L[from].order||DEFAULT_ORDER).filter(x=>x!=="pulse")], paneOrder:L[from].paneOrder, cardW:L[from].cardW, cardH:L[from].cardH} : JSON.parse(JSON.stringify(L[from])));
+  Object.entries(next||{}).forEach(([k,v])=>{ if(v!==undefined) st[k]=JSON.parse(JSON.stringify(v)); });
+  st.scene=to; tidyUndo=null;
+}
+/* ---------- a real glass of water for the Water goal, filled to how far along you are */
+function waterGlass(p){ const y=46-36*clamp(p,0,1), lv=y.toFixed(1), wave=`M8.6 ${lv} C14 ${(y-2).toFixed(1)} 26 ${(y+2).toFixed(1)} 31.4 ${lv} L30 44 C30 45.2 28.8 45.6 27 45.6 L13 45.6 C11.2 45.6 10 45.2 10 44 Z`;
+  return `<svg class="glassic" viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="gwf" x1="0" x2="1"><stop offset="0" stop-color="#2f7dff"/><stop offset=".45" stop-color="#8ccaff"/><stop offset="1" stop-color="#1f5fd6"/></linearGradient>
+    <linearGradient id="ggf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".2" stop-color="#fff" stop-opacity=".1"/><stop offset=".8" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient></defs>
+    <path d="M7 6 L33 6 L30 44 C30 45.5 28.5 46 27 46 L13 46 C11.5 46 10 45.5 10 44 Z" fill="url(#ggf)" stroke="currentColor" stroke-opacity=".45" stroke-width=".8"/>
+    ${p>0?`<path d="${wave}" fill="url(#gwf)" opacity=".92"><animate attributeName="d" dur="3s" repeatCount="indefinite" values="${wave};${wave.replace(`C14 ${(y-2).toFixed(1)} 26 ${(y+2).toFixed(1)}`,`C14 ${(y+2).toFixed(1)} 26 ${(y-2).toFixed(1)}`)};${wave}"/></path><ellipse cx="20" cy="${lv}" rx="${(11.4-1.6*(1-p)).toFixed(1)}" ry="1.4" fill="#cfe9ff" opacity=".7"/>`:""}
+    <path d="M11 9 L12.5 40" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/></svg>`; }
+
 // Card order on the page (rows of 12 columns): Today + Goals, Clear your head + Week, then the rest.
-const DEFAULT_ORDER = ["brief","game","review","ahead","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","muscles","workout","trends","salah","quran","read","year"];
+const DEFAULT_ORDER = ["pulse","brief","game","review","ahead","today","goals","dump","journal","check","list","week","habits","finance","quit","wheel","garmin","body","food","muscles","workout","trends","salah","quran","read","year"];
 function sortCards(){
   const order = (S.settings.order||[]).filter(id=>DEFAULT_ORDER.includes(id));
   for(const id of DEFAULT_ORDER) if(!order.includes(id)) order.splice(DEFAULT_ORDER.indexOf(id), 0, id);
@@ -5061,7 +5324,7 @@ const SEC_ICONS = {
   life:'<path d="M3 20l6-11 4 6 3-4 5 9z"/><circle cx="17" cy="5" r="2"/>',
 };
 const SECTIONS = [
-  {id:"today", label:"Today", sub:"Your day at a glance", cards:["brief","game","review","ahead","today","dump","journal","check","list","week","habits","finance","salah"]},
+  {id:"today", label:"Today", sub:"Your day at a glance", cards:["pulse","brief","game","review","ahead","today","dump","journal","check","list","week","habits","finance","salah"]},
   {id:"faith", label:"Faith", sub:"Prayer, Quran and daily reminders", cards:["salah","quran","salahTr"], page:()=>faithPage(), cardsFirst:true},
   {id:"health", label:"Health", sub:"Body, sleep, recovery and food", cards:["garmin","body","food","trends"], page:()=>healthPage("health")},
   {id:"training", label:"Training", sub:"Gym program, runs and Garmin Coach", cards:["muscles","workout"], page:()=>trainingPage(), cardsFirst:true},
@@ -5196,8 +5459,8 @@ function todayCard(){
   const ev=S.events.filter(e=>e.date===t).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
   const open=S.todos.filter(x=>!x.done).slice(0,3);
   const chip=o=>`<button class="tg${o.done?" done":""}" ${o.v?`data-a="view" data-v="${o.v}"`:""} data-tip="${esc(`<b>${o.icon} ${esc(o.label)}</b><div>${esc(o.txt)}</div><div>${o.done?"Done \u2713":`${Math.round(o.p*100)}% there`}</div>`)}">
-      <span class="tgi">${o.icon}</span><span class="tgt"><b>${esc(o.label)}</b><span>${esc(o.txt)}</span></span><i><b style="width:${(o.p*100).toFixed(0)}%"></b></i></button>`;
-  return `<div class="ringwrap">${ring(score,104,11,`${Math.round(score*100)}%`)}
+      <span class="tgi">${o.label==="Water"?waterGlass(o.p):o.icon}</span><span class="tgt"><b>${esc(o.label)}</b><span>${esc(o.txt)}</span></span><i><b style="width:${(o.p*100).toFixed(0)}%"></b></i></button>`;
+  return `<div class="ringwrap">${ringOrOrb(score,104,11,`${Math.round(score*100)}%`,"today")}
     <div><div class="big">${dt.toLocaleDateString([], {weekday:"long"})}</div>
     <div class="muted">${dt.toLocaleDateString([], {month:"long",day:"numeric"})}</div>
     <div class="small" style="margin-top:4px"><b>${nd} of ${G2.length}</b> daily goals met</div>${todayVitals()}</div></div>
@@ -5316,7 +5579,7 @@ function insurancePage(){
 /* ================================================================ render */
 function render(){
   const keepY = window.scrollY, keepView = VIEW, snapView = VIEW, snap = liveSnap(document.getElementById(VIEW==="today"?"grid":"pane"));
-  applyTheme();
+  applyTheme(); sceneApply();
   try{ GAME = gameCompute(); }catch(e){ console.error(e); GAME = null; }
   const h=new Date().getHours(), name=S.profile.name?`, ${esc(S.profile.name)}`:"";
   setGreet(`${h<5?"Good night":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}${S.profile.name?`, ${S.profile.name}`:""}`);
@@ -5343,7 +5606,7 @@ function render(){
   if(VIEW==="today"){ grid.hidden=false; pane.hidden=true; pane.innerHTML="";
     const intro = INTRO; INTRO = false;
     grid.classList.toggle("intro", intro);
-    grid.innerHTML = cards.filter(c=>(secOf("today").cards||[]).includes(c.id)).map(cardHtml).join("");
+    grid.innerHTML = cards.filter(c=>(secOf("today").cards||[]).includes(c.id) && (c.id!=="pulse" || sceneOf()==="ember")).map(cardHtml).join("");
     masonry(grid);
     revealSetup(grid, intro); liveApply(grid, snap, snapView);
   } else { grid.hidden=true; pane.hidden=false; grid.innerHTML="";
@@ -5361,7 +5624,7 @@ function render(){
   for(const id in keepVals){ const el=document.getElementById(id); if(el && (!el.value || /^bk[TPN]$/.test(id))) el.value=keepVals[id]; }
   if(fsel){ const el=document.querySelector(fsel); if(el) el.focus({preventScroll:true}); }
   if(fid && document.getElementById(fid)){ const el=document.getElementById(fid); if(fid!=="dumpText" && fval!=null) el.value=fval; el.focus({preventScroll:true}); }
-  pgHints();
+  pgHints(); orbsAttach();
   if(VIEW===keepView && Math.abs(window.scrollY-keepY) > 1) window.scrollTo(0, keepY);
 }
 function applyTheme(){
@@ -5397,6 +5660,9 @@ function renderMe(){
   <div class="fgrid">${f("waterGoal","Water (glasses)")}${f("glassMl","Glass size (ml)",50)}${f("sleepGoal","Sleep (hours)",.5)}
   ${f("stepGoal","Steps (if Garmin has no goal)",500)}${[["kcal","Calories",50],["protein","Protein (g)",5],["carbs","Carbs (g)",5],["fat","Fat (g)",5]].map(([k,l,stp])=>G&&G.targets&&G.targets[k]!=null?`<label>${l}</label><span class="small muted">${nGoalText(k)} \u00b7 from athletedata</span>`:f(k+"Goal",l,stp)).join("")}${f("pagesGoal","Pages read")}${f("quranGoal","Quran pages")}</div>
   <h3>Look</h3>
+  <div class="small muted">Scene</div>
+  <div class="scpick">${SCENES.map(([k,l,d])=>`<button class="${sceneOf()===k?"on":""}" data-a="scenePick" data-k="${k}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>
+  <div class="tiny muted" style="margin:6px 0 12px">Each scene remembers its own card layout. With "Match my Mac", Valley goes light by day and dark at dusk and night.</div>
   <div class="row">${[["auto","Match my Mac"],["dark","Dark"],["light","Light"]].map(([k,l])=>`<button class="btn ${st.theme===k?"pri":""}" data-a="theme" data-k="${k}">${l}</button>`).join("")}</div>
   <div class="row" style="margin-top:10px;align-items:center"><span class="small muted" style="margin-right:4px">Text size</span>${[[1,"Normal"],[1.25,"Large"],[1.5,"Larger"],[1.75,"Largest"]].map(([k,l])=>`<button class="btn sm ${(+st.textScale||1.5)===k?"pri":""}" data-a="textScale" data-k="${k}">${l}</button>`).join("")}</div>
   <div class="fgrid" style="margin-top:12px">
@@ -5754,6 +6020,7 @@ const A = {
   rwImport(){ document.getElementById("rwFile").click(); },
 
   theme(el){ S.settings.theme=el.dataset.k; S.settings.accent=""; commit(); },
+  scenePick(el){ sceneSwitch(el.dataset.k); commit(); },
   textScale(el){ S.settings.textScale=+el.dataset.k; commit(); renderMe(); },
   accentReset(){ S.settings.accent=""; commit(); },
   export(){ const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}), a=document.createElement("a");
