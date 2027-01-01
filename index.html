@@ -4307,7 +4307,168 @@ function startHero3d(){ if(HERO3D_ON) return; HERO3D_ON = true;
     requestAnimationFrame(frame);
   }).catch(()=>{});
 }
-if(!sceneOn()) startHero3d();
+// --- Classic banner, realistic: a rendered Singapore bay. Camera at the waterline looking west across the bay to a hazy
+// skyline (a three-tower hotel with a sky deck, the observation wheel, the CBD), with a physically shaded sky, lit
+// clouds, water that reflects the sky and the city, and the sun, moon and stars at their real positions for the time
+// of day (sunrise and sunset from the forecast). Cloud, rain, fog and lightning follow the current weather.
+// Falls back to the low-poly scene if the shader can't run.
+const HERO_FS = `precision highp float;
+uniform vec2 R; uniform float T, uNight, uDusk, uCloud, uRain, uFog, uFlash; uniform vec3 uSun, uMoon;
+float h1(float n){ return fract(sin(n)*43758.5453); }
+float h2(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<6;i++){ v+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return v; }
+vec3 skyBase(vec3 rd){
+  vec3 zen=mix(vec3(.10,.30,.62),vec3(.012,.02,.05),uNight), hor=mix(vec3(.68,.79,.90),vec3(.06,.09,.17),uNight);
+  vec2 sh=normalize(uSun.xz+1e-4); float tw=pow(max(dot(normalize(rd.xz+1e-4),sh),0.),3.);
+  hor=mix(hor,vec3(1.,.55,.28),uDusk*(.3+.7*tw)); zen=mix(zen,vec3(.16,.20,.44),uDusk*.55);
+  float y=max(rd.y,0.); vec3 c=mix(hor,zen,pow(y,.42));
+  float sd=max(dot(rd,uSun),0.), vis=(1.-uNight)*(1.-uCloud*.85)*(1.-uRain);
+  c+=vec3(1.,.78,.5)*(pow(sd,6.)*.18+pow(sd,120.)*.7)*vis*(1.+uDusk);
+  c+=vec3(1.,.96,.88)*smoothstep(.99955,.99975,sd)*vis*6.;
+  float md=max(dot(rd,uMoon),0.), mv=uNight*(1.-uCloud*.9)*(1.-uRain);
+  c+=vec3(.85,.9,1.)*smoothstep(.99975,.99988,md)*mv*1.6+vec3(.25,.3,.45)*pow(md,40.)*mv*.3;
+  if(rd.y>.01){ vec2 sp=rd.xz/(rd.y+.05)*300.; float st=step(.9975,h2(floor(sp)))*h2(floor(sp)+7.); c+=vec3(st)*uNight*(1.-uCloud)*smoothstep(.01,.2,rd.y); }
+  vec3 grey=mix(vec3(.60,.63,.68),vec3(.045,.05,.07),uNight);
+  return mix(c, grey*(.85+.25*y), clamp(uCloud*uCloud*.8+uRain*.65+uFog*.7,0.,.96));
+}
+vec4 cloudL(vec3 rd){
+  if(rd.y<=0.) return vec4(0.);
+  vec2 p=rd.xz/(rd.y+.06)*.9+vec2(T*.006,T*.0015);
+  float w=fbm(p*.5+T*.002), d=fbm(p+w*.9), cov=mix(.64,.30,max(uCloud,uRain));
+  float a=smoothstep(cov,cov+.28,d)*smoothstep(0.,.14,rd.y);
+  float dl=fbm(p+uSun.xz*.12+w*.9), sh=clamp(.55+(d-dl)*3.,.15,1.);
+  vec3 lit=mix(vec3(1.,.99,.97),vec3(1.,.66,.45),uDusk), dark=mix(vec3(.52,.57,.65),vec3(.36,.32,.38),uDusk);
+  vec3 col=mix(dark,lit,sh)*mix(1.,.10,uNight)+vec3(.9,.92,1.)*uFlash;
+  col=mix(col, mix(vec3(.47,.50,.55),vec3(.05,.055,.07),uNight), uRain*.7);
+  return vec4(col,a*(1.-uFog*.6));
+}
+// one layer of buildings on a vertical plane; returns height at x and fills the building's id, u (0..1 across it)
+float bld(float x, float L, out float id, out float u){
+  float w = L<.5 ? 74. : (L<1.5 ? 96. : 130.), c=floor(x/w), f=fract(x/w);
+  id=h1(c*13.7+L*91.); float a=.04+.22*h1(c*5.1+L), b=.72+.24*h1(c*9.3+L); if(f<a||f>b) { u=0.; return 0.; }
+  u=(f-a)/(b-a);
+  float cbd = exp(-pow((x+140.)/(L<.5?380.:520.),2.)), east=exp(-pow((x-900.)/260.,2.));
+  float h = L<.5 ? 18.+id*26.+cbd*(120.+id*id*190.)+east*(55.+id*35.) : (L<1.5 ? 22.+id*40.+cbd*(80.+id*140.) : 25.+id*55.+cbd*60.);
+  h *= 1.-.9*step(.86,h1(c*7.7+L*3.));            // some empty plots
+  if(h1(c*2.9+L)>.55 && abs(u-.5)>.3) h*=.86;        // a setback: the outer edges stop lower
+  if(id>.88 && abs(u-.5)<.05) h+=18.+id*20.;          // a spire on the tallest ones
+  return h; }
+vec3 town(vec3 ro, vec3 rd, float px, out float hit, out float dist){
+  hit=0.; dist=0.; vec3 col=vec3(0.);
+  for(int L=0;L<3;L++){
+    float z = L==0 ? 950. : (L==1 ? 1500. : 2300.); if(rd.z<=.01) break;
+    float t=(z-ro.z)/rd.z; vec3 p=ro+rd*t; float fl=float(L), pix=px*t;
+    // the shore: a low band of trees along the water at the nearest layer
+    float shore = 11.+6.*vn(vec2(p.x*.02,fl))+3.*vn(vec2(p.x*.15,fl));
+    if(L==0 && p.y>0. && p.y<shore){ hit=1.; dist=t; col=mix(vec3(.035,.06,.04),vec3(.08,.12,.07),vn(p.xy*.3))*(1.-uNight*.85)*(.75+.25*(1.-uCloud)); col+=vec3(1.,.8,.5)*step(.985,h2(floor(p.xy*vec2(.5,1.))))*uNight*.8; break; }
+    float id,u; float h=bld(p.x,fl,id,u); bool lm=false;
+    if(L==0){
+      float tx=p.x+720.;                                       // three towers with a sky deck
+      if(tx>0.&&tx<230.){ float k=floor(tx/76.), f=fract(tx/76.); if(f>.2&&f<.72){ h=max(h,196.-k*2.); id=.55+k*.04; u=(f-.2)/.52; lm=true; } if(p.y>193.&&p.y<203.&&tx<250.){ h=max(h,203.); lm=true; u=.5; id=.8; } }
+      vec2 wc=vec2(p.x-610.,p.y-86.); float rr=length(wc);       // observation wheel
+      float ring=smoothstep(1.6+pix,pix*.5,abs(rr-78.)), spk=(rr<78.)?smoothstep(.06,.0,abs(fract(atan(wc.y,wc.x)*20./6.2832)-.5)-.44)*.35:0., leg=step(abs(abs(wc.x)-rr*0.)-0.,0.)*0.;
+      float legs=(p.y<86.&&p.y>0.&&abs(abs(p.x-610.)-(86.-p.y)*.25)<1.2+pix)?1.:0.;
+      float wheel=max(max(ring,spk),legs);
+      if(wheel>.05 && p.y>0.){ hit=1.; dist=t; vec3 steel=mix(vec3(.55,.58,.62),vec3(.08,.09,.11),uNight); col=mix(steel,vec3(.95,.97,1.)*1.8,uNight*ring)*wheel + skyBase(rd)*(1.-wheel); break; }
+    }
+    if(p.y>0. && p.y<h){
+      hit=1.; dist=t;
+      float side=step(.58,u); vec3 fn = side>.5 ? normalize(vec3(.6,0.,-.8)) : normalize(vec3(-.6,0.,-.8));
+      float glassy=step(.35,id);                                  // glass towers vs concrete blocks
+      vec3 conc=mix(vec3(.40,.39,.37),vec3(.60,.58,.55),h1(id*31.));
+      vec3 refl=skyBase(reflect(rd,fn)); vec3 gls=mix(vec3(.10,.15,.21),refl,.42);
+      vec3 base=mix(conc,gls,glassy*.85);
+      float lit=max(dot(fn,uSun),0.)*(1.-uCloud*.7)*(1.-uRain*.7);
+      vec3 day=base*(.30+1.05*lit)*(1.-uNight*.92) + vec3(1.,.6,.35)*uDusk*lit*.35*(1.-uNight);
+      day*= .82+.18*smoothstep(0.,h,p.y);                         // a little lighter toward the roof
+      // windows: drawn when big enough to see, otherwise blended into an even glow
+      float fh=3.6, nx=6.+floor(id*8.), wW=(1./nx)*(L==0?74.:(L==1?96.:130.))*.7;
+      vec2 cell=vec2(u*nx, p.y/fh), wf=fract(cell);
+      float mask=step(.18,wf.x)*step(wf.x,.82)*step(.25,wf.y)*step(wf.y,.8);
+      float on=step(.45,h2(floor(cell)+id*77.)), warm=step(.5,h2(floor(cell)*1.7+id*5.));
+      float detail=smoothstep(2.5,1.2,pix/ min(wW,fh));          // 1 = windows resolved, 0 = too small
+      float glow=mix(.55*.36, mask*on, detail);
+      vec3 lights=mix(vec3(1.,.78,.5),vec3(.82,.9,1.),warm)*glow*1.5;
+      col=day*(1.-detail*mask*.22)+lights*max(uNight,uDusk*.45)*(lm?1.35:1.);
+      if(lm && p.y>193.) col+=vec3(1.,.85,.6)*uNight*.7;
+      break;
+    }
+  }
+  return col;
+}
+vec3 scene(vec3 ro, vec3 rd, float px){
+  float hit, dist; vec3 c=town(ro,rd,px,hit,dist);
+  if(hit>.5){ float haze=1.-exp(-dist*(.00020+uFog*.0012+uRain*.0006+uCloud*.00008)); vec3 hc=skyBase(normalize(vec3(rd.x,.015,rd.z))); return mix(c,hc,clamp(haze,0.,1.)); }
+  vec3 sky=skyBase(rd); vec4 cl=cloudL(rd); return mix(sky,cl.rgb,cl.a);
+}
+float wave(vec2 p){ float v=0., a=.5; vec2 d=vec2(1.,.3);
+  for(int i=0;i<4;i++){ v+=a*vn(p+d*T*(.6+float(i)*.3)); p=mat2(1.7,1.1,-1.1,1.7)*p; a*=.5; d=d.yx*vec2(-1.,1.); } return v; }
+void main(){
+  vec2 q=gl_FragCoord.xy/R, uv=(2.*gl_FragCoord.xy-R)/R.y;
+  vec3 ro=vec3(0.,6.,0.), ww=normalize(vec3(.02,.03,1.)), uu=normalize(cross(ww,vec3(0,1,0))), vv=cross(uu,ww);
+  float fl=2.4; uv.y-=.12; vec3 rd=normalize(uv.x*uu+uv.y*vv+fl*ww); float px=2./(R.y*fl);
+  vec3 col;
+  if(rd.y<0.){
+    float t=-ro.y/rd.y; vec3 p=ro+rd*t;
+    vec2 w=p.xz*vec2(.11,.30);   // crests run across the view, so reflections smear into vertical streaks                                   // waves stretched along the view, like real chop
+    float e=max(.03,t*px*.6), k=.9*exp(-t*.0045)*(1.+uRain*1.5);
+    float h0=wave(w), hx=wave(w+vec2(e,0.)), hz=wave(w+vec2(0.,e));
+    vec3 n=normalize(vec3(-(hx-h0)/e*k*.10,1.,-(hz-h0)/e*k*.28));
+    if(uRain>0.){ vec2 rg=p.xz*1.2; n.xz+=(vec2(vn(rg+T*3.),vn(rg-T*3.+5.))-.5)*.12*uRain*exp(-t*.02); n=normalize(n); }
+    vec3 rr=reflect(rd,n); rr.y=max(rr.y,.003);
+    vec3 refl=scene(p,rr,px*12.);
+    float fr=.02+.98*pow(1.-max(dot(n,-rd),0.),5.); fr=mix(fr,.02+.98*pow(1.-max(-rd.y,0.),5.),1.-exp(-t*.004));   // far water: calm, mirror-like
+    vec3 deep=mix(vec3(.02,.09,.11),vec3(.004,.012,.02),uNight)*(1.-uRain*.3);
+    col=mix(deep,refl,clamp(fr,0.,1.));
+    col+=vec3(1.,.9,.7)*pow(max(dot(rr,uSun),0.),500.)*(1.-uNight)*(1.-uCloud*.8)*(1.-uRain)*5.;
+    col+=vec3(.75,.82,1.)*pow(max(dot(rr,uMoon),0.),900.)*uNight*(1.-uCloud)*3.;
+    col=mix(col,skyBase(normalize(vec3(rd.x,.015,rd.z))),1.-exp(-t*(.00025+uFog*.0012+uRain*.0005)));
+  } else col=scene(ro,rd,px);
+  if(uRain>0.){ vec2 rp=vec2((q.x+q.y*.12)*R.x*.5, q.y*R.y*.06+T*9.); float sk=step(.992,h2(vec2(floor(rp.x),floor(rp.y)))); col=mix(col,vec3(.82,.86,.92),sk*uRain*.22); }
+  col+=vec3(.8,.85,1.)*uFlash*.35;
+  col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);
+  col=pow(clamp(col,0.,1.),vec3(.4545));
+  col*=.9+.1*pow(16.*q.x*q.y*(1.-q.x)*(1.-q.y),.2);
+  col+=(h2(gl_FragCoord.xy+T)-.5)/220.;
+  gl_FragColor=vec4(col,1.);
+}
+`;
+let HEROR_ON = false;
+function startHeroReal(){ if(HEROR_ON) return; HEROR_ON = true;
+  const hero=document.querySelector("header.hero"); if(!hero) return;
+  const cv=document.createElement("canvas"); cv.className="sky3d hero-real"; cv.setAttribute("aria-hidden","true");
+  let gl, pr;
+  try{ gl=cv.getContext("webgl",{antialias:false}); if(!gl) throw new Error("no webgl"); pr=glProg(gl,HERO_FS); }catch(e){ console.warn("banner", e); HEROR_ON=false; startHero3d(); return; }
+  hero.insertBefore(cv, hero.firstChild); hero.classList.add("has3d");
+  const u=n=>gl.getUniformLocation(pr,n), sunTimes=()=>{ const p=s=>{ const m=s&&String(s).match(/T(\d+):(\d+)/); return m ? +m[1] + +m[2]/60 : null; }; return [p(WX&&WX.sunrise) ?? 7.05, p(WX&&WX.sunset) ?? 19.15]; };
+  let st={sun:[0,.5,1], moon:[0,-.5,1], night:0, dusk:0, cloud:.2, rain:0, fog:0, storm:false}, flash=0, nextFlash=0;
+  const sky=()=>{ const now=new Date(), h=(wxQ().hour!=null?wxQ().hour:now.getHours()+now.getMinutes()/60), [sr,ss]=sunTimes();
+    const dayLen=ss-sr, p=(h-sr)/dayLen, pn=((h-ss+24)%24)/(24-dayLen);            // p: 0..1 across the day; pn: 0..1 across the night
+    let elev, az; if(p>=0&&p<=1){ elev=Math.sin(p*Math.PI)*68; az=p; } else { elev=-Math.sin(pn*Math.PI)*45; az=1+pn; }
+    const ang=az*Math.PI, hz=-Math.cos(ang), hx=.55*Math.sin(ang), e=elev*Math.PI/180, n=Math.hypot(hx,hz)||1;
+    const sun=[hx/n*Math.cos(e), Math.sin(e), hz/n*Math.cos(e)];
+    const me=Math.max(-.2,-Math.sin(e)*.9+.08), moon=[-sun[0]*.7+.25, me, Math.abs(sun[2])*.4+.6];
+    const w=wxNow(), kind=wxKind(w.code), cloud=Math.max(clamp((w.cloud??20)/100,0,1), kind==="overcast"?.95:0), wet=kind==="rain"||kind==="storm" ? clamp(.45+(w.rain||0)/6,.45,1) : 0;
+    st={sun, moon:(()=>{ const l=Math.hypot(...moon); return moon.map(x=>x/l); })(), night:clamp((-elev-2)/10,0,1), dusk:clamp(1-Math.abs(elev)/14,0,1)*(1-clamp((-elev-2)/10,0,1)*.6),
+      cloud, rain:wet, fog:kind==="fog"?1:0, storm:kind==="storm"};
+  };
+  sky(); setInterval(sky, 60e3);
+  const t0=performance.now(); let last=0, drawn=false;
+  const frame=now=>{ requestAnimationFrame(frame);
+    if(sceneOn() || document.visibilityState!=="visible") return;
+    const phone=innerWidth<760; if(now-last<(phone?50:33) || (REDUCED && drawn)) return; last=now; drawn=true;   // 20 fps on a phone, 30 on a computer
+    const r=hero.getBoundingClientRect(), sc=Math.min(1.5,devicePixelRatio||1)*(phone?.42:.62), W=Math.max(2,Math.round(r.width*sc)), H=Math.max(2,Math.round(r.height*sc));
+    if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+    if(st.storm && now>nextFlash){ flash=1; nextFlash=now+4000+Math.random()*9000; } flash*=.88;
+    gl.viewport(0,0,W,H); gl.uniform2f(u("R"),W,H); gl.uniform1f(u("T"),(now-t0)/1000);
+    gl.uniform1f(u("uNight"),st.night); gl.uniform1f(u("uDusk"),st.dusk); gl.uniform1f(u("uCloud"),st.cloud); gl.uniform1f(u("uRain"),st.rain); gl.uniform1f(u("uFog"),st.fog); gl.uniform1f(u("uFlash"),flash>.05?flash:0);
+    gl.uniform3fv(u("uSun"),st.sun); gl.uniform3fv(u("uMoon"),st.moon); gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+  requestAnimationFrame(frame);
+  window.__heroSky = sky;   // lets the weather refresh re-read the sky straight away
+}
+if(!sceneOn()) startHeroReal();
 
 // --- confetti when the last of today's five prayers, or the last habit of the day, is ticked
 function celebrate(el){
@@ -5235,7 +5396,7 @@ function sceneApply(){
   const on=sceneOn(), mode=sceneMode(), r=document.documentElement.classList;
   r.toggle("scene-on",on); r.toggle("sc-valley",sceneOf()==="valley"); r.toggle("sc-ember",sceneOf()==="ember");
   ["day","dusk","night"].forEach(m=>r.toggle("sc-"+m, on && sceneOf()==="valley" && mode===m));
-  if(!on){ if(typeof startBg3d==="function") startBg3d(); if(typeof startHero3d==="function") startHero3d(); }
+  if(!on){ if(typeof startBg3d==="function") startBg3d(); if(typeof startHeroReal==="function") startHeroReal(); }
   sceneDraw();
 }
 let scResT=null; addEventListener("resize",()=>{ clearTimeout(scResT); scResT=setTimeout(()=>{ if(sceneOn()) sceneDraw(); },400); });
